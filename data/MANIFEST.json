@@ -1,0 +1,1237 @@
+{
+  "version": 1,
+  "generado": "2026-12-03T21:43:58+01:00",
+  "ficheros": [
+    {
+      "ruta": "dataset_cartas/AtomicCards.json",
+      "tamano_bytes": 147982048,
+      "sha256": "cc947ec0eae2c79682012fe76f791a750baa2fda524397cf8f8935d540e08c90",
+      "descripcion": "MTGJSON AtomicCards: todas las cartas atómicas de Magic (fuente de datos de cartas).",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "dataset_cartas/FDN.json",
+      "tamano_bytes": 3569031,
+      "sha256": "01b86f89d76b29e0e65b84638f0b24f75d549cfaff6c1aeddce178cf6b3ffd16",
+      "descripcion": "MTGJSON del set Foundations (FDN), con traducciones.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "dataset_cartas/foundations_dataset.json",
+      "tamano_bytes": 251733,
+      "sha256": "28432803426206519acaefa5f5c33d3b4cf4d976e1208c24feef2e89ff48f042",
+      "descripcion": "Dataset derivado de Foundations para el proyecto.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "dataset_cartas/import_expansion_json.py",
+      "tamano_bytes": 2178,
+      "sha256": "28d02ab8d457b18100160690d274bea270c2939327bd712a3efe44e6fdf52b7b",
+      "descripcion": "Script de importación de datos de Foundations (no versionado: la carpeta está ignorada).",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "dataset_cartas/import_subtype_json.py",
+      "tamano_bytes": 2671,
+      "sha256": "7d749ce32dc667f47da1a09a12039f22102e48501461123e1590227b11c31989",
+      "descripcion": "Script de importación de datos de Foundations (no versionado: la carpeta está ignorada).",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "dataset_cartas/subtipos_estrictos_foundations.json",
+      "tamano_bytes": 2205,
+      "sha256": "88d4a33dd396c47d3fdd32623ffb1b57d378537bd9cc6d4d68dabc13fcab0285",
+      "descripcion": "Lista de subtipos de criatura de Foundations usada por la ingesta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "dataset_cartas/subtipos_foundations.json",
+      "tamano_bytes": 1542,
+      "sha256": "7ff8ae69843296fee8019440be893f6d07e442955a638385b684deda00b51c2f",
+      "descripcion": "Lista de subtipos de criatura de Foundations usada por la ingesta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/dataset_valgavoth_arquitectura_ia.json",
+      "tamano_bytes": 2754525,
+      "sha256": "e2c87853fccef53f7684090273e3be5611b557ed8aceb350ac3491cfce2d5f44",
+      "descripcion": "Dataset de ingesta de Valgavoth (arquitectura IA).",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/mazo_bruto_11899154.json",
+      "tamano_bytes": 527189,
+      "sha256": "e025c6dd1ecb6c121d1173840d0ede1e8a11bdb06cc608df2ce5ecbbf2629cb2",
+      "descripcion": "Mazo en bruto descargado de Archidekt.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/mazo_bruto_9030721.json",
+      "tamano_bytes": 1361720,
+      "sha256": "312233f60613d5de382270446961d224830226f2f28e8465ff9556500100f907",
+      "descripcion": "Mazo en bruto descargado de Archidekt.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/mazo_bruto_9245833.json",
+      "tamano_bytes": 588498,
+      "sha256": "c867bb2f699946c3e2af71fb176f99b724320ea72a29405c1ae78babe4b21428",
+      "descripcion": "Mazo en bruto descargado de Archidekt.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/Chains_of_Mephistopheles.json",
+      "tamano_bytes": 6551,
+      "sha256": "047839d670c2927587c74e2c780cd9ff7c272828c7b0b570ba3a2f125ed7876d",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/Grist,_the_Hunger_Tide.json",
+      "tamano_bytes": 7186,
+      "sha256": "a4e4980483031da21c1d62fa58b7d9b235222fddd681765aea0801e7cb0d53d4",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/Illusionary_Mask.json",
+      "tamano_bytes": 6939,
+      "sha256": "934e13057d46ab1ed9fda45a6727df9448d3b111d3f9d873f826819c0ef9f770",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/Invasion_of_Alara.json",
+      "tamano_bytes": 9867,
+      "sha256": "31a076fb457631c9836223854e6ba179dcd08672ec6b00bf5c64cc27a97d28c6",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/Panglacial_Wurm.json",
+      "tamano_bytes": 6403,
+      "sha256": "a1eb9d91b296457a87b2e288028bb9194de9b20121e380b67c55842b35a7395c",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/Shahrazad.json",
+      "tamano_bytes": 6216,
+      "sha256": "4329088088f2bbbf470f8593e1a1e36961d90a3ed6717eb33f34e3abeb7a7c00",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/Urza_s_Saga.json",
+      "tamano_bytes": 6892,
+      "sha256": "ea3c0b2cc537039502abf13eb23f421a4dec77c4f895246f111a8eaefc1216a0",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/Word_of_Command.json",
+      "tamano_bytes": 6954,
+      "sha256": "5812f2610091d0a53d1882a5d64ea69307d2fb0b1f706689b1be98c8dcb3568c",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "ingesta_datos/salida_archidekt_cartas/_indice.json",
+      "tamano_bytes": 1493,
+      "sha256": "e3bd3fcc98b1b2d13b0aa84fd1f68d77d68c0ffa56d342f7f6f330e512cf58b1",
+      "descripcion": "Salida de la ingesta Archidekt para una carta concreta.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/anchor_curriculum_sparse2_policy.pth",
+      "tamano_bytes": 161707,
+      "sha256": "5ef1520f1e6989c5d841246d50792fb50eb9996388d5cc0e02406646b34d479e",
+      "descripcion": "Fecha de modificación 2026-03-29. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/checkpoints/run_20260329_011559_policy.pth",
+      "tamano_bytes": 161623,
+      "sha256": "2ca36ce8b8caf8f11a6146a1edb3ec449f2fa80d907e805ac3a2773e22cfed94",
+      "descripcion": "Fecha de modificación 2026-03-29. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs.zip",
+      "tamano_bytes": 148685426,
+      "sha256": "9746f53df34789d5fe110fbea191fad3c99420b6f16fd975167a7b80990d734f",
+      "descripcion": "SOLO EN LA COPIA. Archivo zip (deflate) con todo motor_prueba/logs/ (rutas relativas a la raíz del repo); contiene los ficheros originales listados con presente_en=['repo'].",
+      "presente_en": [
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/acciones_starter.json",
+      "tamano_bytes": 850,
+      "sha256": "b774f53a21ce3362d1e816629a7053a028a4ec8b8632dcc545f102211b3dbe31",
+      "descripcion": "Listado de acciones del starter volcado durante pruebas.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/anchor_curriculum_sparse1.jsonl",
+      "tamano_bytes": 200154798,
+      "sha256": "2412deb6dac6804ac30c5007af076a68044db339c0200fefbb4e8ed7e20951f9",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'anchor_curriculum_sparse1' (fecha 2026-03-29).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/anchor_curriculum_sparse2.jsonl",
+      "tamano_bytes": 116196754,
+      "sha256": "5d923612ee92d555ed89fe0b85b55af0a5e9f98ac67d598a1d05f5d8ff067337",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'anchor_curriculum_sparse2' (fecha 2026-03-29).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/anchor_curriculum_sparse3.jsonl",
+      "tamano_bytes": 229970995,
+      "sha256": "3340a69e5641147374383cc97e9a009a56338b4729720283a20d9cea177ae536",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'anchor_curriculum_sparse3' (fecha 2026-03-29).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/concl_01.jsonl",
+      "tamano_bytes": 323009643,
+      "sha256": "e377447dc658ea97f9c3c3a3fa445f0fd131bc17c466c68111b9457b5ac8a437",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'concl_01' (fecha 2026-03-27).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/dataset_smoke.jsonl",
+      "tamano_bytes": 575841,
+      "sha256": "1db8feb39b1ac208e7386ad5117ccf93d68631529eec42906d9c71d0c4cdbd09",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'dataset_smoke' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/e1_mask_off.jsonl",
+      "tamano_bytes": 696623,
+      "sha256": "d48af30ed82baf3316722851a9b3296af45fe7df8ca83818c3a7cbf24c99ac55",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'e1_mask_off' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/e1_mask_on.jsonl",
+      "tamano_bytes": 546760,
+      "sha256": "9dbba24aa9fa8b722a3c110a9409b7ac018d6f0fbffe68719803fb816c68277d",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'e1_mask_on' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/e2_sparse.jsonl",
+      "tamano_bytes": 556001,
+      "sha256": "36e658faff1666d70d7e4e08011324c907467b16084721d1291c980001969a0e",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'e2_sparse' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_build_dummy.jsonl",
+      "tamano_bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "descripcion": "Log VACÍO (0 bytes) de una prueba de construcción de partida.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_checkpoints.jsonl",
+      "tamano_bytes": 1003998904,
+      "sha256": "d8766f66bec9272dcc0d903adaa61c59e0881e1d5996053fbad920d606079c2b",
+      "descripcion": "Log JSONL de duelos entre checkpoints del motor 124.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_smoke_ckpt.jsonl",
+      "tamano_bytes": 607710,
+      "sha256": "5f61276a9ad5136a41fe515231f85f77a1bc04de8caa70c2fc2c32d5ed94c87a",
+      "descripcion": "Log JSONL de duelos entre checkpoints del motor 124.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_starter_starter_c0_policy_vs_aleatorio.jsonl",
+      "tamano_bytes": 7387,
+      "sha256": "ca06a196e32c4551ef3700cf1de1113cb756a1e9704ded9ecdc42278a6642a0e",
+      "descripcion": "Log JSONL de un duelo entre checkpoints del starter.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_starter_starter_c0_policy_vs_starter_s0_policy.jsonl",
+      "tamano_bytes": 7905,
+      "sha256": "a69a5edacb86710fc437beb8edf09c6bae0bcb93bf5a1dca27e0080375c4df1e",
+      "descripcion": "Log JSONL de un duelo entre checkpoints del starter.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_starter_starter_c1_policy_vs_aleatorio.jsonl",
+      "tamano_bytes": 7389,
+      "sha256": "ed96a7621f83aed4e6167d3c384a0c5ab2c48824db0b5173b69ec65ab98e5008",
+      "descripcion": "Log JSONL de un duelo entre checkpoints del starter.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_starter_starter_c1_policy_vs_starter_s0_policy.jsonl",
+      "tamano_bytes": 9523,
+      "sha256": "265786948d0fa9c291456152411e863fc4c911b166cc2a28ce0cdd8ee3f954e3",
+      "descripcion": "Log JSONL de un duelo entre checkpoints del starter.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_starter_starter_c2_policy_vs_aleatorio.jsonl",
+      "tamano_bytes": 7325,
+      "sha256": "a1cddc0924f18476a5b0b50d734b76dbbe9723b5bad598bc777f348601eefae3",
+      "descripcion": "Log JSONL de un duelo entre checkpoints del starter.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_starter_starter_c2_policy_vs_starter_s0_policy.jsonl",
+      "tamano_bytes": 7903,
+      "sha256": "d1bf3a2b07fd76c7fc70f11de64f2f3114467408f5388bea044ab0c22f1d9d04",
+      "descripcion": "Log JSONL de un duelo entre checkpoints del starter.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/match_starter_starter_s0_policy_vs_aleatorio.jsonl",
+      "tamano_bytes": 7388,
+      "sha256": "08236ed265d1765a8d639b3a140f91f1ff8a2236fd6d65d0ded5169143f8d208",
+      "descripcion": "Log JSONL de un duelo entre checkpoints del starter.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/net_graphs/actor_graph_dense.png",
+      "tamano_bytes": 31028,
+      "sha256": "97ccbdf5adfeca8fe050d2c6277287f4074623f522f39cfc843d5dd1e8e5674e",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/net_graphs/critic_graph_dense.png",
+      "tamano_bytes": 32878,
+      "sha256": "09a26d3ff28c79f47844e203ce22b13eabb94b9c9daa8178833d0a23753377e9",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/out_c0_vs_aleatorio.txt",
+      "tamano_bytes": 5558,
+      "sha256": "844eeb8e17781656308b5646081bbadee147c65d8cc3d78018f1c29db1054761",
+      "descripcion": "Salida de texto de un duelo de checkpoints del starter (match_starter).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/out_c0_vs_s0.txt",
+      "tamano_bytes": 5994,
+      "sha256": "a7b24806ee0b46da63de250eb539821510ffd5a45306c04fe66aa18ae51045de",
+      "descripcion": "Salida de texto de un duelo de checkpoints del starter (match_starter).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/out_c1_vs_aleatorio.txt",
+      "tamano_bytes": 5562,
+      "sha256": "ef0b7532d0ee8a064d347bc6dd867c4275cd81ff5325f81cb3629782f06b4cce",
+      "descripcion": "Salida de texto de un duelo de checkpoints del starter (match_starter).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/out_c1_vs_s0.txt",
+      "tamano_bytes": 5994,
+      "sha256": "3e10b0f2287a5d4fc0bff307ecf260fee9c8b2110a6c4bcc32d9e002b5f28e68",
+      "descripcion": "Salida de texto de un duelo de checkpoints del starter (match_starter).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/out_c2_vs_aleatorio.txt",
+      "tamano_bytes": 5432,
+      "sha256": "1b44db85a1cfbbc2ff9337071733a80f14afdac0a7abeaf2cbe4850d9b915a9d",
+      "descripcion": "Salida de texto de un duelo de checkpoints del starter (match_starter).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/out_c2_vs_s0.txt",
+      "tamano_bytes": 5992,
+      "sha256": "9037d363eeac2e663f32db43263bf0796c91332cb6ecb4709cfb0445bc61b168",
+      "descripcion": "Salida de texto de un duelo de checkpoints del starter (match_starter).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/out_s0_vs_aleatorio.txt",
+      "tamano_bytes": 5556,
+      "sha256": "3e349641b801cb53dd53435fb12c1bf40d80c071fc8b606c4abe78b6a365d61c",
+      "descripcion": "Salida de texto de un duelo de checkpoints del starter (match_starter).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/anchor_curriculum_sparse1_dashboard.png",
+      "tamano_bytes": 307932,
+      "sha256": "c3f0778e673b40a2a80b7b8a0ab238d57b26ade3c329c47a122511627850f0a1",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/anchor_curriculum_sparse2_dashboard.png",
+      "tamano_bytes": 372142,
+      "sha256": "13942b13d1a2a14c6b51084a748c49f2cdd2385fadad05ab12a41fdc97bb84a1",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/anchor_winrate_epoch.png",
+      "tamano_bytes": 38121,
+      "sha256": "11e996d986b5ddfc1184b3860d9bbf6e9fc7f77e277ef6411402f33c35a6f86a",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/concl_dense_01_ep_len.png",
+      "tamano_bytes": 25173,
+      "sha256": "b11a25c089c175b3aa87363723ab394a2f9d78c16dea81c6a07e60bd0a6ee81b",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/concl_dense_01_reward_tb.png",
+      "tamano_bytes": 32148,
+      "sha256": "d4f22a10b4f6e8279659cb73ffb5038cf43e3af7cbd6172e50acb3590d574169",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/concl_dense_01_winrate.png",
+      "tamano_bytes": 33024,
+      "sha256": "499710fb1d8324f812aa9fd1dbb2c0c6b4a21b9fad1a010a1e88910c27640603",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/sparse_01_ep_len.png",
+      "tamano_bytes": 32250,
+      "sha256": "c3ed4df997a5e4d5020d2ad9bc3d331f8a356b7a4199cb8bbca7d5c02635a6f5",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/sparse_01_reward_tb.png",
+      "tamano_bytes": 12116,
+      "sha256": "7094e942a0674e079de759e7b95840c4e3a4d776cd3a6e814eee1f99037cc8df",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/sparse_01_winrate.png",
+      "tamano_bytes": 32623,
+      "sha256": "004df6a8b3047707afa30ddcadad178d95bd3c615f28755cdbf857b2456055c3",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/sparse_deverdad_01_ep_len.png",
+      "tamano_bytes": 25833,
+      "sha256": "02154a5269ca0a17376c5383a2955dc888fe5abc568e181c3f4ca2d0047090a6",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/sparse_deverdad_01_reward_tb.png",
+      "tamano_bytes": 17773,
+      "sha256": "f7546566d645ea3b957df8ec8225a8266e2e2ad5988a1062239c70852d919f18",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/sparse_deverdad_01_winrate.png",
+      "tamano_bytes": 17745,
+      "sha256": "cf03960993cb05091354ec45731c73697d9e82392b8dc7f3d4000e07f872f9b3",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/warm_curriculum_sparse1_dashboard.png",
+      "tamano_bytes": 232663,
+      "sha256": "bc3bfe58241095c4312f910c24cc8751adbc7b893f842c7267a951a27669b047",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/warm_curriculum_sparse2_dashboard.png",
+      "tamano_bytes": 290932,
+      "sha256": "a6e0815ee2248bfa8704d53826ad56fa8beb0b0a243bee6d796e30111f0243c5",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/plots/warm_winrate_epoch.png",
+      "tamano_bytes": 33505,
+      "sha256": "ee6d73df1146d083e43321b04896c7ab2a5d938e3f241335fcfcbe2b42cdb54e",
+      "descripcion": "Gráfica PNG generada a partir de logs de entrenamiento.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/probe_random_stats.jsonl",
+      "tamano_bytes": 97519,
+      "sha256": "0bb01d52d4741d765ec4d52fad4144ffe0a223567b33b48639a2acc5d32d7898",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'probe_random_stats' (fecha 2026-10-16).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/probe_stat_use.jsonl",
+      "tamano_bytes": 103305,
+      "sha256": "d03700c29d778b1ec488e1e6662375e99bda1da3c20d8ff8ffb3bb01f7221887",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'probe_stat_use' (fecha 2026-10-19).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/quick_baseline.jsonl",
+      "tamano_bytes": 578905,
+      "sha256": "df259236b1bdd0e8dbf69016b16d35974763779756496a00cc43621324fb74d4",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'quick_baseline' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/quick_check_tb.jsonl",
+      "tamano_bytes": 623000,
+      "sha256": "444766bccef10e1175d752f44ece314964ae2b88130ed31bef501d68b159e5b2",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'quick_check_tb' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/run_20260326_143912.jsonl",
+      "tamano_bytes": 1124356,
+      "sha256": "1ce70ab30dc41cb22a0eb3dc231b1c06148cfbfa99b07a36b949f8a8ec1447e0",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'run_20260326_143912' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/run_20260326_144615.jsonl",
+      "tamano_bytes": 2756325,
+      "sha256": "35af91d075e4750f6107833afa8862f1d05eb040634d42fe3b6482750eaebc41",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'run_20260326_144615' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/run_20260329_011559.jsonl",
+      "tamano_bytes": 669487,
+      "sha256": "906f715847ff6e6d03a2b7d791fff06fad8f5c26e23bb6791daa848b78f86f9e",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'run_20260329_011559' (fecha 2026-03-29).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/run_largo.jsonl",
+      "tamano_bytes": 258301245,
+      "sha256": "0aa36a22e0f3cbf2a095eba0ee2d781682f010829149b15c372bac5af59e38b8",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'run_largo' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/run_nuevo.jsonl",
+      "tamano_bytes": 3059574,
+      "sha256": "4676db635c6cd50081e80bb05f4067567c524bb6f9d52ecac26d4507ef15c2d3",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'run_nuevo' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/runs_manifest.jsonl",
+      "tamano_bytes": 5854,
+      "sha256": "0dbcbb379283233be566e8ac9c07b56d4dcaad6e92500033f4ac782c3c0cb024",
+      "descripcion": "Manifiesto de ejecuciones de entrenamiento (parámetros, checkpoint y log de cada run).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/smoke_episode_end.jsonl",
+      "tamano_bytes": 612432,
+      "sha256": "e43da38350d7454b4621fc05606f12f0b3d67ab8c301048475ff43765cf307c2",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'smoke_episode_end' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/sparse_01.jsonl",
+      "tamano_bytes": 604203702,
+      "sha256": "f873d48441aa849606657ffc9a7d7e06987bea90333ddfe3a8154538c611cf9f",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'sparse_01' (fecha 2026-03-28).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/sparse_deverdad_01.jsonl",
+      "tamano_bytes": 609388905,
+      "sha256": "f633ea01fb78771f0ab74b994e2f670903464d5c8012f49bd5732f72c3d15dd6",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'sparse_deverdad_01' (fecha 2026-03-28).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/sparse_random_01.jsonl",
+      "tamano_bytes": 59512239,
+      "sha256": "b87cb3d1a048ea2acf57c077cd07cce45ba0a9cc9b337869e6101c4e39a160be",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'sparse_random_01' (fecha 2026-10-19).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/sparse_stat_check.jsonl",
+      "tamano_bytes": 1163182,
+      "sha256": "1b54528521312357b4ef426168745b07862dfea32c49a1ccfe7249a4a6eff1e2",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'sparse_stat_check' (fecha 2026-03-27).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/anchor_curriculum_sparse1/events.out.tfevents.1774744034.diprom.30604.0",
+      "tamano_bytes": 164972,
+      "sha256": "9597c63ccc1a05638ebcf43d80f053cc6f37a53ab084d3f60907bbb1aeb01c28",
+      "descripcion": "Log de TensorBoard (events) de la ejecución anchor_curriculum_sparse1.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/anchor_curriculum_sparse1/events.out.tfevents.1774746263.diprom.29484.0",
+      "tamano_bytes": 197985,
+      "sha256": "5eaa9904ef37b2e79bf0c73cd3af0d78225b8e4e82e2cc6e9df23c51032aa238",
+      "descripcion": "Log de TensorBoard (events) de la ejecución anchor_curriculum_sparse1.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/anchor_curriculum_sparse2/events.out.tfevents.1774783578.diprom.35644.0",
+      "tamano_bytes": 197985,
+      "sha256": "cd3c3d2f3165736a4430ae0b7c8f78c8b5a4ba2aeede374459b8e877ffa752e8",
+      "descripcion": "Log de TensorBoard (events) de la ejecución anchor_curriculum_sparse2.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/anchor_curriculum_sparse3/events.out.tfevents.1774792077.diprom.27660.0",
+      "tamano_bytes": 197985,
+      "sha256": "e62a22b95f2a883d3715e2e0f3adfc48834d54386a89a0ceb1128280271566e0",
+      "descripcion": "Log de TensorBoard (events) de la ejecución anchor_curriculum_sparse3.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/anchor_curriculum_sparse3/events.out.tfevents.1774793969.diprom.30976.0",
+      "tamano_bytes": 338701,
+      "sha256": "07bfe601b59aa3ddea0089fed4dd5a72e1de222ea7b7bdd5fbc94b6a42d6361f",
+      "descripcion": "Log de TensorBoard (events) de la ejecución anchor_curriculum_sparse3.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/concl_01/events.out.tfevents.1774566497.diprom.20288.0",
+      "tamano_bytes": 88,
+      "sha256": "335e5a3957f541683c112db94ba4881d0726e71157a32b0d54ef8668e987082b",
+      "descripcion": "Log de TensorBoard (events) de la ejecución concl_01.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/concl_01/events.out.tfevents.1774566514.diprom.31316.0",
+      "tamano_bytes": 2433,
+      "sha256": "01747f36d76130ff15911a68b117a60a1b43968247e4b6c727f2a0fe20b74a0f",
+      "descripcion": "Log de TensorBoard (events) de la ejecución concl_01.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/concl_01/events.out.tfevents.1774566794.diprom.16788.0",
+      "tamano_bytes": 346125,
+      "sha256": "fec869a1d8878ea6f1c3670d051a7cb03924222e13e426c2c4b032842de7323b",
+      "descripcion": "Log de TensorBoard (events) de la ejecución concl_01.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/match_smoke_ckpt/events.out.tfevents.1774641391.diprom.23932.0",
+      "tamano_bytes": 3240,
+      "sha256": "8099228fd8de030d3abbba16f4de4264cd551c5d232140134cbe114603c8064f",
+      "descripcion": "Log de TensorBoard (events) de la ejecución match_smoke_ckpt.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/quick_check_tb/events.out.tfevents.1774562911.diprom.24816.0",
+      "tamano_bytes": 3240,
+      "sha256": "b1c968dc050652fb9a49a712d85e890a270e046410d1714632a004bf969a467e",
+      "descripcion": "Log de TensorBoard (events) de la ejecución quick_check_tb.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/run_20260329_011559/events.out.tfevents.1774743393.diprom.21736.0",
+      "tamano_bytes": 3240,
+      "sha256": "5ea0add72a9e0b11248689d7a3203bed01635374f7c689e6efce9772ee959e33",
+      "descripcion": "Log de TensorBoard (events) de la ejecución run_20260329_011559.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/run_largo/events.out.tfevents.1774562969.diprom.2508.0",
+      "tamano_bytes": 288555,
+      "sha256": "47e479bee3c0c905b89e310345356218bd179b0ee3f2a08640290ab713359404",
+      "descripcion": "Log de TensorBoard (events) de la ejecución run_largo.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/run_nuevo/events.out.tfevents.1774561740.diprom.7448.0",
+      "tamano_bytes": 12964,
+      "sha256": "31838453bedce5c1a6727a3c50c0c59b5220c27c25ad8f9043e4f2a646e032b0",
+      "descripcion": "Log de TensorBoard (events) de la ejecución run_nuevo.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/smoke_episode_end/events.out.tfevents.1774561645.diprom.5236.0",
+      "tamano_bytes": 3240,
+      "sha256": "dfae6208aa5aeab744e2f6c9edef730087f0998fbbc4f684060751caaa7716a6",
+      "descripcion": "Log de TensorBoard (events) de la ejecución smoke_episode_end.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/sparse_01/events.out.tfevents.1774622471.diprom.16588.0",
+      "tamano_bytes": 461265,
+      "sha256": "06dcabe1ce1224173359c6c846e073e53edc5e381370889353a65207921a3110",
+      "descripcion": "Log de TensorBoard (events) de la ejecución sparse_01.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/sparse_01/events.out.tfevents.1774710416.diprom.25280.0",
+      "tamano_bytes": 10587,
+      "sha256": "69bc18f7648a6f37b4f32c8e433f3743925e275895d75ceccf662fee931df618",
+      "descripcion": "Log de TensorBoard (events) de la ejecución sparse_01.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/sparse_01/events.out.tfevents.1774710636.diprom.12448.0",
+      "tamano_bytes": 4869,
+      "sha256": "b3a2dd310490b43d17d0bf13dc65d25a6040ecbde6d139fd924caa175be10699",
+      "descripcion": "Log de TensorBoard (events) de la ejecución sparse_01.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/sparse_deverdad_01/events.out.tfevents.1774710716.diprom.5876.0",
+      "tamano_bytes": 461265,
+      "sha256": "1e1c53abbc2e5ea707af46c769e4e3756923cfa2ff7e2c47eb5ac3cfdb357e51",
+      "descripcion": "Log de TensorBoard (events) de la ejecución sparse_deverdad_01.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/sparse_random_01/events.out.tfevents.1792409130.diprom.1644.0",
+      "tamano_bytes": 202832,
+      "sha256": "1d2cd213732d34ed29124b89d64df86b517e0b26668d4d2f785836cfd1319b97",
+      "descripcion": "Log de TensorBoard (events) de la ejecución sparse_random_01.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/sparse_stat_check/events.out.tfevents.1774634194.diprom.17012.0",
+      "tamano_bytes": 3240,
+      "sha256": "50ea97fe97bf9a320c69eccd01623408bceada595f7c58a5fe8de2b093014835",
+      "descripcion": "Log de TensorBoard (events) de la ejecución sparse_stat_check.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/warm_curriculum_sparse1/events.out.tfevents.1774744049.diprom.30808.0",
+      "tamano_bytes": 164972,
+      "sha256": "19df33563ff2a73d2eada81e34f4e4b6e69f960ecb65b549ca8290d460ea296e",
+      "descripcion": "Log de TensorBoard (events) de la ejecución warm_curriculum_sparse1.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/warm_curriculum_sparse1/events.out.tfevents.1774746247.diprom.27272.0",
+      "tamano_bytes": 197985,
+      "sha256": "7bede02a63c7bbc9ab19ae63e347a5863d6ce9e70b13a983fde18f85c99232b8",
+      "descripcion": "Log de TensorBoard (events) de la ejecución warm_curriculum_sparse1.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/warm_curriculum_sparse2/events.out.tfevents.1774783435.diprom.35388.0",
+      "tamano_bytes": 197985,
+      "sha256": "1edb7c84f73b14302a9a13190523861f380b516014a22994eb106466fc0da8de",
+      "descripcion": "Log de TensorBoard (events) de la ejecución warm_curriculum_sparse2.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/warn_filter_check/events.out.tfevents.1774566633.diprom.13084.0",
+      "tamano_bytes": 3240,
+      "sha256": "4a9de26442800ef6be493174ed20592657c9b5047063cb7204ba60a46f30abf7",
+      "descripcion": "Log de TensorBoard (events) de la ejecución warn_filter_check.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/tb/warn_silence_check/events.out.tfevents.1774566599.diprom.7564.0",
+      "tamano_bytes": 3240,
+      "sha256": "a4c9f487f137635296ee2f695a38a33b2bcba900fc74508c45fe321b05ab67b0",
+      "descripcion": "Log de TensorBoard (events) de la ejecución warn_silence_check.",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/train_run.jsonl",
+      "tamano_bytes": 2614490,
+      "sha256": "a06ee3f1d74a18ded9ca866d8b5a9ca793ee65ab4e2462599133ca31cb9c188f",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'train_run' (fecha 2026-03-26).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/warm_curriculum_sparse1.jsonl",
+      "tamano_bytes": 204180422,
+      "sha256": "8d7a9abbcd19f92df94e5942a00b044c5fad8be1571d9f8b304f0bbf74935bd0",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'warm_curriculum_sparse1' (fecha 2026-03-29).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/warm_curriculum_sparse2.jsonl",
+      "tamano_bytes": 119568800,
+      "sha256": "9392794ccf8e4d4ecf13bae2865c00a45cc5089abf8a0c11054479aa87eabfa9",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'warm_curriculum_sparse2' (fecha 2026-03-29).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/warn_filter_check.jsonl",
+      "tamano_bytes": 707870,
+      "sha256": "568f0eccde65ea4090970306a17b4de2fbbf5ef0c1b1df6466332f3ba0402926",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'warn_filter_check' (fecha 2026-03-27).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/logs/warn_silence_check.jsonl",
+      "tamano_bytes": 709249,
+      "sha256": "b0b4f265c0e272b909b4e7bf11c51965c72cfd4e4543a0cf7880b5c12f5af64a",
+      "descripcion": "Log JSONL de entrenamiento/prueba 'warn_silence_check' (fecha 2026-03-27).",
+      "presente_en": [
+        "repo"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelo_magic_dense_1.pth",
+      "tamano_bytes": 159441,
+      "sha256": "077a5b3389c9352ca82777440f636469db5e508bc9b413a7ea87aff6bda18d95",
+      "descripcion": "Fecha de modificación 2026-03-27. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelo_magic_sparse_1.pth",
+      "tamano_bytes": 159441,
+      "sha256": "2540dc824fe859db2414b81c26c8c3749d6e932cd9be7b4b3aa0ca00ebe895df",
+      "descripcion": "Fecha de modificación 2026-03-27. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelo_magic_sparse_2.pth",
+      "tamano_bytes": 159441,
+      "sha256": "5b4fd9ac0dd92acd50a7ade400af4ef63b0d2d0feffbc344c7292fa9603285d6",
+      "descripcion": "Fecha de modificación 2026-03-28. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/anchor_curriculum_sparse1_policy.pth",
+      "tamano_bytes": 161707,
+      "sha256": "9c1317926e983236240eeed865605e9ce4da3e09a4b8f753d64e87f2601b72ee",
+      "descripcion": "Fecha de modificación 2026-03-29. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/anchor_curriculum_sparse3_policy.pth",
+      "tamano_bytes": 161707,
+      "sha256": "c71c207881f8a7989de4e206368b97ec9eb95a38995ca1ec889fd643c953209f",
+      "descripcion": "Fecha de modificación 2026-03-29. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/anchor_curriculum_sparse3_policy_2.pth",
+      "tamano_bytes": 161735,
+      "sha256": "02df4f81dc49f576d76c9f09c9c323b9377538f16f66d538a8fc381bb77a0de9",
+      "descripcion": "Fecha de modificación 2026-03-29. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/puente_smoke_policy.pth",
+      "tamano_bytes": 161461,
+      "sha256": "d1d5125c806217b077e8dd94ca31df09903beb5cdb43f4e7610856247e14d225",
+      "descripcion": "Fecha de modificación 2026-11-12. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/sparse_random_01_policy.pth",
+      "tamano_bytes": 161581,
+      "sha256": "f4d5002f054f89a888f526f03414d737ca7c8d597770f94d817174707181bbaf",
+      "descripcion": "Fecha de modificación 2026-10-19. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_c0_policy.pth",
+      "tamano_bytes": 2787580,
+      "sha256": "a6f961d87bd7c6339ebff0e17e50642f73deaddefec456527c9170604eee9452",
+      "descripcion": "Fecha de modificación 2026-11-13. Política del starter con torso de entrada 2286 (layout ficha_v1 anterior). NO carga con la observación actual (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_c1_policy.pth",
+      "tamano_bytes": 2787580,
+      "sha256": "f421bfac52b42d84f11df854be8f6aa5e6afbc886f7ddf3eaff213647492982b",
+      "descripcion": "Fecha de modificación 2026-11-13. Política del starter con torso de entrada 2286 (layout ficha_v1 anterior). NO carga con la observación actual (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_c2_policy.pth",
+      "tamano_bytes": 2787580,
+      "sha256": "31b4c897a17c5e7f0b1af7caf6623f16e282c5aa345bde20e18a7cae275d6c99",
+      "descripcion": "Fecha de modificación 2026-11-13. Política del starter con torso de entrada 2286 (layout ficha_v1 anterior). NO carga con la observación actual (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_cuda_smoke_policy.pth",
+      "tamano_bytes": 2787756,
+      "sha256": "95c0a8f465e9f573f926b4a14f38c9940ddd70c8f9f98a642ba80243ce37e9fe",
+      "descripcion": "Fecha de modificación 2026-11-13. Política del starter con torso de entrada 2286 (layout ficha_v1 anterior). NO carga con la observación actual (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_curr_2_policy.pth",
+      "tamano_bytes": 4211540,
+      "sha256": "9d5c6595cca136e71fcfea4f2b37271c701dc0f1a34b9f209007bd4bbf7bbd34",
+      "descripcion": "Fecha de modificación 2026-11-16. Política del starter con torso de entrada 3671 (coincide con el torso 3671 actual). Si carga con la observación actual: no verificado. Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_curr_night_policy.pth",
+      "tamano_bytes": 4215276,
+      "sha256": "056a75d37f06862efdcaed8e7b50faa814916590236100248209071c8c332df1",
+      "descripcion": "Fecha de modificación 2026-11-17. Política del starter con torso de entrada 3671 (coincide con el torso 3671 actual). Si carga con la observación actual: no verificado. Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_ficha_smoke_policy.pth",
+      "tamano_bytes": 2788213,
+      "sha256": "8f0143406ffe7157018c8bda998fd79c3ad4e8482b459b664876b4680e7237ed",
+      "descripcion": "Fecha de modificación 2026-11-13. Política del starter con torso de entrada 2286 (layout ficha_v1 anterior). NO carga con la observación actual (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_s0_policy.pth",
+      "tamano_bytes": 2787580,
+      "sha256": "04e917e8ecb8bde898278a5bcd8826ecd37c79178ee9f770392a50986a34ac87",
+      "descripcion": "Fecha de modificación 2026-11-13. Política del starter con torso de entrada 2286 (layout ficha_v1 anterior). NO carga con la observación actual (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/starter_smoke_policy.pth",
+      "tamano_bytes": 4212542,
+      "sha256": "1ff15c787bda33c8420ee2fa4f3eec85873c22bc6e1f128feb45f823ff3e6844",
+      "descripcion": "Fecha de modificación 2026-11-16. Política del starter con torso de entrada 3671 (coincide con el torso 3671 actual). Si carga con la observación actual: no verificado. Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/timing_cuda_policy.pth",
+      "tamano_bytes": 2787538,
+      "sha256": "33100aa45b9ddd0431da578ac7b67dd2baff0f9fa1dbe1e1b15ba24013be98c1",
+      "descripcion": "Fecha de modificación 2026-11-13. Política del starter con torso de entrada 2286 (layout ficha_v1 anterior). NO carga con la observación actual (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/warm_curriculum_sparse1_policy.pth",
+      "tamano_bytes": 161679,
+      "sha256": "8ff10bf5b3726a48ba7ef06794b9558b17f38eb0ff46c40da853933e0ce9c26a",
+      "descripcion": "Fecha de modificación 2026-03-29. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "motor_prueba/modelos/warm_curriculum_sparse2_policy.pth",
+      "tamano_bytes": 161679,
+      "sha256": "0935f9c36adef9282cca75f26c4d8e24135d1d6dec26a5137e59818072880e3a",
+      "descripcion": "Fecha de modificación 2026-03-29. Política PPO del motor reducido 124/50 (primera capa 124 entradas). NO carga con la observación actual ficha_v1; solo sirve con MagicEnv o el puente 124/50 (según README). Commit de origen: desconocido.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    },
+    {
+      "ruta": "salida_budget_combo.json",
+      "tamano_bytes": 47818,
+      "sha256": "ec4a59daa161d38b67e0e09b678650ac43144ae0b3c02cb41d4d9ba312caa2dd",
+      "descripcion": "Salida de un script de presupuesto/combos.",
+      "presente_en": [
+        "repo",
+        "copia"
+      ]
+    }
+  ]
+}

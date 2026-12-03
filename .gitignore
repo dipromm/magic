@@ -116,3 +116,19 @@ dataset_cartas/
 mesa/.godot/
 mesa/**/*.import
 
+
+# ----------------------------
+# Datos y modelos de F0-2 (copia de seguridad; ver data/MANIFEST.json)
+# ----------------------------
+motor_prueba/logs/
+motor_prueba/logs.zip
+motor_prueba/**/*.pth
+ingesta_datos/mazo_bruto_*.json
+ingesta_datos/dataset_valgavoth_arquitectura_ia.json
+ingesta_datos/salida_archidekt_cartas/
+ingesta_datos/salida_archidekt_cardname/
+salida_budget_combo.json
+
+# El manifiesto y su script SI se versionan (van despues de *.json)
+!data/
+!data/MANIFEST.json
