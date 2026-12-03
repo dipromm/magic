@@ -34,10 +34,21 @@ _NS_STR = str(NS)
 # ---------------------------------------------------------------------------
 
 
+def canonical_constant_name(name: str) -> str:
+    """Normaliza un nombre de clase a PascalCase: DrawCard, no DRAW_CARDS."""
+    parts = re.findall(r"[A-Za-z0-9]+", (name or "").strip())
+    normalized: List[str] = []
+    for part in parts:
+        if part.isupper() or part.islower():
+            normalized.append(part.capitalize())
+        else:
+            normalized.append(part[0].upper() + part[1:])
+    return "".join(normalized)
+
+
 def _safe_iri_fragment(name: str) -> str:
     """Convierte un nombre de constante a un fragmento IRI seguro."""
-    s = re.sub(r"[^A-Za-z0-9_]", "_", name.strip())
-    return s or "UNKNOWN"
+    return canonical_constant_name(name) or "Unknown"
 
 
 def _local_name(uri: URIRef) -> str:
@@ -182,18 +193,20 @@ def resolve_parent_class(g: Graph, category: str) -> Tuple[str, URIRef] | None:
     _ALIASES: Dict[str, str] = {
         "efecto": "Effect",
         "effect": "Effect",
-        "trigger": "Trigger_event",
-        "trigger_event": "Trigger_event",
+        "trigger": "TriggerEvent",
+        "trigger_event": "TriggerEvent",
+        "triggerevent": "TriggerEvent",
         "keyword_ability": "KeywordAbility",
         "keywordability": "KeywordAbility",
         "keyword": "KeywordAbility",
-        "counter": "Counters",
-        "counters": "Counters",
-        "zone": "Zones",
-        "zones": "Zones",
+        "counter": "Counter",
+        "counters": "Counter",
+        "zone": "Zone",
+        "zones": "Zone",
         "ability": "Ability",
-        "phase": "PhaseandStep",
-        "phaseandstep": "PhaseandStep",
+        "phase": "PhaseAndStep",
+        "phaseandstep": "PhaseAndStep",
+        "phase_and_step": "PhaseAndStep",
         "cardtype": "CardType",
         "card_type": "CardType",
         "supertype": "CardSupertype",
@@ -202,8 +215,10 @@ def resolve_parent_class(g: Graph, category: str) -> Tuple[str, URIRef] | None:
         "cardsubtype": "CardSubtype",
         "game_entity": "GameEntity",
         "gameentity": "GameEntity",
-        "card_atribute": "CardAtribute",
-        "cardatribute": "CardAtribute",
+        "card_attribute": "CardAttribute",
+        "cardattribute": "CardAttribute",
+        "card_atribute": "CardAttribute",
+        "cardatribute": "CardAttribute",
         "cost": "Cost",
         "costs": "Cost",
         "status": "Status",
@@ -235,11 +250,17 @@ def apply_accepted_proposals(
         if not isinstance(prop, dict):
             continue
         category = (prop.get("category") or "").strip()
-        constant = (prop.get("proposed_constant") or "").strip()
+        raw_constant = (prop.get("proposed_constant") or "").strip()
+        constant = canonical_constant_name(raw_constant)
         description = (prop.get("description") or "").strip()
         keyword = (prop.get("keyword") or "").strip()
 
         if not constant:
+            continue
+        if constant != raw_constant:
+            print(f"  [NORM] {raw_constant} -> {constant}")
+        if not re.fullmatch(r"[A-Z][A-Za-z0-9]*", constant):
+            print(f"  [WARN] '{raw_constant}' no es un nombre PascalCase. Propuesta ignorada.")
             continue
 
         resolved = resolve_parent_class(g, category)

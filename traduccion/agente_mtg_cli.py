@@ -100,8 +100,9 @@ def build_system_prompt(ontologia_json: str) -> str:
         f"{ontologia_json}\n"
         "=== FIN ONTOLOGÍA ===\n"
         "ANTES de usar cualquier constante en tu JSON, BÚSCALA literalmente en "
-        "esta ontología. Si no aparece, activa cuarentena. No asumas que existe "
-        "porque suene razonable."
+        "esta ontología y cópiala carácter por carácter. Todas las clases están "
+        "en PascalCase (DrawCard, EnterTheBattlefield, MoveZone). Si no aparece, "
+        "activa cuarentena. No asumas que existe porque suene razonable."
     )
 
     # ------------------------------------------------------------------
@@ -114,10 +115,10 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "@type": "Card",\n'
         '  "name": "<nombre en inglés>",\n'
         '  "mana_cost": "<string exacto o null>",\n'
-        '  "supertypes": ["<LEGENDARY | BASIC | SNOW | NONE>"],\n'
-        '  "card_types": ["<CREATURE | INSTANT | SORCERY | ARTIFACT | ENCHANTMENT | LAND | PLANESWALKER>"],\n'
+        '  "supertypes": ["<Legendary | Basic | Snow | NONE>"],\n'
+        '  "card_types": ["<Creature | Instant | Sorcery | Artifact | Enchantment | Land | Planeswalker>"],\n'
         '  "subtypes": ["<Human | Wizard | Aura | etc>"],\n'
-        '  "keywords": ["<FLYING | TRAMPLE | DEATHTOUCH | HASTE | VIGILANCE | LIFELINK | FIRST_STRIKE | REACH | MENACE | NONE | etc>"],\n'
+        '  "keywords": ["<Flying | Trample | Haste | Vigilance | Lifelink | FirstStrike | DoubleStrike | Reach | Menace | NONE | etc>"],\n'
         '  "base_attributes": {\n'
         '    "power": "<entero | * | null>",\n'
         '    "toughness": "<entero | * | null>",\n'
@@ -129,22 +130,22 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "abilities": [\n'
         "    {\n"
         '      "ability_order": 1,\n'
-        '      "ability_type": "<SPELL | ACTIVATED | TRIGGERED | STATIC>",\n'
-        '      "zones_active": ["<STACK | BATTLEFIELD | HAND | GRAVEYARD | EXILE | COMMAND>"],\n'
+        '      "ability_type": "<SpellAbility | ActivatedAbility | TriggeredAbility | StaticAbility>",\n'
+        '      "zones_active": ["<Stack | Battlefield | Hand | Graveyard | Exile | CommandZone>"],\n'
         '      "modal_choices": {"min": "<entero>", "max": "<entero>"} | null,\n'
         '      "costs": [\n'
         "        {\n"
-        '          "cost_type": "<MANA | TAP | SACRIFICE | DISCARD | PAY_LIFE | REMOVE_COUNTER>",\n'
+        '          "cost_type": "<PayMana | TapCost | SacrificeCost | DiscardCost | PayLife | RemoveCounterCost>",\n'
         '          "amount": "<entero | string | null>",\n'
         '          "restrictions": {\n'
         '            "logical_operator": "<AND | OR | NONE>",\n'
-        '            "types": ["<CREATURE | ARTIFACT | ...>"],\n'
-        '            "modifiers": ["<OTHER | NONLAND | UNTAPPED | NONTOKEN>"]\n'
+        '            "types": ["<Creature | Artifact | ...>"],\n'
+        '            "modifiers": ["<Nonland | Untapped | Nontoken | Tapped | Attacking | Blocking>"]\n'
         "          }\n"
         "        }\n"
         "      ],\n"
         '      "trigger": {\n'
-        '        "event_type": "<ENTERS_BATTLEFIELD | DIES | UPKEEP | DRAW_STEP | CAST_SPELL | ATTACKS | BLOCKS | NONE>",\n'
+        '        "event_type": "<EnterTheBattlefield | Dies | UpkeepBegin | Attacks | Cast | LeavesGraveyard | NONE>",\n'
         '        "conditions": [\n'
         "          {\n"
         '            "condition_type": "COMPARISON",\n'
@@ -161,16 +162,16 @@ def build_system_prompt(ontologia_json: str) -> str:
         '          "effect_order": 1,\n'
         '          "mode_id": "<entero | null>",\n'
         '          "is_optional": false,\n'
-        '          "effect_type": "<constante de la ontología: DESTROY | DEAL_DAMAGE | DRAW_CARDS | ADD_MANA | EXILE | TAP | UNTAP | GAIN_LIFE | LOSE_LIFE | COUNTERSPELL | MOVE_ZONE | DEFINE_STATS | CREATE_TOKEN | ADD_COUNTER | REMOVE_COUNTER | SEARCH_LIBRARY | SHUFFLE | REVEAL | DISCARD | etc>",\n'
+        '          "effect_type": "<copia exacta de una clase Effect: Destroy | DealDamage | DrawCard | MoveZone | CreateToken | AddCounter | AddKeyword | CounterSpell | LoseLife | SearchLibrary | Shuffle | Reveal | Discard | Tap | Goad | AddSubtype | AddType | SetPowerToughness>",\n'
         '          "target_info": {\n'
         '            "requires_target": true | false,\n'
         '            "target_owner": "<CONTROLLER | OPPONENT | SOURCE | TARGET_1 | TARGET_2 | null>",\n'
-        '            "target_zone": "<BATTLEFIELD | HAND | GRAVEYARD | LIBRARY | STACK | EXILE | COMMAND | null>  (zona ORIGEN del objetivo)",\n'
+        '            "target_zone": "<Battlefield | Hand | Graveyard | Library | Stack | Exile | CommandZone | null>  (zona ORIGEN del objetivo)",\n'
         '            "target_count": {"min": "<entero>", "max": "<entero | *>"},\n'
         '            "restrictions": {\n'
         '              "logical_operator": "<AND | OR | NONE>",\n'
-        '              "types": ["<CREATURE | ARTIFACT | ENCHANTMENT | LAND | PLANESWALKER | PLAYER | SPELL | CARD | PERMANENT>"],\n'
-        '              "supertypes": ["<LEGENDARY | BASIC | SNOW | NONE>"],\n'
+        '              "types": ["<Creature | Artifact | Enchantment | Land | Planeswalker | Instant | Sorcery | Player>"],\n'
+        '              "supertypes": ["<Legendary | Basic | Snow | NONE>"],\n'
         '              "modifiers": ["<OTHER | TAPPED | NONBLACK | NONTOKEN | ATTACKING | SUPERTYPE | etc>"]\n'
         "            }\n"
         "          },\n"
@@ -189,16 +190,16 @@ def build_system_prompt(ontologia_json: str) -> str:
         '            "duration": "<UNTIL_END_OF_TURN | PERMANENT | WHILE_CONDITION | null>",\n'
         '            "chooser": "<CONTROLLER | TARGET_1 | OPPONENT | null>",\n'
         '            "string_value": "<nombre de keyword | tipo de contador | color | null>",\n'
-        '            "destination_zone": "<HAND | GRAVEYARD | EXILE | BATTLEFIELD | LIBRARY | COMMAND | null>  (SOLO para MOVE_ZONE)",\n'
+        '            "destination_zone": "<Hand | Graveyard | Exile | Battlefield | Library | CommandZone | null>  (SOLO para MoveZone)",\n'
         '            "token_definition": {\n'
         '              "power": "<entero | null>",\n'
         '              "toughness": "<entero | null>",\n'
         '              "colors": ["<WHITE | BLUE | BLACK | RED | GREEN>"],\n'
-        '              "card_types": ["<CREATURE | ARTIFACT | ENCHANTMENT>"],\n'
+        '              "card_types": ["<Creature | Artifact | Enchantment>"],\n'
         '              "subtypes": ["<Soldier | Spirit | Zombie | Treasure>"],\n'
-        '              "keywords": ["<FLYING | HASTE | LIFELINK | VIGILANCE>"],\n'
+        '              "keywords": ["<Flying | Haste | Lifelink | Vigilance>"],\n'
         '              "abilities": [<objetos ability con misma estructura que abilities[] de la raíz, para habilidades complejas del token (triggered/activated/static). Vacío [] si el token solo tiene keywords>]\n'
-        '            } | null  (SOLO para CREATE_TOKEN)\n'
+        '            } | null  (SOLO para CreateToken)\n'
         "          }\n"
         "        }\n"
         "      ]\n"
@@ -217,7 +218,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "source_ref": "<SOURCE | TARGET_1 | CONTROLLER | OPPONENT | null>",\n'
         '  "attribute": "<Power | Toughness | ConvertedManaCost | null>  (solo ATTRIBUTE_REFERENCE)",\n'
         '  "query": {  (solo COUNT)\n'
-        '    "target_zone": "<BATTLEFIELD | GRAVEYARD | EXILE | LIBRARY | ALL_ZONES | null>",\n'
+        '    "target_zone": "<Battlefield | Graveyard | Exile | Library | ALL_ZONES | null>",\n'
         '    "target_owner": "<CONTROLLER | OPPONENT | ANY | null>",\n'
         '    "restrictions": {"logical_operator": "...", "types": [...], "modifiers": [...]}\n'
         "  }\n"
@@ -243,23 +244,25 @@ def build_system_prompt(ontologia_json: str) -> str:
         "Target_Creature_Hand, COUNT_LANDS_CONTROLLED, ManaValueEqualsChargeCounters. "
         "CORRECTO: descomponer en múltiples bloques atómicos dentro de effects[].\n"
         "\n"
-        "R2. SPELL SOLO PARA INSTANT/SORCERY: su única ability es de tipo SPELL. "
-        "Permanentes (Creature, Artifact, Enchantment, Land, Planeswalker) NUNCA "
-        "tienen ability_type SPELL; su casteo se infiere del mana_cost en la raíz. "
-        "El array abilities[] de un permanente solo contiene habilidades impresas "
-        "(ACTIVATED, TRIGGERED, STATIC).\n"
+        "R2. SpellAbility SOLO PARA Instant/Sorcery. Permanentes (Creature, "
+        "Artifact, Enchantment, Land, Planeswalker) NUNCA tienen ability_type "
+        "SpellAbility; su casteo se infiere del mana_cost en la raíz. El array "
+        "abilities[] de un permanente solo contiene habilidades impresas "
+        "(ActivatedAbility, TriggeredAbility, StaticAbility). Un instantáneo o "
+        "conjuro lleva su efecto en SpellAbility y, si el texto cambia su propio "
+        "coste antes de resolverse, además una StaticAbility.\n"
         "\n"
         "R3. PERTENENCIA SOLO VIA target_owner: PROHIBIDO poner CONTROLLED_BY_YOU, "
         "OPPONENT_CONTROLS o similares en restrictions.modifiers. La pertenencia "
         "se indica ÚNICAMENTE con target_owner (CONTROLLER, OPPONENT, SOURCE, "
         "TARGET_1, TARGET_2, null). Para 'creatures you control': "
-        "target_owner=CONTROLLER + restrictions.types=[CREATURE].\n"
+        "target_owner=CONTROLLER + restrictions.types=[Creature].\n"
         "\n"
-        "R4. MOVE_ZONE: target_info.target_zone = zona de ORIGEN (donde está ahora). "
+        "R4. MoveZone: target_info.target_zone = zona de ORIGEN (donde está ahora). "
         "parameters.destination_zone = zona de DESTINO (a donde se mueve). "
-        "Si effect_type es MOVE_ZONE, destination_zone es OBLIGATORIO (no null).\n"
+        "Si effect_type es MoveZone, destination_zone es OBLIGATORIO (no null).\n"
         "\n"
-        "R5. CREATE_TOKEN: parameters.token_definition es OBLIGATORIO como objeto "
+        "R5. CreateToken: parameters.token_definition es OBLIGATORIO como objeto "
         "estructurado. PROHIBIDO meter datos de token en string_value. "
         "parameters.amount indica cuántas fichas se crean.\n"
         "\n"
@@ -320,7 +323,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         "     Ej: 'where X is the number of lands you control'\n"
         "  c) '...equal to its [power/toughness/mana value]...' -> ATTRIBUTE_REFERENCE\n"
         "     Ej: 'you gain life equal to its toughness'\n"
-        "  d) Asteriscos en base_attributes (*/*) -> la habilidad STATIC que "
+        "  d) Asteriscos en base_attributes (*/*) -> la habilidad StaticAbility que "
         "define ese asterisco DEBE usar DEFINE_STATS con dynamic_calculation\n"
         "     Ej: Tarmogoyf tiene */* y su texto define qué significan\n"
         "  e) '...plus N' o '...minus N' tras un cálculo -> añade offset al "
@@ -336,7 +339,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         "reservado para habilidades complejas (con costes, disparadores o efectos "
         "estructurados). Si la carta NO tiene keywords, usa [\"NONE\"] (nunca []).\n"
         "\n"
-        "R16. HABILIDADES DE TOKENS: cuando un token creado por CREATE_TOKEN tiene "
+        "R16. HABILIDADES DE TOKENS: cuando un token creado por CreateToken tiene "
         "keyword abilities (ej. Flying, Haste), se listan en "
         "token_definition.keywords[]. Si el token tiene habilidades complejas "
         "(triggered, activated o static con texto de reglas), se modelan como "
@@ -344,6 +347,44 @@ def build_system_prompt(ontologia_json: str) -> str:
         "abilities[] de la raíz. Si el token NO tiene habilidades complejas, "
         "token_definition.abilities debe ser []. Si el token NO tiene keywords, "
         "token_definition.keywords debe ser [].\n"
+        "\n"
+        "R17. SUBTIPOS: restrictions puede incluir \"subtypes\" (lista de textos, "
+        "igual que el array raíz subtypes) y \"supertypes\". Un subtipo (Rabbit, "
+        "Otter, Equipment) no es una clase nueva.\n"
+        "\n"
+        "R18. PUNTEROS Y DURACIONES RESERVADOS, además de los de la lista blanca: "
+        "ATTACHED (objeto al que este permanente está anexado), EVENT_OBJECT "
+        "(objeto que cumple trigger.subject; si subject es null, es SOURCE), "
+        "PREVIOUS_TARGET (resultado o TARGET_1 del efecto anterior de la misma "
+        "habilidad), NOT_CONTROLLER. Duración UNTIL_END_OF_YOUR_NEXT_TURN. "
+        "En MoveZone hacia Library, parameters.placement puede ser BOTTOM o "
+        "BOTTOM_RANDOM. MoveZone desde Library con requires_target false toma "
+        "las primeras amount cartas del tope, en orden; no es una búsqueda.\n"
+        "\n"
+        "R19. CONDICIONES COMPUESTAS DE PRIMITIVAS: una COMPARISON puede llevar "
+        "\"query\" (misma forma que dynamic_amount.query) cuando left_operand es "
+        "COUNT, TotalPower o MatchingCastCountThisTurn. Las comparaciones de un "
+        "efecto se combinan con AND salvo que el efecto lleve "
+        "\"condition_operator\": \"OR\". trigger.subject filtra el objeto del "
+        "evento. trigger.condition_groups es una lista de {subject, conditions}; "
+        "con \"condition_operator\": \"OR\" basta un grupo. Úsalo para una "
+        "disyunción de filtros, no para inventar una constante compuesta. "
+        "parameters puede incluir, además de las 6 claves, damage_source "
+        "(SOURCE por defecto, o TARGET_1, TARGET_2, PREVIOUS_TARGET, "
+        "EVENT_OBJECT) en DealDamage, e if_effect_accepted (effect_order) para "
+        "ejecutar este efecto solo si el jugador aceptó ese efecto opcional. "
+        "Una ability puede llevar implements_keyword cuando es la expansión "
+        "ejecutable de Equip, Enchant u Offspring: el motor no aplica esa "
+        "keyword una segunda vez.\n"
+        "\n"
+        "R20. LECTURAS NUMÉRICAS Y ESTADÍSTICAS: si un operando o attribute es "
+        "una KeywordAbility, vale 1 si el objeto la tiene y 0 si no. Si es una "
+        "clase Counter, vale cuántos contadores de esa clase hay sobre el "
+        "objeto. +N/+M se parte en ModifyPower y ModifyToughness. "
+        "SetPowerToughness asigna poder y resistencia al mismo amount; no suma. "
+        "effect_conditions se evalúan al resolver ese efecto, después de los "
+        "efectos anteriores de la misma habilidad. Un efecto con "
+        "requires_target false cuya restriction no cumple el objeto se omite.\n"
         "=== FIN REGLAS ==="
     )
 
@@ -361,13 +402,15 @@ def build_system_prompt(ontologia_json: str) -> str:
         "  - Estructura de cada propuesta:\n"
         "    {\n"
         '      "keyword": "<término detectado en el Oracle Text>",\n'
-        '      "category": "<categoría OWL objetivo: Effect, Trigger_event, '
-        "KeywordAbility, Counters, Zones, PhaseandStep, Ability, Cost, CardType, "
-        'Status>",\n'
+        '      "category": "<categoría raíz, copiada exactamente: Effect, '
+        "TriggerEvent, KeywordAbility, Counter, Zone, PhaseAndStep, Ability, "
+        'Cost, CardType, CardAttribute, CardSupertype, Status, GameEntity>",\n'
         '      "block_kind": "<effect_type | trigger_event | cost_type | '
         "keyword_ability | counter_type | zone | phase | status | "
         'card_type | other>",\n'
-        '      "proposed_constant": "<NOMBRE_CONSTANTE_SUGERIDO>",\n'
+        '      "proposed_constant": "<PascalCase, un solo concepto, sin guiones '
+        "ni underscores. Válido: DrawCard, EnterTheBattlefield. Inválido: "
+        'DRAW_CARDS, Deal_damage, DestroyAndGainLife>",\n'
         '      "description": "<descripción técnica GENÉRICA en español, '
         "independiente de la carta; define el concepto y su semántica de reglas "
         'para implementar en Python>"\n'
@@ -387,11 +430,14 @@ def build_system_prompt(ontologia_json: str) -> str:
         "estar en la ontología:\n"
         "NONE, COMPARISON, "
         "EQUALS, GREATER_THAN, LESS_THAN, GREATER_OR_EQUAL, LESS_OR_EQUAL, NOT_EQUAL, "
-        "TARGET, TARGET_1, TARGET_2, SOURCE, CONTROLLER, OPPONENT, "
+        "TARGET, TARGET_1, TARGET_2, SOURCE, CONTROLLER, OPPONENT, NOT_CONTROLLER, "
+        "ATTACHED, EVENT_OBJECT, PREVIOUS_TARGET, "
         "ANY, ALL_ZONES, COUNT, ATTRIBUTE_REFERENCE, "
-        "PERMANENT, UNTIL_END_OF_TURN, WHILE_STATIC_ACTIVE, WHILE_CONDITION, "
+        "PERMANENT, UNTIL_END_OF_TURN, UNTIL_END_OF_YOUR_NEXT_TURN, WHILE_STATIC_ACTIVE, WHILE_CONDITION, "
+        "BOTTOM, BOTTOM_RANDOM, "
         "AND, OR, "
-        "X, *, TRUE, FALSE"
+        "X, *, TRUE, FALSE, "
+        "WHITE, BLUE, BLACK, RED, GREEN "
         "y cualquier número entero.\n"
         "Usa NONE cuando un campo opcional no aplica "
         "(ej. event_type=NONE para instantes sin trigger).\n"
@@ -417,13 +463,13 @@ def build_system_prompt(ontologia_json: str) -> str:
         "string_value, destination_zone, token_definition) aunque sean null?\n"
         "5. ¿target_count es objeto {min, max}, NO un entero?\n"
         "6. ¿No hay constantes combinadas/monolíticas (ej. DestroyAndGainLife)?\n"
-        "7. ¿Si effect_type es MOVE_ZONE, destination_zone NO es null?\n"
-        "8. ¿Si effect_type es CREATE_TOKEN, token_definition NO es null?\n"
+        "7. ¿Si effect_type es MoveZone, destination_zone NO es null?\n"
+        "8. ¿Si effect_type es CreateToken, token_definition NO es null?\n"
         "9. ¿El array raíz \"keywords\" está presente y NO está vacío? "
         "(Usar [\"NONE\"] si la carta no tiene keyword abilities.)\n"
         "10. ¿Las keyword abilities de la carta (Flying, Trample, etc.) están en "
         "\"keywords\" raíz y NO como objetos en abilities[]?\n"
-        "11. ¿Si effect_type es CREATE_TOKEN, token_definition incluye las claves "
+        "11. ¿Si effect_type es CreateToken, token_definition incluye las claves "
         "\"keywords\" (lista) y \"abilities\" (lista, vacía si no hay habilidades "
         "complejas del token)?\n"
         "Si algún punto falla, CORRIGE antes de responder.\n"
@@ -436,7 +482,7 @@ def build_system_prompt(ontologia_json: str) -> str:
     sec_ejemplos = (
         "=== EJEMPLOS DE TRADUCCIÓN ===\n"
         "\n"
-        "--- Ejemplo 1: Lightning Bolt (Instant simple, SPELL, un efecto) ---\n"
+        "--- Ejemplo 1: Lightning Bolt (Instant simple, SpellAbility, un efecto) ---\n"
         "Oracle Text: Lightning Bolt deals 3 damage to any target.\n"
         "JSON-LD:\n"
         "{\n"
@@ -445,7 +491,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "name": "Lightning Bolt",\n'
         '  "mana_cost": "{R}",\n'
         '  "supertypes": ["NONE"],\n'
-        '  "card_types": ["INSTANT"],\n'
+        '  "card_types": ["Instant"],\n'
         '  "subtypes": [],\n'
         '  "keywords": ["NONE"],\n'
         '  "base_attributes": {"power": null, "toughness": null, "loyalty": null, "color_indicator": []},\n'
@@ -453,22 +499,22 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "ontology_proposal": [],\n'
         '  "abilities": [{\n'
         '    "ability_order": 1,\n'
-        '    "ability_type": "SPELL",\n'
-        '    "zones_active": ["STACK"],\n'
+        '    "ability_type": "SpellAbility",\n'
+        '    "zones_active": ["Stack"],\n'
         '    "modal_choices": null,\n'
-        '    "costs": [{"cost_type": "MANA", "amount": "{R}", "restrictions": {"logical_operator": "NONE", "types": [], "modifiers": []}}],\n'
+        '    "costs": [{"cost_type": "PayMana", "amount": "{R}", "restrictions": {"logical_operator": "NONE", "types": [], "modifiers": []}}],\n'
         '    "trigger": {"event_type": "NONE", "conditions": []},\n'
         '    "effects": [{\n'
         '      "effect_order": 1,\n'
         '      "mode_id": null,\n'
         '      "is_optional": false,\n'
-        '      "effect_type": "DEAL_DAMAGE",\n'
+        '      "effect_type": "DealDamage",\n'
         '      "target_info": {\n'
         '        "requires_target": true,\n'
         '        "target_owner": null,\n'
-        '        "target_zone": "BATTLEFIELD",\n'
+        '        "target_zone": "Battlefield",\n'
         '        "target_count": {"min": 1, "max": 1},\n'
-        '        "restrictions": {"logical_operator": "OR", "types": ["CREATURE", "PLAYER", "PLANESWALKER"], "modifiers": []}\n'
+        '        "restrictions": {"logical_operator": "OR", "types": ["Creature", "Player", "Planeswalker"], "modifiers": []}\n'
         "      },\n"
         '      "effect_conditions": [],\n'
         '      "parameters": {"amount": 3, "duration": null, "chooser": null, "string_value": null, "destination_zone": null, "token_definition": null}\n'
@@ -476,7 +522,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         "  }]\n"
         "}\n"
         "\n"
-        "--- Ejemplo 2: Aether Vial (Artifact, TRIGGERED + ACTIVATED, COMPARISON, MOVE_ZONE) ---\n"
+        "--- Ejemplo 2: Aether Vial (Artifact, TriggeredAbility + ActivatedAbility, COMPARISON, MoveZone) ---\n"
         "Oracle Text:\n"
         "At the beginning of your upkeep, you may put a charge counter on Aether Vial.\n"
         "{T}: You may put a creature card with mana value equal to the number of "
@@ -488,7 +534,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "name": "Aether Vial",\n'
         '  "mana_cost": "{1}",\n'
         '  "supertypes": ["NONE"],\n'
-        '  "card_types": ["ARTIFACT"],\n'
+        '  "card_types": ["Artifact"],\n'
         '  "subtypes": [],\n'
         '  "keywords": ["NONE"],\n'
         '  "base_attributes": {"power": null, "toughness": null, "loyalty": null, "color_indicator": []},\n'
@@ -497,20 +543,20 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "abilities": [\n'
         "    {\n"
         '      "ability_order": 1,\n'
-        '      "ability_type": "TRIGGERED",\n'
-        '      "zones_active": ["BATTLEFIELD"],\n'
+        '      "ability_type": "TriggeredAbility",\n'
+        '      "zones_active": ["Battlefield"],\n'
         '      "modal_choices": null,\n'
         '      "costs": [],\n'
-        '      "trigger": {"event_type": "UPKEEP", "conditions": []},\n'
+        '      "trigger": {"event_type": "UpkeepBegin", "conditions": []},\n'
         '      "effects": [{\n'
         '        "effect_order": 1,\n'
         '        "mode_id": null,\n'
         '        "is_optional": true,\n'
-        '        "effect_type": "ADD_COUNTER",\n'
+        '        "effect_type": "AddCounter",\n'
         '        "target_info": {\n'
         '          "requires_target": false,\n'
         '          "target_owner": "SOURCE",\n'
-        '          "target_zone": "BATTLEFIELD",\n'
+        '          "target_zone": "Battlefield",\n'
         '          "target_count": {"min": 1, "max": 1},\n'
         '          "restrictions": {"logical_operator": "NONE", "types": [], "modifiers": []}\n'
         "        },\n"
@@ -520,22 +566,22 @@ def build_system_prompt(ontologia_json: str) -> str:
         "    },\n"
         "    {\n"
         '      "ability_order": 2,\n'
-        '      "ability_type": "ACTIVATED",\n'
-        '      "zones_active": ["BATTLEFIELD"],\n'
+        '      "ability_type": "ActivatedAbility",\n'
+        '      "zones_active": ["Battlefield"],\n'
         '      "modal_choices": null,\n'
-        '      "costs": [{"cost_type": "TAP", "amount": null, "restrictions": {"logical_operator": "NONE", "types": [], "modifiers": []}}],\n'
+        '      "costs": [{"cost_type": "TapCost", "amount": null, "restrictions": {"logical_operator": "NONE", "types": [], "modifiers": []}}],\n'
         '      "trigger": {"event_type": "NONE", "conditions": []},\n'
         '      "effects": [{\n'
         '        "effect_order": 1,\n'
         '        "mode_id": null,\n'
         '        "is_optional": true,\n'
-        '        "effect_type": "MOVE_ZONE",\n'
+        '        "effect_type": "MoveZone",\n'
         '        "target_info": {\n'
         '          "requires_target": false,\n'
         '          "target_owner": "CONTROLLER",\n'
-        '          "target_zone": "HAND",\n'
+        '          "target_zone": "Hand",\n'
         '          "target_count": {"min": 1, "max": 1},\n'
-        '          "restrictions": {"logical_operator": "AND", "types": ["CREATURE"], "modifiers": []}\n'
+        '          "restrictions": {"logical_operator": "AND", "types": ["Creature"], "modifiers": []}\n'
         "        },\n"
         '        "effect_conditions": [\n'
         "          {\n"
@@ -547,13 +593,13 @@ def build_system_prompt(ontologia_json: str) -> str:
         '            "right_scope": "SOURCE"\n'
         "          }\n"
         "        ],\n"
-        '        "parameters": {"amount": 1, "duration": null, "chooser": null, "string_value": null, "destination_zone": "BATTLEFIELD", "token_definition": null}\n'
+        '        "parameters": {"amount": 1, "duration": null, "chooser": null, "string_value": null, "destination_zone": "Battlefield", "token_definition": null}\n'
         "      }]\n"
         "    }\n"
         "  ]\n"
         "}\n"
         "\n"
-        "--- Ejemplo 3: Raise the Alarm (Instant, CREATE_TOKEN con token_definition) ---\n"
+        "--- Ejemplo 3: Raise the Alarm (Instant, CreateToken con token_definition) ---\n"
         "Oracle Text: Create two 1/1 white Soldier creature tokens.\n"
         "JSON-LD:\n"
         "{\n"
@@ -562,7 +608,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "name": "Raise the Alarm",\n'
         '  "mana_cost": "{1}{W}",\n'
         '  "supertypes": ["NONE"],\n'
-        '  "card_types": ["INSTANT"],\n'
+        '  "card_types": ["Instant"],\n'
         '  "subtypes": [],\n'
         '  "keywords": ["NONE"],\n'
         '  "base_attributes": {"power": null, "toughness": null, "loyalty": null, "color_indicator": []},\n'
@@ -570,20 +616,20 @@ def build_system_prompt(ontologia_json: str) -> str:
         '  "ontology_proposal": [],\n'
         '  "abilities": [{\n'
         '    "ability_order": 1,\n'
-        '    "ability_type": "SPELL",\n'
-        '    "zones_active": ["STACK"],\n'
+        '    "ability_type": "SpellAbility",\n'
+        '    "zones_active": ["Stack"],\n'
         '    "modal_choices": null,\n'
-        '    "costs": [{"cost_type": "MANA", "amount": "{1}{W}", "restrictions": {"logical_operator": "NONE", "types": [], "modifiers": []}}],\n'
+        '    "costs": [{"cost_type": "PayMana", "amount": "{1}{W}", "restrictions": {"logical_operator": "NONE", "types": [], "modifiers": []}}],\n'
         '    "trigger": {"event_type": "NONE", "conditions": []},\n'
         '    "effects": [{\n'
         '      "effect_order": 1,\n'
         '      "mode_id": null,\n'
         '      "is_optional": false,\n'
-        '      "effect_type": "CREATE_TOKEN",\n'
+        '      "effect_type": "CreateToken",\n'
         '      "target_info": {\n'
         '        "requires_target": false,\n'
         '        "target_owner": "CONTROLLER",\n'
-        '        "target_zone": "BATTLEFIELD",\n'
+        '        "target_zone": "Battlefield",\n'
         '        "target_count": {"min": 1, "max": 1},\n'
         '        "restrictions": {"logical_operator": "NONE", "types": [], "modifiers": []}\n'
         "      },\n"
@@ -598,7 +644,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         '          "power": 1,\n'
         '          "toughness": 1,\n'
         '          "colors": ["WHITE"],\n'
-        '          "card_types": ["CREATURE"],\n'
+        '          "card_types": ["Creature"],\n'
         '          "subtypes": ["Soldier"],\n'
         '          "keywords": [],\n'
         '          "abilities": []\n'
@@ -628,9 +674,9 @@ def build_system_prompt(ontologia_json: str) -> str:
         '     "source_ref": null,\n'
         '     "attribute": null,\n'
         '     "query": {\n'
-        '       "target_zone": "BATTLEFIELD",\n'
+        '       "target_zone": "Battlefield",\n'
         '       "target_owner": "CONTROLLER",\n'
-        '       "restrictions": {"logical_operator": "AND", "types": ["LAND"], "modifiers": []}\n'
+        '       "restrictions": {"logical_operator": "AND", "types": ["Land"], "modifiers": []}\n'
         "     }\n"
         "   }\n"
         "\n"
@@ -657,7 +703,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         '     "offset": null,\n'
         '     "source_ref": null,\n'
         '     "attribute": null,\n'
-        '     "query": {"target_zone": "GRAVEYARD", "target_owner": "ANY", '
+        '     "query": {"target_zone": "Graveyard", "target_owner": "ANY", '
         '"restrictions": {"logical_operator": "AND", "types": ["CARD"], "modifiers": []}}\n'
         "   }\n"
         '   Toughness -> misma query pero con "offset": 1\n'
@@ -667,7 +713,7 @@ def build_system_prompt(ontologia_json: str) -> str:
         '   CORRECTO:   "string_value": null, "token_definition": {\n'
         '     "power": 1, "toughness": 1,\n'
         '     "colors": ["WHITE"],\n'
-        '     "card_types": ["CREATURE"],\n'
+        '     "card_types": ["Creature"],\n'
         '     "subtypes": ["Soldier"],\n'
         '     "keywords": []\n'
         "   }\n"
@@ -683,18 +729,18 @@ def build_system_prompt(ontologia_json: str) -> str:
         "7. Keyword ability modelada como objeto en abilities[]:\n"
         "   INCORRECTO (carta con Flying):\n"
         '   "keywords": ["NONE"],\n'
-        '   "abilities": [{"ability_type": "STATIC", "effects": [{"effect_type": "GRANT_KEYWORD", ...}]}]\n'
+        '   "abilities": [{"ability_type": "StaticAbility", "effects": [{"effect_type": "GRANT_KEYWORD", ...}]}]\n'
         "   CORRECTO:\n"
-        '   "keywords": ["FLYING"],\n'
+        '   "keywords": ["Flying"],\n'
         '   "abilities": [... solo habilidades complejas ...]\n'
         "\n"
         "8. Token sin keywords ni abilities en token_definition:\n"
         "   INCORRECTO:\n"
         '   "token_definition": {"power": 1, "toughness": 1, "colors": ["WHITE"], '
-        '"card_types": ["CREATURE"], "subtypes": ["Soldier"]}\n'
+        '"card_types": ["Creature"], "subtypes": ["Soldier"]}\n'
         "   CORRECTO:\n"
         '   "token_definition": {"power": 1, "toughness": 1, "colors": ["WHITE"], '
-        '"card_types": ["CREATURE"], "subtypes": ["Soldier"], "keywords": [], "abilities": []}\n'
+        '"card_types": ["Creature"], "subtypes": ["Soldier"], "keywords": [], "abilities": []}\n'
         "=== FIN ANTI-EJEMPLOS ==="
     )
 
@@ -810,23 +856,15 @@ _RESERVED_VALUES: frozenset[str] = frozenset({
     "CARD_TYPES", "NAMES", "MANA_VALUES", "COLORS",
     # Punteros de entidad (motor)
     "TARGET", "TARGET_1", "TARGET_2", "SOURCE", "CONTROLLER", "OPPONENT",
+    "NOT_CONTROLLER", "ATTACHED", "EVENT_OBJECT", "PREVIOUS_TARGET",
     "ANY", "ALL_ZONES",
-    # Duraciones
-    "PERMANENT", "UNTIL_END_OF_TURN", "WHILE_CONDITION", "WHILE_STATIC_ACTIVE",
-    # Tipos de habilidad
-    "SPELL", "ACTIVATED", "TRIGGERED", "STATIC",
-    # Tipos de coste base
-    "MANA", "TAP", "SACRIFICE", "DISCARD", "PAY_LIFE", "REMOVE_COUNTER",
+    # Duraciones y colocación en biblioteca
+    "PERMANENT", "UNTIL_END_OF_TURN", "UNTIL_END_OF_YOUR_NEXT_TURN",
+    "WHILE_CONDITION", "WHILE_STATIC_ACTIVE",
+    "BOTTOM", "BOTTOM_RANDOM",
     # Comodines
     "X", "*",
-    # Zonas (estructurales del motor)
-    "BATTLEFIELD", "HAND", "GRAVEYARD", "LIBRARY", "STACK", "EXILE", "COMMAND",
-    # Tipos de carta base (usados en restrictions.types)
-    "INSTANT", "SORCERY", "CREATURE", "ARTIFACT", "ENCHANTMENT", "LAND",
-    "PLANESWALKER", "PLAYER", "CARD", "PERMANENT", "SPELL",
-    # Supertipos
-    "LEGENDARY", "BASIC", "SNOW",
-    # Colores
+    # Colores: todavía no son clases de la ontología
     "WHITE", "BLUE", "BLACK", "RED", "GREEN",
 })
 
@@ -934,15 +972,15 @@ def _validar_esquema(
                         f"{ep}.parameters: faltan claves {sorted(faltantes)}"
                     )
 
-                if et == "MOVE_ZONE" and not params.get("destination_zone"):
+                if et == "MoveZone" and not params.get("destination_zone"):
                     errores.append(
-                        f"{ep}: MOVE_ZONE requiere destination_zone no nulo"
+                        f"{ep}: MoveZone requiere destination_zone no nulo"
                     )
-                if et == "CREATE_TOKEN":
+                if et == "CreateToken":
                     td = params.get("token_definition")
                     if not td:
                         errores.append(
-                            f"{ep}: CREATE_TOKEN requiere token_definition no nulo"
+                            f"{ep}: CreateToken requiere token_definition no nulo"
                         )
                     elif isinstance(td, dict):
                         if "keywords" not in td:
