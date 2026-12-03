@@ -403,8 +403,7 @@ def _estado_de_acciones(fase: str, acciones: list[dict]) -> tuple[str, bool, boo
 
 def test_equivalencia_con_motor() -> None:
     semilla = 7
-    random.seed(semilla)
-    adaptador = Adaptador(modo_menu="puente")
+    adaptador = Adaptador(modo_menu="puente", rng=random.Random(semilla))
     adaptador.montar(mazo_prueba(6, 6), mazo_prueba(6, 6))
 
     random.seed(semilla)
@@ -1603,7 +1602,11 @@ def test_london_los_dos_se_quedan() -> None:
 
 
 def test_london_una_devolucion_baraja_y_fondo() -> None:
-    adaptador = Adaptador(modo_menu="completo")
+    class _RngReversa(random.Random):
+        def shuffle(self, xs: list) -> None:
+            xs.reverse()
+
+    adaptador = Adaptador(modo_menu="completo", rng=_RngReversa())
     mazo = [criatura(f"C{i}", 1, 1) for i in range(12)]
     adaptador.montar(list(mazo), list(mazo))
     j0, j1 = adaptador.jugadores
@@ -1615,15 +1618,7 @@ def test_london_una_devolucion_baraja_y_fondo() -> None:
     for object_id in j0.zonas["Library"]:
         adaptador.partida.objetos[object_id].zona = "Library"
 
-    def reversa(xs: list) -> None:
-        xs.reverse()
-
-    original = random.shuffle
-    random.shuffle = reversa
-    try:
-        adaptador.ejecutar_accion(j0, _accion(adaptador, "mulligan"))
-    finally:
-        random.shuffle = original
+    adaptador.ejecutar_accion(j0, _accion(adaptador, "mulligan"))
     mezclado = (todos[7:] + todos[:7])[::-1]
     assert j0.zonas["Hand"] == mezclado[:7]
     assert j0.zonas["Library"] == mezclado[7:]
@@ -1719,8 +1714,7 @@ def test_london_starter_sale_a_principal() -> None:
     from reglas.adaptador import mazo_starter
 
     for semilla in range(4):
-        random.seed(semilla)
-        adaptador = Adaptador(modo_menu="completo")
+        adaptador = Adaptador(modo_menu="completo", rng=random.Random(semilla))
         adaptador.montar(mazo_starter("hare_raising"), mazo_starter("otter_limits"))
         for _ in range(80):
             if adaptador.etapa_mulligan in (None, "robo"):

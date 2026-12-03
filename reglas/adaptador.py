@@ -41,8 +41,12 @@ class Adaptador:
         medir: bool = False,
         max_acciones: int | None = None,
         bloqueo_partido: bool = False,
+        rng: random.Random | None = None,
     ) -> None:
+        # Un Random por partida: inyectado o con entropía del SO. Nunca el global.
+        self.rng = rng if rng is not None else random.Random()
         self.partida = Partida()
+        self.partida.rng = self.rng
         self.jugadores: list[Jugador] = []
         self.indice_activo = 0
         self.fase = "Principal"
@@ -70,6 +74,7 @@ class Adaptador:
 
     def montar(self, mazo_p0: list[Definicion], mazo_p1: list[Definicion]) -> None:
         self.partida = Partida()
+        self.partida.rng = self.rng
         self.jugadores = [
             self.partida.nuevo_jugador("player_0"),
             self.partida.nuevo_jugador("player_1"),
@@ -97,7 +102,7 @@ class Adaptador:
         hay_mano = False
         for jugador, mazo in zip(self.jugadores, (mazo_p0, mazo_p1)):
             cartas = list(mazo)
-            random.shuffle(cartas)
+            self.rng.shuffle(cartas)
             for definicion in cartas:
                 self.partida.instanciar(definicion, jugador.id, "Library")
             n = min(7, len(jugador.zonas["Library"]))
@@ -190,7 +195,7 @@ class Adaptador:
             raise RuntimeError("tope de mulligan")
         for object_id in list(jugador.zonas["Hand"]):
             self.partida.mover(self.partida.objetos[object_id], "Library")
-        random.shuffle(jugador.zonas["Library"])
+        self.rng.shuffle(jugador.zonas["Library"])
         n = min(7, len(jugador.zonas["Library"]))
         if n:
             self._robar(jugador, n)
@@ -1844,7 +1849,7 @@ class Adaptador:
             raise
         if not acciones or self.terminada():
             return
-        self.ejecutar_accion(self.jugadores[self.quien_actua()], random.choice(acciones))
+        self.ejecutar_accion(self.jugadores[self.quien_actua()], self.rng.choice(acciones))
 
 
 def mazo_prueba(tierras: int = 20, criaturas: int = 20) -> list[Definicion]:

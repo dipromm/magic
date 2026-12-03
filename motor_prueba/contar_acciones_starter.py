@@ -48,8 +48,8 @@ def main() -> None:
     por_tipo: dict[str, list[int]] = defaultdict(list)
     max_global = 0
     for g in range(args.games):
-        random.seed(args.seed + g)
-        ad = Adaptador(modo_menu="completo", medir=True, bloqueo_partido=bloqueo_partido)
+        rng = random.Random(args.seed + g)
+        ad = Adaptador(modo_menu="completo", medir=True, bloqueo_partido=bloqueo_partido, rng=rng)
         ad.montar(mazo_starter("hare_raising"), mazo_starter("otter_limits"))
         for _ in range(args.max_steps):
             if ad.terminada():
@@ -64,7 +64,7 @@ def main() -> None:
             max_global = max(max_global, n)
             if not acciones:
                 break
-            ad.ejecutar_accion(jugador, random.choice(acciones))
+            ad.ejecutar_accion(jugador, rng.choice(acciones))
 
     resumen = {}
     for tipo, vals in sorted(por_tipo.items()):

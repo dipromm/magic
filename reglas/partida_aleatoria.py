@@ -7,8 +7,7 @@ from reglas.adaptador import Adaptador, mazo_starter
 
 
 def jugar_starter(*, semilla: int = 0, max_pasos: int = 4000) -> Adaptador:
-    random.seed(semilla)
-    adaptador = Adaptador()
+    adaptador = Adaptador(rng=random.Random(semilla))
     adaptador.montar(mazo_starter("hare_raising"), mazo_starter("otter_limits"))
     for _ in range(max_pasos):
         if adaptador.terminada():

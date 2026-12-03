@@ -1,7 +1,6 @@
 """Cada effect_type del JSON-LD es una función. La carta no trae código propio."""
 from __future__ import annotations
 
-import random
 from typing import Any, Callable
 
 from reglas.evaluar import Contexto, cantidad, cumple_restricciones
@@ -273,7 +272,7 @@ def mover_zona(ctx: Contexto, efecto: dict[str, Any]) -> None:
     elif tope is not None:
         objetivos = objetivos[:tope]
     if placement == "BOTTOM_RANDOM":
-        random.shuffle(objetivos)
+        ctx.partida.rng.shuffle(objetivos)
     for objetivo in objetivos:
         if destino == "Battlefield":
             ctx.partida.entrar(objetivo)

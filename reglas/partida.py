@@ -1,6 +1,7 @@
 """Intérprete. Las estáticas se recalculan al leer; los disparos crean objetos de pila."""
 from __future__ import annotations
 
+import random
 from typing import Any, Callable
 
 from reglas.evaluar import (
@@ -68,6 +69,7 @@ def _eleccion_automatica(tipo: str, opciones: list[Any], ctx: Contexto) -> Any:
 class Partida:
     def __init__(self) -> None:
         self._sec = 0
+        self.rng = random.Random()
         self.jugadores: dict[str, Jugador] = {}
         self.objetos: dict[str, Objeto] = {}
         self.pila: list[Objeto | ObjetoPila] = []

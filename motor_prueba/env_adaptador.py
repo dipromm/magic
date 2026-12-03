@@ -1,6 +1,7 @@
 """PettingZoo 124/50 sobre reglas.Adaptador (puente de la fase 8)."""
 from __future__ import annotations
 
+import random
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -53,6 +54,7 @@ class MagicAdaptadorEnv(AECEnv):
         self.deck_mode = deck_mode
         self.max_acciones = max_acciones
         self.bloqueo_partido = bloqueo_partido
+        self._rng: Optional[random.Random] = None
 
         self.agents = ["player_0", "player_1"]
         self.possible_agents = self.agents[:]
@@ -107,10 +109,13 @@ class MagicAdaptadorEnv(AECEnv):
         return mazo_prueba(20, 20), mazo_prueba(20, 20)
 
     def reset(self, seed=None, options=None):
+        # Estilo Gymnasium: seed -> Random nuevo; None la primera vez -> entropía del SO;
+        # None después -> se sigue con el mismo flujo.
         if seed is not None:
-            import random
-            random.seed(seed)
+            self._rng = random.Random(seed)
             np.random.seed(seed)
+        elif self._rng is None:
+            self._rng = random.Random()
         self.agents = self.possible_agents[:]
         self.rewards = {a: 0 for a in self.agents}
         self._cumulative_rewards = {a: 0 for a in self.agents}
@@ -127,6 +132,7 @@ class MagicAdaptadorEnv(AECEnv):
             modo_menu=self.modo_menu,
             max_acciones=self.max_acciones,
             bloqueo_partido=self.bloqueo_partido,
+            rng=self._rng,
         )
         d0, d1 = self._mazos()
         self.adaptador.montar(d0, d1)
