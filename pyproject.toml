@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "magic"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "torch==2.6.0",
+    "tianshou==2.0.1",
+    "pettingzoo==1.27.0",
+    "gymnasium==1.4.0",
+    "numpy==2.5.3",
+    "rdflib==7.6.0",
+]
+
+[project.optional-dependencies]
+llm = ["litellm==1.83.8"]
+ingesta = ["requests==2.34.2", "pyedhrec==0.0.2"]
+viz = ["matplotlib==3.11.2", "tensorboard==2.21.0"]
+dev = ["pytest==9.2.0", "ruff==0.17.6"]
+
+# Instalacion solo de dependencias: el codigo se ejecuta desde la raiz del repo.
+[tool.setuptools]
+packages = []
+
+[tool.pytest.ini_options]
+# ingesta_datos/test_*.py son scripts de red, quedan fuera de la suite por defecto.
+testpaths = ["motor_prueba", "reglas"]

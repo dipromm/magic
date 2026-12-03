@@ -3,8 +3,7 @@
 # ----------------------------
 # Entornos y dependencias locales
 # ----------------------------
-venv_tfg/
-venv/
+venv*/
 .venv/
 ENV/
 env/

@@ -190,7 +190,7 @@ En el repositorio queda esta figura. Los JSONL y los `.pth` se regeneran al entr
 
 ## Stack
 
-Python 3.10+ (recomendado 3.11).
+Python 3.13 (`>=3.13,<3.14`).
 
 | Uso | Librerías |
 | --- | --- |
@@ -206,16 +206,51 @@ El módulo de traducción llama a la API de PoliGPT (UPV). La clave va en `POLIG
 
 ## Puesta en marcha
 
-Desde la raíz del repositorio, en PowerShell:
+Requisito: Python 3.13. Desde la raíz del repositorio.
+
+Windows (PowerShell):
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install torch tianshou pettingzoo gymnasium numpy requests matplotlib tensorboard pyedhrec
+pip install -e ".[dev]"
 ```
 
-En bash la activación es `source .venv/bin/activate`. Si hay GPU CUDA, instala PyTorch con la matriz oficial de tu versión de CUDA.
+Linux/macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+```
+
+`pip install -e .` instala solo las dependencias (versiones exactas en `pyproject.toml`); el código se ejecuta desde la raíz del repo, sin instalarse como paquete. Extras opcionales: `.[llm]` (traducción con `litellm`), `.[ingesta]` (`requests`, `pyedhrec`), `.[viz]` (`matplotlib`, `tensorboard`). Se pueden combinar: `pip install -e ".[dev,llm,viz]"`.
+
+**PyTorch.** Está fijado `torch==2.6.0` sin sufijo, así que en Windows `pip` instala la versión CPU. Para GPU con CUDA 12.4, reinstala torch después:
+
+```powershell
+pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+```
+
+**Datos y modelos.** `dataset_cartas/`, los `.pth`, `motor_prueba/logs/` y las salidas de `ingesta_datos/` no se versionan. En un clon limpio hay que restaurarlos desde la copia de seguridad y comprobarlos con:
+
+```powershell
+python scripts/check_data.py
+```
+
+(el detalle de qué se espera está en `data/MANIFEST.json`).
+
+**Traducción con LLM.** Solo para el extra `llm`: define la variable de entorno `POLIGPT_API_KEY` (ver más abajo). Sin ella, `traduccion/agente_mtg_cli.py` no arranca.
+
+**Tests.** Desde la raíz del repo, con el entorno activado:
+
+```powershell
+pytest
+```
+
+Recoge `motor_prueba/` y `reglas/` (72 tests; los scripts de red de `ingesta_datos/` quedan fuera). También se pueden ejecutar como scripts: `python -m reglas.test_integracion`, `python -m reglas.test_adaptador` y, desde `motor_prueba/`, `python test_env.py`, `python test_env_adaptador.py` y `python test_mesa_api.py`.
 
 Los scripts de `motor_prueba/` usan rutas relativas a esa carpeta. Entra en ella antes de entrenar:
 
@@ -322,10 +357,10 @@ Otros scripts de ingesta, también desde la raíz:
 - `ingesta_datos/test_edhrec.py` — comprobación de respuesta de EDHREC.
 - `ingesta_datos/prueba.py` — volcado bruto de un mazo por id (hay que editar `ID_DEL_MAZO`).
 
-Traducción de una carta. Hace falta clave y, la primera vez, `litellm` y `rdflib`:
+Traducción de una carta. Hace falta clave y el extra `llm`:
 
 ```powershell
-pip install litellm rdflib
+pip install -e ".[llm]"
 $env:POLIGPT_API_KEY = "sk-..."
 python .\traduccion\agente_mtg_cli.py
 ```
