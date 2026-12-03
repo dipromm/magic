@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from reglas.adaptador import Adaptador, DemasiadasAcciones, mazo_starter
+from reglas.partida_aleatoria import jugar_starter
 
 _MOTOR_PRUEBA = Path(__file__).resolve().parent.parent / "motor_prueba"
 if str(_MOTOR_PRUEBA) not in sys.path:
@@ -153,3 +154,13 @@ def test_reset_sin_semilla_no_resiembra() -> None:
         ))
     assert [primero, segundo] == esperado
     assert segundo != primero
+
+
+def test_jugar_starter_reproducible() -> None:
+    """Cubre paso_aleatorio (self.rng.choice) y las barajadas de jugar_starter."""
+    pasos = 300  # basta para pasar el mulligan y jugar varios turnos
+    a = _resumen_estado(jugar_starter(semilla=4, max_pasos=pasos))
+    b = _resumen_estado(jugar_starter(semilla=4, max_pasos=pasos))
+    c = _resumen_estado(jugar_starter(semilla=5, max_pasos=pasos))
+    assert a == b
+    assert a != c
