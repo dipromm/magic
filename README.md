@@ -250,7 +250,9 @@ python scripts/check_data.py
 pytest
 ```
 
-Recoge `motor_prueba/` y `reglas/` (72 tests; los scripts de red de `ingesta_datos/` quedan fuera). También se pueden ejecutar como scripts: `python -m reglas.test_integracion`, `python -m reglas.test_adaptador` y, desde `motor_prueba/`, `python test_env.py`, `python test_env_adaptador.py` y `python test_mesa_api.py`.
+Recoge `motor_prueba/` y `reglas/` (73 tests; los scripts de red de `ingesta_datos/` quedan fuera). También se pueden ejecutar como scripts: `python -m reglas.test_integracion`, `python -m reglas.test_adaptador` y, desde `motor_prueba/`, `python test_env.py`, `python test_env_adaptador.py` y `python test_mesa_api.py`.
+
+Marcadores: `fast`, `slow` y `fuzz` (`pytest -m fast` es lo que corre en CI). `test_mesa_api.py` y los de `ingesta_datos` no se ejecutan en CI.
 
 Los scripts de `motor_prueba/` usan rutas relativas a esa carpeta. Entra en ella antes de entrenar:
 

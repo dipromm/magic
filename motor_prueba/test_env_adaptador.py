@@ -4,6 +4,7 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
 import numpy as np
 import torch
 
@@ -31,6 +32,9 @@ from ficha_rl import (
 from red_fichas import build_actor_critic
 from reglas.adaptador import MAX_ACCIONES_STARTER, Adaptador
 from reglas.compilador import catalogo, criatura
+
+
+pytestmark = pytest.mark.fast
 
 
 def _jugar(env, steps: int = 40) -> None:

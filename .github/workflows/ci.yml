@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Instalar torch CPU
+        run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Instalar el proyecto
+        run: pip install -e ".[dev]"
+
+      - name: Comprobar que torch sigue siendo CPU
+        run: |
+          python -c "import torch; print(torch.__version__); assert '+cpu' in torch.__version__, torch.__version__; assert torch.version.cuda is None"
+
+      - name: Fallar si algún test no tiene marcador
+        run: |
+          set +e
+          pytest --collect-only -q -m "not fast and not slow and not fuzz"
+          rc=$?
+          if [ "$rc" -eq 5 ]; then
+            echo "OK: no hay tests sin marcar"
+            exit 0
+          fi
+          echo "Hay tests sin marcar o fallo de recogida (código $rc)"
+          exit 1
+
+      - name: Tests rápidos
+        run: pytest -m fast

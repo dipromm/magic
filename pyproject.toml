@@ -27,4 +27,11 @@ packages = []
 
 [tool.pytest.ini_options]
 # ingesta_datos/test_*.py son scripts de red, quedan fuera de la suite por defecto.
+# motor_prueba/test_mesa_api.py es un script (sin test_*) y tampoco se ejecuta en CI.
 testpaths = ["motor_prueba", "reglas"]
+addopts = "--strict-markers"
+markers = [
+    "fast: rapido y determinista; es lo que corre en CI",
+    "slow: lento (varios segundos o mas)",
+    "fuzz: usa aleatoriedad o generacion masiva de partidas",
+]

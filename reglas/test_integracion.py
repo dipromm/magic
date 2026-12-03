@@ -1,6 +1,7 @@
 """Comprueba el compilador contra las cartas reales y los cuatro casos del intérprete."""
 from __future__ import annotations
 
+import pytest
 from pathlib import Path
 
 from reglas.adaptador import Adaptador
@@ -10,6 +11,9 @@ from reglas.modelo import Definicion
 from reglas.partida import Partida
 
 RAIZ = Path(__file__).resolve().parent.parent / "mazos" / "bloomburrow_jsonld"
+
+
+pytestmark = pytest.mark.fast
 
 
 def _partida() -> tuple[Partida, str]:

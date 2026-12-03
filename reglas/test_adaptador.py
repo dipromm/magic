@@ -1,6 +1,7 @@
 """AddMana y equivalencia del adaptador con motor_prueba.Game."""
 from __future__ import annotations
 
+import pytest
 import random
 import sys
 from pathlib import Path
@@ -39,6 +40,9 @@ from ficha_rl import (  # noqa: E402
 )
 from jugador import Player  # noqa: E402
 from motor import Game  # noqa: E402
+
+
+pytestmark = pytest.mark.fast
 
 
 def _mesa():
