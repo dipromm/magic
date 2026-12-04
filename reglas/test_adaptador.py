@@ -1,4 +1,4 @@
-"""AddMana y equivalencia del adaptador con motor_prueba.Game."""
+"""AddMana y reglas del adaptador."""
 from __future__ import annotations
 
 import pytest
@@ -19,7 +19,6 @@ MOTOR_PRUEBA = RAIZ / "motor_prueba"
 if str(MOTOR_PRUEBA) not in sys.path:
     sys.path.insert(0, str(MOTOR_PRUEBA))
 
-from cartas import Creature, Land  # noqa: E402
 from ficha_rl import (  # noqa: E402
     ABILITIES,
     ABILITY_DIM,
@@ -38,8 +37,6 @@ from ficha_rl import (  # noqa: E402
     encode_global,
     encode_instancia,
 )
-from jugador import Player  # noqa: E402
-from motor import Game  # noqa: E402
 
 
 pytestmark = pytest.mark.fast
@@ -203,242 +200,6 @@ def test_add_mana_forest() -> None:
     for efecto in habilidad["effects"]:
         ejecutar(ctx, efecto)
     assert jugador.mana == {"GREEN": 1}
-
-
-def _proyeccion_adaptador(adaptador: Adaptador) -> dict:
-    partida = adaptador.partida
-    jugadores = []
-    for jugador in adaptador.jugadores:
-        mesa = []
-        for object_id in jugador.zonas["Battlefield"]:
-            carta = partida.objetos[object_id]
-            tipos = carta.definicion.card_types
-            if "Land" in tipos:
-                mesa.append(("Land", carta.girada, 0, False, 0, 0))
-            else:
-                mesa.append((
-                    "Creature",
-                    carta.girada,
-                    carta.danio,
-                    carta.entro_este_turno,
-                    partida.poder(carta),
-                    partida.resistencia(carta),
-                ))
-        jugadores.append({
-            "vida": jugador.vida,
-            "mano": len(jugador.zonas["Hand"]),
-            "biblioteca": len(jugador.zonas["Library"]),
-            "cementerio": len(jugador.zonas["Graveyard"]),
-            "mesa": mesa,
-        })
-    return {
-        "fase": adaptador.fase,
-        "activo": adaptador.indice_activo,
-        "jugadores": jugadores,
-    }
-
-
-def _proyeccion_motor(game: Game) -> dict:
-    jugadores = []
-    for jugador in game.players:
-        mesa = []
-        for carta in jugador.battlefield:
-            if isinstance(carta, Land):
-                mesa.append(("Land", carta.is_tapped, 0, False, 0, 0))
-            else:
-                mesa.append((
-                    "Creature",
-                    carta.is_tapped,
-                    carta.damage_taken,
-                    carta.summoning_sickness,
-                    carta.power,
-                    carta.toughness,
-                ))
-        jugadores.append({
-            "vida": jugador.life,
-            "mano": len(jugador.hand),
-            "biblioteca": len(jugador.deck),
-            "cementerio": len(jugador.graveyard),
-            "mesa": mesa,
-        })
-    return {
-        "fase": game.current_phase,
-        "activo": game.current_turn,
-        "jugadores": jugadores,
-    }
-
-
-def _elegir(acciones: list[dict], preferencia: str) -> dict:
-    for accion in acciones:
-        if accion["tipo"] == preferencia:
-            if preferencia == "jugar_carta" and "tierra" in accion["descripcion"].lower():
-                return accion
-            if preferencia == "jugar_carta" and "criatura" in accion["descripcion"].lower():
-                return accion
-            if preferencia != "jugar_carta":
-                return accion
-    for accion in acciones:
-        if accion["tipo"] == preferencia:
-            return accion
-    raise AssertionError(f"no hay acción {preferencia} en {[a['tipo'] for a in acciones]}")
-
-
-def _paso_script(
-    fase: str,
-    puede_tierra: bool,
-    puede_criatura: bool,
-    puede_atacar: bool,
-) -> str:
-    if fase == "Principal":
-        if puede_tierra:
-            return "jugar_tierra"
-        if puede_criatura:
-            return "jugar_criatura"
-        return "pasar_fase"
-    if fase == "Declarar Atacantes":
-        if puede_atacar:
-            return "declarar_atacante"
-        return "finalizar_ataques"
-    if fase == "Declarar Bloqueadores":
-        return "bloquear_o_resolver"
-    raise AssertionError(fase)
-
-
-def _aplicar_adaptador(adaptador: Adaptador, clave: str) -> None:
-    if adaptador.fase == "Declarar Bloqueadores":
-        jugador = adaptador.defensor()
-    else:
-        jugador = adaptador.jugador_activo()
-    acciones = adaptador.acciones_legales(jugador)
-    if clave == "jugar_tierra":
-        accion = next(a for a in acciones if a["tipo"] == "jugar_carta" and "tierra" in a["descripcion"].lower())
-    elif clave == "jugar_criatura":
-        accion = next(a for a in acciones if a["tipo"] == "jugar_carta" and "criatura" in a["descripcion"].lower())
-    elif clave == "bloquear_o_resolver":
-        bloqueos = [a for a in acciones if a["tipo"] == "declarar_bloqueo"]
-        accion = bloqueos[0] if bloqueos else next(a for a in acciones if a["tipo"] == "resolver_combate")
-    else:
-        accion = _elegir(acciones, clave)
-    adaptador.ejecutar_accion(jugador, accion)
-
-
-def _aplicar_motor(game: Game, clave: str) -> None:
-    if game.current_phase == "Declarar Bloqueadores":
-        jugador = game.players[1 - game.current_turn]
-    else:
-        jugador = game.players[game.current_turn]
-    acciones = game.get_legal_actions(jugador)
-    if clave == "jugar_tierra":
-        accion = next(a for a in acciones if a["tipo"] == "jugar_carta" and "tierra" in a["descripcion"].lower())
-    elif clave == "jugar_criatura":
-        accion = next(a for a in acciones if a["tipo"] == "jugar_carta" and "criatura" in a["descripcion"].lower())
-    elif clave == "bloquear_o_resolver":
-        bloqueos = [a for a in acciones if a["tipo"] == "declarar_bloqueo"]
-        accion = bloqueos[0] if bloqueos else next(a for a in acciones if a["tipo"] == "resolver_combate")
-    else:
-        accion = _elegir(acciones, clave)
-    game.execute_action(jugador, accion)
-
-
-def _estado_para_script_adaptador(adaptador: Adaptador) -> tuple[str, bool, bool, bool]:
-    jugador = adaptador.jugador_activo()
-    acciones = adaptador.acciones_legales(jugador)
-    puede_tierra = any(
-        a["tipo"] == "jugar_carta" and "tierra" in a["descripcion"].lower()
-        for a in acciones
-    )
-    puede_criatura = any(
-        a["tipo"] == "jugar_carta" and "criatura" in a["descripcion"].lower()
-        for a in acciones
-    )
-    puede_atacar = any(a["tipo"] == "declarar_atacante" for a in acciones)
-    return adaptador.fase, puede_tierra, puede_criatura, puede_atacar
-
-
-def _estado_para_script_motor(game: Game) -> tuple[str, bool, bool, bool]:
-    jugador = game.players[game.current_turn]
-    acciones = game.get_legal_actions(jugador)
-    puede_tierra = any(
-        a["tipo"] == "jugar_carta" and "tierra" in a["descripcion"].lower()
-        for a in acciones
-    )
-    puede_criatura = any(
-        a["tipo"] == "jugar_carta" and "criatura" in a["descripcion"].lower()
-        for a in acciones
-    )
-    puede_atacar = any(a["tipo"] == "declarar_atacante" for a in acciones)
-    return game.current_phase, puede_tierra, puede_criatura, puede_atacar
-
-
-def _alinear_motor(game: Game, adaptador: Adaptador) -> None:
-    """El motor no salta fases vacías; repite el único pase o confirmación hasta empatar."""
-    for _ in range(16):
-        if game.current_phase == adaptador.fase and game.current_turn == adaptador.indice_activo:
-            return
-        if game.current_phase == "Declarar Bloqueadores":
-            jugador = game.players[1 - game.current_turn]
-        else:
-            jugador = game.players[game.current_turn]
-        acciones = game.get_legal_actions(jugador)
-        if len(acciones) == 1 and acciones[0]["tipo"] in (
-            "pasar_fase",
-            "finalizar_ataques",
-            "resolver_combate",
-        ):
-            game.execute_action(jugador, acciones[0])
-            continue
-        return
-
-
-def _estado_de_acciones(fase: str, acciones: list[dict]) -> tuple[str, bool, bool, bool]:
-    puede_tierra = any(
-        a["tipo"] == "jugar_carta" and "tierra" in a["descripcion"].lower() for a in acciones
-    )
-    puede_criatura = any(
-        a["tipo"] == "jugar_carta" and "criatura" in a["descripcion"].lower() for a in acciones
-    )
-    puede_atacar = any(a["tipo"] == "declarar_atacante" for a in acciones)
-    return fase, puede_tierra, puede_criatura, puede_atacar
-
-
-def test_equivalencia_con_motor() -> None:
-    semilla = 7
-    adaptador = Adaptador(modo_menu="puente", rng=random.Random(semilla))
-    adaptador.montar(mazo_prueba(6, 6), mazo_prueba(6, 6))
-
-    random.seed(semilla)
-    game = Game(Player("player_0", verbose=False), Player("player_1", verbose=False), verbose=False)
-    deck0 = [Land() for _ in range(6)] + [Creature("Oso", 2, 2, 2) for _ in range(6)]
-    deck1 = [Land() for _ in range(6)] + [Creature("Oso", 2, 2, 2) for _ in range(6)]
-    game.setup_game(deck_p0=deck0, deck_p1=deck1)
-    game.players[0].draw_card()
-
-    assert _proyeccion_adaptador(adaptador) == _proyeccion_motor(game)
-
-    for _ in range(40):
-        if adaptador.jugadores[0].vida <= 0 or adaptador.jugadores[1].vida <= 0:
-            break
-        if game.players[0].life <= 0 or game.players[1].life <= 0:
-            break
-        if adaptador.fase == "Declarar Bloqueadores":
-            acciones = adaptador.acciones_legales(adaptador.defensor())
-        else:
-            acciones = adaptador.acciones_legales(adaptador.jugador_activo())
-        _alinear_motor(game, adaptador)
-        if adaptador.jugadores[0].vida <= 0 or adaptador.jugadores[1].vida <= 0:
-            break
-        if game.players[0].life <= 0 or game.players[1].life <= 0:
-            break
-        assert _proyeccion_adaptador(adaptador) == _proyeccion_motor(game)
-        if adaptador.fase == "Declarar Bloqueadores":
-            clave = "bloquear_o_resolver"
-        else:
-            estado = _estado_de_acciones(adaptador.fase, acciones)
-            assert estado == _estado_para_script_motor(game)
-            clave = _paso_script(*estado)
-        _aplicar_adaptador(adaptador, clave)
-        _aplicar_motor(game, clave)
-        assert _proyeccion_adaptador(adaptador) == _proyeccion_motor(game)
 
 
 def test_tope_de_cincuenta_acciones() -> None:
@@ -1730,7 +1491,6 @@ def test_london_starter_sale_a_principal() -> None:
 def main() -> None:
     pruebas = [
         test_add_mana_forest,
-        test_equivalencia_con_motor,
         test_tope_de_cincuenta_acciones,
         test_serra_resuelve_por_la_pila_del_menu,
         test_mana_de_color,

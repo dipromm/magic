@@ -1,4 +1,4 @@
-"""Observación 124 alineada con ObservadorRL, leyendo poder()/resistencia() del adaptador."""
+"""Observación 124 alineada con el ObservadorRL archivado (tag v0-antes-de-v2), leyendo poder()/resistencia() del adaptador."""
 from __future__ import annotations
 
 import numpy as np

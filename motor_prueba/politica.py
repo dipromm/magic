@@ -1,6 +1,6 @@
 """Política enmascarada y red auxiliar para los checkpoints PPO.
 
-Extraído de motor_prueba/match_checkpoints.py (F0-6) sin cambiar los cuerpos.
+Extraído de match_checkpoints.py (archivado en el tag v0-antes-de-v2) sin cambiar los cuerpos.
 Los checkpoints guardan state_dict, así que no dependen de la ruta de esta clase.
 """
 

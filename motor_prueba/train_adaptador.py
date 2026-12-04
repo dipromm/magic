@@ -1,6 +1,6 @@
 """Entrena PPO sobre el puente (124) o el starter (fichas de ontología).
 
-Bucle collect/update explícito con la misma máscara que train.py.
+Bucle collect/update explícito con la misma máscara que el train.py archivado (tag v0-antes-de-v2).
 Soporta sparse, dense y curriculum (shaping denso → 0 lineal).
 """
 from __future__ import annotations

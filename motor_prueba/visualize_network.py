@@ -16,10 +16,10 @@ def _optional_import_torchviz():
 
 
 def build_nets(device: str = "cpu"):
-    # Arquitectura: coherente con `motor_prueba/train.py`
+    # Arquitectura: coherente con el train.py archivado (tag v0-antes-de-v2)
     net_base = Net(state_shape=124, hidden_sizes=[128, 128]).to(device)
 
-    # Reutilizamos el wrapper de train para extraer `batch.obs.obs` si hiciera falta.
+    # Reutilizamos el wrapper de politica.py para extraer `batch.obs.obs` si hiciera falta.
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
