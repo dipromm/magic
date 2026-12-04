@@ -20,7 +20,7 @@ import numpy as np
 import torch
 
 from env_starter import MagicStarterEnv
-from match_checkpoints import act_from_obs
+from politica import act_from_obs
 from play_adaptador import load_starter_policy
 
 

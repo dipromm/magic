@@ -11,7 +11,7 @@ from tianshou.utils.net.discrete import DiscreteActor
 
 from env_adaptador import MagicAdaptadorEnv
 from env_starter import MagicStarterEnv
-from match_checkpoints import MaskedProbabilisticActorPolicy, ObsExtractorNet, act_from_obs
+from politica import MaskedProbabilisticActorPolicy, ObsExtractorNet, act_from_obs
 from red_fichas import build_actor_critic
 from reglas.adaptador import MAX_ACCIONES_STARTER
 from train_modes import load_policy_weights_for_inference

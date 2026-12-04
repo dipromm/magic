@@ -268,7 +268,7 @@ class Mesa:
         raw = self.env.observe(agent)
         mask = np.asarray(raw["action_mask"], dtype=np.float32)
         if self.policy is not None:
-            from match_checkpoints import act_from_obs
+            from politica import act_from_obs
             return int(act_from_obs(self.policy, {"obs": raw["observation"], "mask": mask}))
         return int(np.random.choice(np.flatnonzero(mask)))
 

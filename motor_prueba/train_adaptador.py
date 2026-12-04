@@ -6,6 +6,7 @@ Soporta sparse, dense y curriculum (shaping denso → 0 lineal).
 from __future__ import annotations
 
 import argparse
+import logging
 from pathlib import Path
 
 import numpy as np
@@ -22,8 +23,20 @@ from tianshou.utils.torch_utils import policy_within_training_step, torch_train_
 from env_adaptador import MagicAdaptadorEnv
 from env_starter import MagicStarterEnv
 from red_fichas import build_actor_critic, contar_parametros
-from train import MaskedProbabilisticActorPolicy, ObsExtractorNet
+from politica import MaskedProbabilisticActorPolicy, ObsExtractorNet
 from train_modes import apply_dense_reward_scale, apply_dense_reward_scale_petting, save_magic_checkpoint
+
+
+class _SinAvisoSecuenciaND(logging.Filter):
+    """Tianshou avisa en cada epoca de que las stats multiagente 2D se aplanan.
+    El train.py archivado lo filtraba al importarse; train_adaptador lo heredaba sin querer.
+    No toca la codificacion de la consola."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return "only 1D sequences are supported" not in record.getMessage()
+
+
+logging.getLogger("tianshou.data.stats").addFilter(_SinAvisoSecuenciaND())
 
 
 def make_raw_env(kind: str, env_id: int, reward_mode: str, max_steps: int):

@@ -23,7 +23,7 @@ def build_nets(device: str = "cpu"):
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from train import ObsExtractorNet  # noqa: E402
+    from politica import ObsExtractorNet  # noqa: E402
 
     net = ObsExtractorNet(net_base).to(device)
 
