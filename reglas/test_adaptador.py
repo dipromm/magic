@@ -1488,10 +1488,36 @@ def test_london_starter_sale_a_principal() -> None:
         assert adaptador.fase == "Principal", (semilla, adaptador.fase)
 
 
+def test_modo_puente_menu_reducido() -> None:
+    """En puente: solo criaturas, sin activadas y objetivos de disparo automáticos."""
+    cartas = catalogo(JSONLD)
+    for modo, puente in (("puente", True), ("completo", False)):
+        adaptador = Adaptador(modo_menu=modo)
+        adaptador.montar([], [])
+        j0 = adaptador.jugadores[0]
+        _tierras(adaptador, j0, cartas["Forest"], 3)
+        suelo = adaptador.partida.instanciar(criatura("Suelo", 2, 2), j0.id, "Battlefield")
+        adaptador.partida.instanciar(cartas["Sword of Vengeance"], j0.id, "Battlefield")
+        crecimiento = adaptador.partida.instanciar(cartas["Giant Growth"], j0.id, "Hand")
+        lenta = adaptador.partida.instanciar(criatura("Lenta", 1, 1), j0.id, "Hand")
+        menu = adaptador._enumerar(j0)
+        jugadas = {a["carta_id"] for a in menu if a["tipo"] == "jugar_carta"}
+        assert lenta.object_id in jugadas, modo
+        assert (crecimiento.object_id in jugadas) != puente, modo
+        assert any(a["tipo"] == "activar" for a in menu) != puente, modo
+
+        pajaro = adaptador.partida.instanciar(cartas["Pileated Provisioner"], j0.id, "Library")
+        adaptador.partida.entrar(pajaro)
+        adaptador._vaciar_pila()
+        assert (adaptador.decision is None) == puente, modo
+        assert suelo.contadores.get("PlusOnePlusOne", 0) == (1 if puente else 0), modo
+
+
 def main() -> None:
     pruebas = [
         test_add_mana_forest,
         test_tope_de_cincuenta_acciones,
+        test_modo_puente_menu_reducido,
         test_serra_resuelve_por_la_pila_del_menu,
         test_mana_de_color,
         test_giant_growth_caduca_al_pasar_turno,
