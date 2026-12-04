@@ -851,7 +851,7 @@ def plot_dashboard(args: argparse.Namespace) -> None:
             ax[6].text(
                 0.05,
                 0.45,
-                "Lista de tags TB en consola; re-entrena con train.py actual para jsonl.",
+                "Lista de tags TB en consola; esos logs los escribia el train.py archivado (tag v0-antes-de-v2).",
                 transform=ax[6].transAxes,
                 fontsize=10,
             )

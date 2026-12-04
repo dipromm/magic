@@ -11,11 +11,11 @@ El reglamento completo del juego es demasiado grande para usarlo como primer ban
 
 Dos líneas de trabajo, independientes entre sí.
 
-**Entorno y agentes.** Partidas 1v1 sobre el motor reducido, observación numérica fija, enmascaramiento de acciones ilegales y políticas entrenadas con PPO (Tianshou). Hay self-play, reanudación desde un checkpoint, entrenamiento contra un oponente congelado y tres señales de recompensa: densa, escasa y curriculum (el shaping denso se apaga de forma lineal).
+**Entorno y agentes.** Partidas 1v1 sobre el motor reducido, observación numérica fija, enmascaramiento de acciones ilegales y políticas entrenadas con PPO (Tianshou). Hay self-play y tres señales de recompensa: densa, escasa y curriculum (el shaping denso se apaga de forma lineal).
 
 **Representación de cartas.** Un CLI traduce Oracle Text a JSON-LD. La ontología OWL es el vocabulario permitido. Si el modelo necesita un concepto que no existe, la carta entra en cuarentena y una revisión humana acepta, rechaza o corrige cada propuesta antes de escribirla en el OWL y en el JSON operativo.
 
-Los mazos públicos de Archidekt pueden alimentar el motor de entrenamiento reducido (`MagicEnv`, 124/50). En paralelo, el adaptador de `reglas/` alimenta dos entornos PettingZoo nuevos: un puente 124/50 compatible con los checkpoints viejos y un starter con observación por fichas que ya no carga esos `.pth`.
+El motor de entrenamiento 124/50 (`MagicEnv`) está archivado (ver «Código archivado»). El adaptador de `reglas/` alimenta dos entornos PettingZoo nuevos: un puente 124/50 compatible con los checkpoints viejos y un starter con observación por fichas que ya no carga esos `.pth`.
 
 La primera base de cartas traducida es el Starter Kit de Bloomburrow: Hare Raising y Otter Limits, sesenta cartas cada uno. Las cantidades siguen en `mazos/bloomburrow_starter.json`. El Oracle Text oficial, tomado de Scryfall, está en `mazos/bloomburrow_oracle.json`. Cada carta en JSON-LD está en `mazos/bloomburrow_jsonld/`, y el índice con las cantidades en `mazos/bloomburrow_jsonld/_indice.json`.
 
@@ -26,18 +26,13 @@ La primera base de cartas traducida es el Starter Kit de Bloomburrow: Hare Raisi
 ```mermaid
 flowchart LR
   subgraph juego [Partida y entrenamiento]
-    Motor[Motor reducido]
-    Env[MagicEnv PettingZoo]
+    Motor[Adaptador de reglas]
+    Env[Entornos PettingZoo]
     PPO[PPO Tianshou]
     Ckpt[Checkpoint policy + critic]
     Motor --> Env --> PPO --> Ckpt
     Ckpt --> Duelo[Duelo entre checkpoints]
     Ckpt --> Humano[Humano vs IA]
-  end
-
-  subgraph datos [Mazos reales]
-    Archidekt --> Dataset
-    Dataset --> Motor
   end
 
   subgraph lenguaje [Texto de carta a lógica]
@@ -51,17 +46,14 @@ flowchart LR
 
 | Pieza | Papel |
 | --- | --- |
-| `motor_prueba/motor.py` | Turnos, fases, acciones legales, combate y recompensa (línea base 124/50) |
-| `motor_prueba/env_magic.py` | Entorno AEC de PettingZoo. Observación de 124 valores y máscara sobre 50 acciones |
 | `motor_prueba/env_adaptador.py` | Puente PettingZoo 124/50 sobre `reglas.Adaptador` (Forest+Oso) |
 | `motor_prueba/env_starter.py` | Starter Hare Raising vs Otter Limits; observación `ficha_v1` y `Discrete(MAX_ACCIONES_STARTER)` |
 | `motor_prueba/ficha_rl.py` | Codifica definición JSON-LD + copia en ficha fija; arma el vector plano del starter |
 | `motor_prueba/red_fichas.py` | Torso compartido, actor de 16 logits y crítico sobre `ficha_v1` |
-| `motor_prueba/train.py` | Entrenamiento PPO sobre `MagicEnv`, logs y checkpoints |
 | `motor_prueba/train_adaptador.py` | PPO self-play sobre puente o starter (`--env puente|starter`) |
 | `motor_prueba/match_starter.py` | Duelos del starter: política contra política o contra aleatorio, con cambio de asiento |
 | `motor_prueba/train_modes.py` | Curriculum, warm-start y oponente congelado |
-| `motor_prueba/deck_loader.py` | Mazos de Archidekt reducidos a tierras y criaturas |
+| `motor_prueba/politica.py` | Política PPO enmascarada, red auxiliar y `act_from_obs` (los checkpoints guardan `state_dict`) |
 | `traduccion/agente_mtg_cli.py` | Oracle Text a JSON-LD, cuarentena y validación |
 | `reglas/` | Compila ese JSON-LD y ejecuta primitivas, estáticas, disparos y costes |
 | `reglas/adaptador.py` | Partida reducida (tierras, hechizos, activadas, combate) encima de `Partida` |
@@ -116,15 +108,15 @@ Las habilidades estáticas no se escriben sobre la carta. `poder`, `resistencia`
 
 Un disparo crea un `ObjetoPila` con su propio id, la fuente y el `EVENT_OBJECT`. Se resuelve después, efecto a efecto, con la misma tabla de primitivas que un hechizo. La X se elige al lanzar, queda en el objeto de la pila y `amount: "X"` la lee ahí. `ReduceManaCost` se resta en `coste_de_lanzar`, antes de pagar: Mind Spring con X = 3 baja de {3}{U}{U} a {2}{U}{U} si Stormcatch Mentor está en juego.
 
-Las comparaciones son datos (`COMPARISON`, `COUNT`, `TotalPower`, poder de otro objeto). `Repel Calamity` usa `condition_operator: OR`. El motor de entrenamiento no pasa por este intérprete: sigue jugando tierras y criaturas con fuerza fija. La comprobación de las 39 cartas y de estos casos es `python -m reglas.test_integracion`.
+Las comparaciones son datos (`COMPARISON`, `COUNT`, `TotalPower`, poder de otro objeto). `Repel Calamity` usa `condition_operator: OR`. El motor 124/50 archivado no pasaba por este intérprete: jugaba tierras y criaturas con fuerza fija. La comprobación de las 39 cartas y de estos casos es `python -m reglas.test_integracion`.
 
-`reglas/adaptador.py` monta la partida sobre `Partida`: tierras, permanentes y hechizos, habilidades activadas, atacar y bloquear. Paga el `Coste` con colores (`WUBRG` → reserva `WHITE`/`BLUE`/…). La pila se vacía en LIFO dentro de la misma acción. No se abre prioridad al rival: solo se detiene por una elección del jugador que actúa (objetivos, X, offspring, opcionales, scry, descarte de resolución, mirar, entrar como copia, mover zona o cambiar los objetivos de una copia). Están cableadas, entre otras, `EnterTapped`, `PreventUntap`, `AddKeyword`, `MoveZone`, `Discard`, `Scry`, `Look`, `RevealUntil`, `Attach`, `CantBeBlocked`, `CopySpell`, `EnterAsCopy`, `CreateCopyToken` y `GrantPlay`. `MoveZone` respeta `target_count.max` y `amount`. Desde la biblioteca no hay menú: Pathmaker exilia solo la carta de arriba y `max: "*"` sigue moviendo todas las que cumplan. Si la zona no es la biblioteca y hay más candidatas que el tope, elige el jugador. Al cerrar el turno, si la mano supera 7, la fase `Descartar` pide una carta a cementerio hasta quedar en 7, sin recompensa, y no se salta. Principal, declarar atacantes y declarar bloqueadores avanzan solos solo cuando la única acción es pasar o confirmar. El combate emite `Attacks` y `DealsDamage` (también contra un jugador). Prisa salta la enfermedad de invocación. Prowess da +1/+1 hasta el final del turno a las criaturas que la tengan cuando se lanza un hechizo que no es criatura. Si alguien tiene first strike o double strike hay un paso de daño antes. Siguen volar/alcance, `CantBeBlocked`, Vigilance (no gira al atacar) y Trample (exceso a la cara). Un aura cuyo enlace ya no es una criatura en el campo va al cementerio; un equipo se suelta y se queda. Al montar, cada operando, atributo, evento y ámbito del mazo tiene que tener resolvedor; si falta uno, la partida no arranca. Robar con la biblioteca vacía, también a mitad de un hechizo, pone la vida a 0. Una partida aleatoria Hare Raising vs Otter Limits es `python -m reglas.partida_aleatoria`. La equivalencia Forest+Oso con `motor_prueba/motor.py` sigue en `python -m reglas.test_adaptador`.
+`reglas/adaptador.py` monta la partida sobre `Partida`: tierras, permanentes y hechizos, habilidades activadas, atacar y bloquear. Paga el `Coste` con colores (`WUBRG` → reserva `WHITE`/`BLUE`/…). La pila se vacía en LIFO dentro de la misma acción. No se abre prioridad al rival: solo se detiene por una elección del jugador que actúa (objetivos, X, offspring, opcionales, scry, descarte de resolución, mirar, entrar como copia, mover zona o cambiar los objetivos de una copia). Están cableadas, entre otras, `EnterTapped`, `PreventUntap`, `AddKeyword`, `MoveZone`, `Discard`, `Scry`, `Look`, `RevealUntil`, `Attach`, `CantBeBlocked`, `CopySpell`, `EnterAsCopy`, `CreateCopyToken` y `GrantPlay`. `MoveZone` respeta `target_count.max` y `amount`. Desde la biblioteca no hay menú: Pathmaker exilia solo la carta de arriba y `max: "*"` sigue moviendo todas las que cumplan. Si la zona no es la biblioteca y hay más candidatas que el tope, elige el jugador. Al cerrar el turno, si la mano supera 7, la fase `Descartar` pide una carta a cementerio hasta quedar en 7, sin recompensa, y no se salta. Principal, declarar atacantes y declarar bloqueadores avanzan solos solo cuando la única acción es pasar o confirmar. El combate emite `Attacks` y `DealsDamage` (también contra un jugador). Prisa salta la enfermedad de invocación. Prowess da +1/+1 hasta el final del turno a las criaturas que la tengan cuando se lanza un hechizo que no es criatura. Si alguien tiene first strike o double strike hay un paso de daño antes. Siguen volar/alcance, `CantBeBlocked`, Vigilance (no gira al atacar) y Trample (exceso a la cara). Un aura cuyo enlace ya no es una criatura en el campo va al cementerio; un equipo se suelta y se queda. Al montar, cada operando, atributo, evento y ámbito del mazo tiene que tener resolvedor; si falta uno, la partida no arranca. Robar con la biblioteca vacía, también a mitad de un hechizo, pone la vida a 0. Una partida aleatoria Hare Raising vs Otter Limits es `python -m reglas.partida_aleatoria`. La prueba de equivalencia Forest+Oso con el motor viejo se retiró con él y sigue en el tag `v0-antes-de-v2`.
 
 ### Entrenamiento sobre el adaptador (fases 8–11)
 
-El motor viejo (`motor.py` + checkpoints 124) se conserva como línea base. El PPO nuevo entra por el adaptador en cuatro pasos ya cableados:
+El motor viejo (`motor.py`) está archivado en el tag `v0-antes-de-v2`; los checkpoints 124 siguen sirviendo en el puente. El PPO nuevo entra por el adaptador en cuatro pasos ya cableados:
 
-1. **Puente 124/50.** `MagicAdaptadorEnv` observa con el mismo layout que `ObservadorRL`, pero fuerza y resistencia salen de `poder()` / `resistencia()`. Menú de equivalencia (pasar, tierra, criatura, atacar, bloquear) con mazos Forest+Oso. Si `acciones_legales` supera 50, el episodio se trunca. Un checkpoint 124 existente actúa ahí; `probe_adaptador_stats.py` comprueba que alterar fuerza/resistencia en la obs cambia la jugada greedy.
+1. **Puente 124/50.** `MagicAdaptadorEnv` observa con el mismo layout que tenía el `ObservadorRL` archivado, pero fuerza y resistencia salen de `poder()` / `resistencia()`. Menú de equivalencia (pasar, tierra, criatura, atacar, bloquear) con mazos Forest+Oso. Si `acciones_legales` supera 50, el episodio se trunca. Un checkpoint 124 existente actúa ahí.
 2. **Tope de acciones del starter.** `contar_acciones_starter.py` mide menús con `medir=True` (sin lanzar `DemasiadasAcciones`) en Hare Raising vs Otter Limits. Con bloqueo partido y 20 partidas (seed 0): máximo observado 15, p95 global 10. Como p95 < 50, el tope es el máximo; queda `MAX_ACCIONES_STARTER = 16` (redondeo a múltiplo de 8). El menú de bloqueo se parte en `elegir_bloqueador` → `elegir_atacante` para no explotar el producto.
 3. **Ficha de ontología + actor enmascarado.** `MagicStarterEnv` emite un vector plano `ficha_v1` (`OBS_DIM` = 198 627): 54 huecos × ficha de 3 671 (definición JSON-LD + estado de la copia), 41 globales y 16 bloques de acción de 22 (tipo + dos índices de hueco). La definición guarda hasta 5 efectos por habilidad, para que Trample y Prisa de Sword of Vengeance no se corten. El último float de la copia es el hueco de la criatura a la que está anexa un aura o un equipo. Un torso compartido `3671 → 256 → 128` comprime cada ficha; el actor puntúa las 16 acciones con máscara hasta el muestreo. Los mazos abiertos reutilizan las mismas casillas de `IA_JSON/ontologia_motor.json`. Entrena con `train_adaptador.py --env starter --reward-mode sparse`. Los `.pth` de 124, los del starter de 448 y los `ficha_v1` de 2 286 o de 123 722 no cargan aquí; el puente 124/50 no cambia.
 4. **Keywords de combate alineadas.** Vigilance, Trample, Flying y Reach filtran reglas y bits de ficha en el mismo cambio. `probe_keywords.py` comprueba máscara de bloqueo con/sin Flying y el bit en la cabecera de la ficha (`OFFSET_KEYWORDS`).
@@ -136,7 +128,6 @@ python .\contar_acciones_starter.py --games 20 --seed 0
 python .\train_adaptador.py --env puente --run-name puente_demo --reward-mode sparse --max-epochs 3 --epoch-steps 1000
 python .\train_adaptador.py --env starter --run-name starter_sparse --reward-mode sparse --max-epochs 5 --epoch-steps 2000
 python .\train_adaptador.py --env starter --run-name starter_curr --reward-mode curriculum --curriculum-steps 150000 --max-epochs 80 --epoch-steps 2048
-python .\probe_adaptador_stats.py --ckpt .\modelos\sparse_random_01_policy.pth
 python .\probe_keywords.py
 python .\play_adaptador.py --env starter --ckpt .\modelos\starter_c1_policy.pth --human-seat p0
 python .\match_starter.py --a .\modelos\starter_c1_policy.pth --b random --games 40
@@ -250,7 +241,7 @@ python scripts/check_data.py
 pytest
 ```
 
-Recoge `motor_prueba/` y `reglas/` (73 tests; los scripts de red de `ingesta_datos/` quedan fuera). También se pueden ejecutar como scripts: `python -m reglas.test_integracion`, `python -m reglas.test_adaptador` y, desde `motor_prueba/`, `python test_env.py`, `python test_env_adaptador.py` y `python test_mesa_api.py`.
+Recoge `motor_prueba/` y `reglas/` (77 tests; los scripts de red de `ingesta_datos/` quedan fuera). También se pueden ejecutar como scripts: `python -m reglas.test_integracion`, `python -m reglas.test_adaptador` y, desde `motor_prueba/`, `python test_env_adaptador.py` y `python test_mesa_api.py`.
 
 Marcadores: `fast`, `slow` y `fuzz` (`pytest -m fast` es lo que corre en CI). `test_mesa_api.py` y los de `ingesta_datos` no se ejecutan en CI.
 
@@ -258,57 +249,20 @@ Los scripts de `motor_prueba/` usan rutas relativas a esa carpeta. Entra en ella
 
 ```powershell
 Set-Location .\motor_prueba
-python .\train.py --run-name demo --max-epochs 5 --epoch-steps 2000 --reward-mode sparse
-python .\visualize_training.py demo --metric reward --x time --out .\logs\plots\demo_reward.png
-python .\play_human_vs_ai.py --ckpt .\modelos\demo_policy.pth --human-seat p0
+python .\train_adaptador.py --env starter --run-name demo --reward-mode sparse --max-epochs 5 --epoch-steps 2000
 ```
-
-Si el checkpoint sale con sufijo (`demo_policy_2.pth`), usa el nombre que imprime `train.py` al terminar. Sin dataset, cada jugador recibe un mazo de prueba: 20 tierras y 20 criaturas 2/2.
 
 Comprobar el entorno sin entrenar:
 
 ```powershell
-python .\test_env.py
+python .\test_env_adaptador.py
 ```
 
 ---
 
 ## Entrenar y comparar
 
-```powershell
-# Self-play con shaping denso
-python .\train.py --run-name dense_01 --max-epochs 30 --epoch-steps 5000 --test-episodes 10 --reward-mode dense
-
-# Solo señal terminal
-python .\train.py --run-name sparse_01 --reward-mode sparse --max-episode-steps 400
-
-# Self-play con criaturas de fuerza, resistencia y maná aleatorios
-python .\train.py --run-name sparse_random_01 --reward-mode sparse --deck-mode random_stats --seed 0 --max-epochs 30 --epoch-steps 5000 --max-episode-steps 400
-
-# Shaping que se apaga
-python .\train.py --run-name curr_01 --reward-mode curriculum --curriculum-steps 150000
-
-# Continuar una política
-python .\train.py --run-name warm_01 --warm-start .\modelos\sparse_01_policy.pth
-
-# Aprender contra un oponente fijo, alternando asiento
-python .\train.py --run-name anchor_01 --anchor-checkpoint .\modelos\sparse_01_policy.pth --anchor-seat p0 --anchor-swap-epochs 5
-
-# 50 partidas entre dos checkpoints, cambiando quién sale
-python .\match_checkpoints.py --p0-ckpt .\modelos\sparse_01_policy.pth --p1-ckpt .\modelos\dense_01_policy.pth --games 50 --swap
-
-# ¿La jugada cambia si se reescriben fuerza y resistencia?
-python .\probe_stat_use.py --ckpt .\modelos\sparse_random_01_policy.pth --baseline .\modelo_magic_sparse_1.pth
-```
-
-Flags que más cambian el experimento: `--reward-mode {dense,sparse,curriculum}`, `--deck-mode {default,random_stats}`, `--disable-mask`, `--lr`, `--eps-clip`, `--entropy-coef`, `--seed`, `--max-episode-steps`, `--dataset-path`. Warm-start y ancla no se combinan. `--deck-mode random_stats` no se combina con `--dataset-path`: el dataset tiene prioridad dentro del entorno.
-
-Cada run deja:
-
-- `logs/<run>.jsonl`
-- `logs/tb/<run>/`
-- `modelos/<run>_policy.pth` (o el sufijo que toque si el nombre ya existía)
-- una línea en `logs/runs_manifest.jsonl`
+Los runs vigentes se lanzan con `train_adaptador.py` y se comparan con `match_starter.py` (comandos en «Entrenamiento sobre el adaptador»). Lo que sigue sirve para leer los logs de los runs antiguos del motor 124/50 (`train.py`, archivado), que dejaron `logs/<run>.jsonl`, `logs/tb/<run>/` y `modelos/<run>_policy.pth`.
 
 TensorBoard, desde la raíz del repo:
 
@@ -346,12 +300,7 @@ Dataset de mazos para un comandante, desde la raíz del repo:
 python .\ingesta_datos\test_archidekt.py
 ```
 
-El JSON resultante se ignora en git por tamaño. Para entrenar con él:
-
-```powershell
-Set-Location .\motor_prueba
-python .\train.py --run-name run_dataset --dataset-path ..\ingesta_datos\dataset_valgavoth_arquitectura_ia.json --reward-mode curriculum --curriculum-steps 150000
-```
+El JSON resultante se ignora en git por tamaño. Quien lo consumía era `deck_loader.py`, ya archivado.
 
 Otros scripts de ingesta, también desde la raíz:
 
@@ -377,9 +326,26 @@ Durante la cuarentena, cada propuesta se revisa sola: `Y` la escribe en el OWL y
 
 ## Alcance de este código
 
-Hay dos tracks de entrenamiento. El primero (`MagicEnv` + `train.py`) sigue siendo un Magic reducido: tierras de un maná genérico, criaturas con fuerza fija y combate directo; observación de 124 y menú de 50. No hay pila ni habilidades activadas.
+Hubo dos tracks de entrenamiento. El primero (`MagicEnv` + `train.py`, archivado) era un Magic reducido: tierras de un maná genérico, criaturas con fuerza fija y combate directo; observación de 124 y menú de 50. No hay pila ni habilidades activadas.
 
-El segundo track (`env_adaptador` / `env_starter` + `train_adaptador.py`) pasa por el intérprete JSON-LD: pila LIFO, maná por color, hechizos y activadas del starter, combate con keywords. No hay prioridad del rival en la pila, ni ancla ni cambio de asiento durante el entreno: en self-play los dos usan la misma red. La observación del starter es `ficha_v1` (ontología + estado de la copia; 198 627 floats en un Box plano, torso `3671 → 256 → 128`). Rompe los checkpoints de 124, los del starter corto de 448 y los `ficha_v1` de layouts anteriores, incluido el de 123 722. El puente 124/50 sigue sirviendo para reutilizar políticas viejas sobre el adaptador con mazos Forest+Oso. Los duelos de estos `.pth` van por `match_starter.py`, aparte de `match_checkpoints.py`, que sigue siendo solo del motor 124.
+El segundo track (`env_adaptador` / `env_starter` + `train_adaptador.py`) pasa por el intérprete JSON-LD: pila LIFO, maná por color, hechizos y activadas del starter, combate con keywords. No hay prioridad del rival en la pila, ni ancla ni cambio de asiento durante el entreno: en self-play los dos usan la misma red. La observación del starter es `ficha_v1` (ontología + estado de la copia; 198 627 floats en un Box plano, torso `3671 → 256 → 128`). Rompe los checkpoints de 124, los del starter corto de 448 y los `ficha_v1` de layouts anteriores, incluido el de 123 722. El puente 124/50 sigue sirviendo para reutilizar políticas viejas sobre el adaptador con mazos Forest+Oso. Los duelos de estos `.pth` van por `match_starter.py`.
+
+---
+
+## Código archivado
+
+El motor reducido 124/50 y lo que solo dependía de él se retiró de `main` (tarea F0-6) y queda archivado en el tag `v0-antes-de-v2`.
+
+Ficheros archivados de `motor_prueba/`: `motor.py`, `jugador.py`, `cartas.py`, `bot.py`, `main.py`, `entorno_rl.py`, `deck_loader.py`, `env_magic.py`, `observador_fichas.py`, `train.py`, `match_checkpoints.py`, `match_random_creatures.py`, `play_human_vs_ai.py`, `probe_stat_use.py`, `probe_adaptador_stats.py` y `test_env.py`. También se retiró `test_equivalencia_con_motor` de `reglas/test_adaptador.py`.
+
+Se conservan `visualize_training.py`, `visualize_network.py`, `analyze_logs.py` y `README_viz.md` para leer los logs de los runs antiguos. La política enmascarada vive ahora en `motor_prueba/politica.py`. Las secciones de arriba sobre trazabilidad, ancla y resultados de `anchor_curriculum_*` describen ese entrenamiento archivado.
+
+Para recuperar un fichero (`test_env.py` en el tag guarda la versión anterior a pytest):
+
+```powershell
+git show v0-antes-de-v2:motor_prueba/motor.py
+git switch --detach v0-antes-de-v2
+```
 
 ---
 
