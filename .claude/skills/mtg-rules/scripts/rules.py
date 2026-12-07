@@ -1,0 +1,75 @@
+"""Busca una regla del Comprehensive Rules por número y la imprime literal."""
+
+import argparse
+import re
+import sys
+import urllib.request
+from pathlib import Path
+
+PAGE = "https://magic.wizards.com/en/rules"
+CACHE = Path.home() / ".cache" / "mtg-rules" / "cr.txt"
+
+
+def _get(url: str) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": "mtg-rules-skill"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read()
+
+
+def _download() -> bytes:
+    html = _get(PAGE).decode("utf-8", "replace")
+    links = re.findall(r'https?://[^"\']+\.txt', html)
+    if not links:
+        raise RuntimeError("no se encontró el enlace .txt del reglamento")
+    return _get(links[0].replace(" ", "%20"))
+
+
+def load(path: str | None) -> str:
+    if path:
+        raw = Path(path).read_bytes()
+    else:
+        if not CACHE.exists():
+            CACHE.parent.mkdir(parents=True, exist_ok=True)
+            CACHE.write_bytes(_download())
+        raw = CACHE.read_bytes()
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("cp1252")
+    return text.replace("﻿", "").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def find(text: str, number: str) -> str | None:
+    pat = re.compile(r"^" + re.escape(number) + r"\.?(\s|$)")
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if pat.match(line):
+            out = [line]
+            for nxt in lines[i + 1 :]:
+                if not nxt.strip():
+                    break
+                out.append(nxt)
+            return "\n".join(out)
+    return None
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("number")
+    ap.add_argument("--file")
+    a = ap.parse_args()
+    try:
+        text = load(a.file)
+    except Exception as e:
+        print(f"error al cargar el reglamento: {e}", file=sys.stderr)
+        return 2
+    res = find(text, a.number.strip().rstrip("."))
+    if res is None:
+        print(f"regla {a.number} no encontrada", file=sys.stderr)
+        return 1
+    sys.stdout.buffer.write((res + "\n").encode("utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

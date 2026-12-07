@@ -36,7 +36,7 @@ Desde la raíz, con el entorno activado (PowerShell: `.\.venv\Scripts\Activate.p
 ## Convenciones
 - Código existente (`reglas/`, `motor_prueba/`, `traduccion/`): identificadores, docstrings y commits en español.
 - Vocabulario (la ontología y su JSON): PascalCase, un solo nombre por concepto, copiado igual en prompt, JSON y validador (`DrawCard`, `MoveZone`).
-- Núcleo v2 (futuro, fase F3): paquete nuevo `engine/` en inglés. `reglas/` convive con él hasta F3-9 y entonces se borra. Aún no existe.
+- Núcleo v2 (futuro, fase F3): paquete nuevo `engine/` en inglés (núcleo en Rust según el plan de 11 fases). `reglas/` convive con él hasta F3-9 y entonces se borra. Aún no existe.
 - Esquema v2: PascalCase para bloques, eventos, tipos, zonas, pasos y palabras clave; snake_case para campos; referencias en minúscula.
 - Tests primero: se escribe el test que falla y después el código.
 - Al cerrar una tarea que cambie comandos o estructura, actualizar el README.
@@ -70,4 +70,4 @@ Viven en el Proyecto de claude.ai, no en el repo (que es público). Si hace falt
 - «Análisis completo y plan de desarrollo».
 - «Esquema de cartas v2».
 - «Pipeline de agentes».
-- El timeline paso a paso es el plan: 55 pasos en 8 fases.
+- El timeline paso a paso es el plan: 11 fases, con el núcleo del motor en Rust. Vive en el repo del piloto (`MAS-prog-m`, carpeta `plan/`), no en este.
