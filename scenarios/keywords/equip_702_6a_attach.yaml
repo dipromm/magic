@@ -1,0 +1,27 @@
+rule: "702.6a"
+description: "Equip attaches the Equipment to a creature you control (+2/+0 here)."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"battlefield": ["Sword of Vengeance", {"test_creature": "3/3"}, "Mountain", "Mountain", "Mountain"]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "source": "alice.battlefield[0]", "ability": "equip", "targets": ["alice.battlefield[1]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[1]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": []}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "AbilityActivated", "ability": "equip"}
+    - {"type": "Attached", "attachment": "alice.battlefield[0]", "to": "alice.battlefield[1]"}
+expect_state:
+  bob: {"life": 15}

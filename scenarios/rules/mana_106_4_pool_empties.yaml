@@ -1,0 +1,17 @@
+rule: "106.4"
+description: "Unspent mana empties from the pool when the step ends."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"battlefield": ["Forest"]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "source": "alice.battlefield[0]", "ability": "mana"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "ManaAdded", "player": "alice"}
+    - {"type": "ManaEmptied", "player": "alice"}
+expect_state:
+  alice: {"battlefield": 1}

@@ -1,0 +1,26 @@
+rule: "510.1c"
+description: "R4: a blocked creature with no blockers left (removed by their controller) assigns no combat damage."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "DeclareAttackers"}
+setup:
+  alice: {"battlefield": [{"test_creature": "3/3"}]}
+  bob: {"battlefield": [{"test_creature": "4/4"}, "Plains", "Plains"], "hand": ["Repel Calamity"]}
+actions:
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[0]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": [{"ref": "bob.battlefield[0]", "blocking": "alice.battlefield[0]"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "cast_spell", "spell": "bob.hand[0]", "targets": ["bob.battlefield[0]"]}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "BlockerDeclared", "attacker": "alice.battlefield[0]"}
+    - {"type": "ZoneChange", "object": "bob.battlefield[0]", "to": "Graveyard"}
+    - {"type": "StepBegins", "step": "CombatDamage"}
+expect_state:
+  bob: {"life": 20, "graveyard": 2}

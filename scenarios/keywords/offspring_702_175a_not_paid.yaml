@@ -1,0 +1,16 @@
+rule: "702.175a"
+description: "Without paying offspring no token is created."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Coruscation Mage"], "battlefield": ["Mountain", "Mountain"]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "offspring": false}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "Resolved", "object": "alice.hand[0]"}
+expect_state:
+  alice: {"battlefield": 3, "hand": 0}

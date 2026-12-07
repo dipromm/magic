@@ -1,0 +1,21 @@
+rule: "702.9b"
+description: "A creature without flying or reach cannot block a flyer."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "DeclareAttackers"}
+setup:
+  alice: {"battlefield": ["Serra Redeemer"]}
+  bob: {"battlefield": [{"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[0]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": [{"ref": "bob.battlefield[0]", "blocking": "alice.battlefield[0]"}], "illegal": true}
+  - {"player": "bob", "action": "declare_blockers", "blockers": []}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "DamageDealt", "target": "bob", "amount": 2, "combat": true}
+expect_state:
+  bob: {"life": 18}

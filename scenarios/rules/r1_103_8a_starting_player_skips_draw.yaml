@@ -1,0 +1,19 @@
+rule: "103.8a"
+description: "R1: in a two-player game the starting player (first in players) does not draw on the first turn."
+players: ["alice", "bob"]
+setup:
+  alice: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}
+  bob: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}
+actions:
+  - {"player": "alice", "action": "keep"}
+  - {"player": "bob", "action": "keep"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "StepBegins", "step": "Upkeep", "active_player": "alice"}
+    - {"type": "StepBegins", "step": "PrecombatMain", "active_player": "alice"}
+expect_state:
+  alice: {"hand": 7, "library": 3}
+  bob: {"hand": 7, "library": 3}

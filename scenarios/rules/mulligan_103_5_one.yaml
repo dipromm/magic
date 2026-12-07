@@ -1,0 +1,18 @@
+rule: "103.5"
+description: "London mulligan taken 1 time(s): draw seven, then put one card on the bottom."
+players: ["alice", "bob"]
+setup:
+  alice: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}
+  bob: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}
+actions:
+  - {"player": "alice", "action": "mulligan"}
+  - {"player": "bob", "action": "keep"}
+  - {"player": "alice", "action": "put_on_bottom", "count": 1}
+  - {"player": "alice", "action": "keep"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "LibraryReordered", "player": "alice"}
+expect_state:
+  alice: {"hand": 6, "library": 4}
+  bob: {"hand": 7, "library": 3}

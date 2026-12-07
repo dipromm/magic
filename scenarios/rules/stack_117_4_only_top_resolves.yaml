@@ -1,0 +1,17 @@
+rule: "117.4"
+description: "One round of passes resolves only the top object of the stack."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Giant Growth", "Giant Growth"], "battlefield": ["Forest", "Forest", {"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["alice.battlefield[2]"]}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[1]", "targets": ["alice.battlefield[2]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "Resolved", "object": "alice.hand[1]"}
+expect_state:
+  alice: {"hand": 0, "graveyard": 1}

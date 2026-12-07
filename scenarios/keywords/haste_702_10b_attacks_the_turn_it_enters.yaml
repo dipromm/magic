@@ -1,0 +1,27 @@
+rule: "702.10b"
+description: "A creature with haste can attack the turn it enters."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Stormcatch Mentor"], "battlefield": ["Island", "Mountain"]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.hand[0]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": []}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "AttackerDeclared", "attacked": "bob"}
+    - {"type": "DamageDealt", "target": "bob", "amount": 1}
+expect_state:
+  bob: {"life": 19}

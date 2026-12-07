@@ -1,0 +1,18 @@
+rule: "302.6"
+description: "A creature without haste cannot attack the turn it enters."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Warren Elder"], "battlefield": ["Plains", "Plains"]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.hand[0]", "attacked": "bob"}], "illegal": true}
+expect_state:
+  alice: {"battlefield": 3}
+  bob: {"life": 20}

@@ -1,0 +1,25 @@
+rule: "405.5"
+description: "A response resolves before the spell it answers."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Flame Lash"], "battlefield": ["Mountain", "Mountain", "Mountain", "Mountain"]}
+  bob: {"hand": ["Giant Growth"], "battlefield": [{"test_creature": "3/3"}, "Forest"]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["bob.battlefield[0]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "cast_spell", "spell": "bob.hand[0]", "targets": ["bob.battlefield[0]"]}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "SpellCast", "player": "alice"}
+    - {"type": "SpellCast", "player": "bob"}
+    - {"type": "Resolved", "object": "bob.hand[0]"}
+    - {"type": "Resolved", "object": "alice.hand[0]"}
+expect_state:
+  bob: {"battlefield": 2, "graveyard": 1}
+  alice: {"graveyard": 1}

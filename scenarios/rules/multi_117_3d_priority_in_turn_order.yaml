@@ -1,0 +1,19 @@
+rule: "117.3d"
+description: "With three players priority passes in turn order."
+players: ["alice", "bob", "carol"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  carol: {"hand": ["Giant Growth"], "battlefield": ["Forest", {"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "carol", "action": "cast_spell", "spell": "carol.hand[0]", "illegal": true, "targets": ["carol.battlefield[1]"]}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "carol", "action": "cast_spell", "spell": "carol.hand[0]", "targets": ["carol.battlefield[1]"]}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "PriorityPassed", "player": "alice"}
+    - {"type": "PriorityPassed", "player": "bob"}
+    - {"type": "SpellCast", "player": "carol"}
+expect_state:
+  carol: {"hand": 0}

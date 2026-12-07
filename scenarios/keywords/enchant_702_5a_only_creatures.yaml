@@ -1,0 +1,20 @@
+rule: "702.5a"
+description: "An Aura with enchant creature cannot target a land."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Charmed Sleep"], "battlefield": ["Island", "Island", "Island"]}
+  bob: {"battlefield": ["Forest", {"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "illegal": true, "targets": ["bob.battlefield[0]"]}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["bob.battlefield[1]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "Attached", "attachment": "alice.hand[0]", "to": "bob.battlefield[1]"}
+expect_state:
+  alice: {"battlefield": 4, "hand": 0}

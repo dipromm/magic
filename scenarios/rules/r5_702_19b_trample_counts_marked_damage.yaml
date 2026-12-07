@@ -1,0 +1,30 @@
+rule: "702.19b"
+description: "R5: a 4/4 blocker with 3 damage marked only needs 1 more as lethal; the other 4 trample over."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Rabid Bite"], "battlefield": ["Quaketusk Boar", {"test_creature": "3/3"}, "Forest", "Forest"]}
+  bob: {"battlefield": [{"test_creature": "4/4"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["alice.battlefield[1]", "bob.battlefield[0]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[0]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": [{"ref": "bob.battlefield[0]", "blocking": "alice.battlefield[0]"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "assign_combat_damage", "assignments": [{"source": "alice.battlefield[0]", "target": "bob.battlefield[0]", "amount": 1}, {"source": "alice.battlefield[0]", "target": "bob", "amount": 4}]}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "DamageDealt", "target": "bob.battlefield[0]", "amount": 3}
+    - {"type": "DamageDealt", "target": "bob", "amount": 4, "combat": true}
+    - {"type": "LifeChanged", "player": "bob", "delta": -4, "new_total": 16}
+expect_state:
+  bob: {"life": 16, "battlefield": 0}
