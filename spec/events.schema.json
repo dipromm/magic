@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "events.schema.json",
+  "title": "Event vocabulary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "events"],
+  "properties": {
+    "version": {"const": 1},
+    "events": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"pattern": "^[A-Z][A-Za-z0-9]*$"},
+      "additionalProperties": {"$ref": "#/$defs/event"}
+    }
+  },
+  "$defs": {
+    "type": {
+      "enum": ["ref", "player", "player_or_planeswalker", "zone", "int", "string",
+               "bool", "mana", "step", "list[ref]", "list[player]"]
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "required"],
+      "properties": {
+        "type": {"$ref": "#/$defs/type"},
+        "required": {"type": "boolean"}
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "emitted_by", "fields", "covers", "rules"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1},
+        "emitted_by": {"enum": ["engine", "player_action", "turn_structure", "state_based"]},
+        "fields": {
+          "type": "object",
+          "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+          "additionalProperties": {"$ref": "#/$defs/field"}
+        },
+        "shorthands": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "where"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$"},
+              "where": {"type": "string", "minLength": 1}
+            }
+          }
+        },
+        "covers": {"type": "array", "items": {"type": "string"}},
+        "rules": {"type": "array", "items": {"type": "string", "pattern": "^[0-9]{3}(\\.[0-9]+[a-z]?)?$"}}
+      }
+    }
+  }
+}

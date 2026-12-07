@@ -21,12 +21,17 @@ DE_LA_FICHA = {
 }
 APROBADOS = {
     "ManaAdded", "ManaSpent", "Attached", "Unattached", "LibraryReordered", "Revealed",
-    "ContinuousEffectStarted", "ContinuousEffectEnded", "DamageRemoved",
+    "ContinuousEffectStarted", "ContinuousEffectEnded", "DamageRemoved", "ManaEmptied",
 }
+# Criterio de inclusión: todo método de Adaptador que muta el estado de la partida
+# (zonas, maná, vida, giro, marcas de combate, turno o paso) y que no es solo
+# enumeración, consulta o cálculo de acciones. Un método nuevo con esa propiedad
+# debe añadirse aquí y tener su evento en `covers`.
 METODOS_ADAPTADOR = [
     "_devolver_mano", "_poner_fondo", "_pagar", "_activar_mana", "_gastar", "_soltar_anexos",
     "_cerrar_limpieza", "_siguiente_turno", "_avanzar_paso", "_pasar", "_jugar_carta",
     "_activar", "_resolver_un_objeto", "_paso_danio", "_acciones_de_estado", "_robar",
+    "_vaciar_maná", "_dispatch",
 ]
 
 

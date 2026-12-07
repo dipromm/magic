@@ -245,7 +245,8 @@ events:
       attacked:
         type: player_or_planeswalker
         required: true
-    covers: []
+    covers:
+    - Adaptador._dispatch
     rules:
     - '508.1'
   BlockerDeclared:
@@ -261,7 +262,8 @@ events:
       controller:
         type: player
         required: true
-    covers: []
+    covers:
+    - Adaptador._dispatch
     rules:
     - '509.1'
   CardDrawn:
@@ -463,3 +465,17 @@ events:
     - Adaptador._cerrar_limpieza
     rules:
     - '514.2'
+  ManaEmptied:
+    description: A player's mana pool empties at the end of a step or phase.
+    emitted_by: turn_structure
+    fields:
+      player:
+        type: player
+        required: true
+      mana:
+        type: mana
+        required: false
+    covers:
+    - Adaptador._vaciar_maná
+    rules:
+    - '500.4'
