@@ -15,6 +15,7 @@ Mapa del proyecto. El detalle está en el [README](README.md); aquí solo lo que
 - `mazos/`: Oracle, cantidades, `build_bloomburrow_jsonld.py` y `bloomburrow_jsonld/` (una carta por JSON).
 - `mesa/`: cliente Godot (`escenas/Mesa.tscn`). Habla con `motor_prueba/mesa_api.py`.
 - `spec/`: vocabulario cerrado de eventos del motor (`events.yaml` y su `events.schema.json`), validado por `tests/test_spec_events.py`.
+- `scenarios/`: tests de reglas como datos (YAML), con esquema en `spec/scenario.schema.json`.
 - `tests/`: tests de la configuración de Claude Code (`test_claude_guardrails.py`) y de la skill `mtg-rules`.
 - `.claude/`: `settings.json` (permisos: `ask` y `deny` de git y lectura de `.env`) y `skills/mtg-rules/` (busca una regla del reglamento por número).
 - `scripts/check_data.py` y `data/MANIFEST.json`: comprobación de datos y modelos que no están en git.
@@ -26,6 +27,7 @@ Desde la raíz, con el entorno activado (PowerShell: `.\.venv\Scripts\Activate.p
 - Instalar: `pip install -e ".[dev]"`. Extras: `llm`, `ingesta`, `viz`. Instala solo dependencias; el código se ejecuta desde la raíz.
 - Tests: `pytest`. Lo que corre CI: `pytest -m fast`. Marcadores: `fast`, `slow`, `fuzz`; todo test lleva uno.
 - `testpaths` = `motor_prueba`, `reglas` y `tests`. `motor_prueba/test_mesa_api.py` es un script y no entra en pytest.
+- Escenarios: `python scripts/validate_scenarios.py` (CI lo cubre con `pytest -m fast`).
 - Datos: `python scripts/check_data.py` (detalle en `data/MANIFEST.json`).
 - Los scripts de `motor_prueba/` usan rutas relativas a esa carpeta: hacer `cd motor_prueba` antes de lanzarlos.
 - Entrenar: `python train_adaptador.py --env starter --run-name demo --reward-mode sparse --max-epochs 5 --epoch-steps 2000`.

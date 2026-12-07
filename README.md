@@ -243,7 +243,7 @@ pytest
 
 Recoge `motor_prueba/` y `reglas/` (78 tests; los scripts de red de `ingesta_datos/` quedan fuera). También se pueden ejecutar como scripts: `python -m reglas.test_integracion`, `python -m reglas.test_adaptador` y, desde `motor_prueba/`, `python test_env_adaptador.py` y `python test_mesa_api.py`.
 
-Marcadores: `fast`, `slow` y `fuzz` (`pytest -m fast` es lo que corre en CI). `test_mesa_api.py` y los de `ingesta_datos` no se ejecutan en CI. `tests/` (también en `testpaths`) comprueba `.claude/settings.json` (permisos de git y `.env`) y la skill `.claude/skills/mtg-rules/` (`python .claude/skills/mtg-rules/scripts/rules.py 103.8a`). `spec/` guarda el vocabulario de eventos (`events.yaml` + `events.schema.json`), validado en `tests/test_spec_events.py`.
+Marcadores: `fast`, `slow` y `fuzz` (`pytest -m fast` es lo que corre en CI). `test_mesa_api.py` y los de `ingesta_datos` no se ejecutan en CI. `tests/` (también en `testpaths`) comprueba `.claude/settings.json` (permisos de git y `.env`) y la skill `.claude/skills/mtg-rules/` (`python .claude/skills/mtg-rules/scripts/rules.py 103.8a`). `spec/` guarda el vocabulario de eventos (`events.yaml` + `events.schema.json`), validado en `tests/test_spec_events.py`. `scenarios/` guarda tests de reglas como datos (YAML con `rule`, `players`, `start` opcional, `setup`, `actions` y `expect_events` o `expect_state`), con su esquema en `spec/scenario.schema.json`. Se validan con `python scripts/validate_scenarios.py` (también dentro de `pytest -m fast`, así que CI los comprueba); ningún motor los ejecuta todavía.
 
 Los scripts de `motor_prueba/` usan rutas relativas a esa carpeta. Entra en ella antes de entrenar:
 
