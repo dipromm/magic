@@ -19,7 +19,7 @@ dependencies = [
 llm = ["litellm==1.83.8"]
 ingesta = ["requests==2.34.2", "pyedhrec==0.0.2"]
 viz = ["matplotlib==3.11.2", "tensorboard==2.21.0"]
-dev = ["pytest==9.2.0", "ruff==0.17.6"]
+dev = ["pytest==9.2.0", "ruff==0.17.6", "pyyaml==6.0.4", "jsonschema==4.26.0"]
 
 # Instalacion solo de dependencias: el codigo se ejecuta desde la raiz del repo.
 [tool.setuptools]

@@ -14,6 +14,7 @@ Mapa del proyecto. El detalle está en el [README](README.md); aquí solo lo que
 - `IA_OWL/OWL_tfg.rdf` e `IA_JSON/ontologia_motor.json`: ontología y su diccionario operativo.
 - `mazos/`: Oracle, cantidades, `build_bloomburrow_jsonld.py` y `bloomburrow_jsonld/` (una carta por JSON).
 - `mesa/`: cliente Godot (`escenas/Mesa.tscn`). Habla con `motor_prueba/mesa_api.py`.
+- `spec/`: vocabulario cerrado de eventos del motor (`events.yaml` y su `events.schema.json`), validado por `tests/test_spec_events.py`.
 - `tests/`: tests de la configuración de Claude Code (`test_claude_guardrails.py`) y de la skill `mtg-rules`.
 - `.claude/`: `settings.json` (permisos: `ask` y `deny` de git y lectura de `.env`) y `skills/mtg-rules/` (busca una regla del reglamento por número).
 - `scripts/check_data.py` y `data/MANIFEST.json`: comprobación de datos y modelos que no están en git.

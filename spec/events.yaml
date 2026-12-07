@@ -1,0 +1,465 @@
+# Closed event vocabulary (see events.schema.json).
+version: 1
+events:
+  ZoneChange:
+    description: An object moves between zones (also a copy created on the stack, with null from).
+    emitted_by: engine
+    fields:
+      object:
+        type: ref
+        required: true
+      owner:
+        type: player
+        required: true
+      from:
+        type: zone
+        required: false
+      to:
+        type: zone
+        required: true
+      tapped:
+        type: bool
+        required: false
+    covers:
+    - MoveZone
+    - Destroy
+    - Discard
+    - CopySpell
+    - EnterTapped
+    - Adaptador._devolver_mano
+    - Adaptador._poner_fondo
+    rules:
+    - '400.1'
+    - '700.4'
+    shorthands:
+    - name: Enters
+      where: to is Battlefield
+    - name: Dies
+      where: from is Battlefield and to is Graveyard
+    - name: Leaves
+      where: from is Battlefield
+  DamageDealt:
+    description: Damage is dealt to a creature, player or planeswalker.
+    emitted_by: engine
+    fields:
+      source:
+        type: ref
+        required: true
+      target:
+        type: ref
+        required: true
+      amount:
+        type: int
+        required: true
+      combat:
+        type: bool
+        required: true
+    covers:
+    - DealDamage
+    - Adaptador._paso_danio
+    rules:
+    - '120.3'
+    - '510.2'
+  LifeChanged:
+    description: A player's life total changes.
+    emitted_by: engine
+    fields:
+      player:
+        type: player
+        required: true
+      delta:
+        type: int
+        required: true
+      new_total:
+        type: int
+        required: true
+    covers:
+    - GainLife
+    rules:
+    - '119.3'
+  Tapped:
+    description: A permanent becomes tapped.
+    emitted_by: engine
+    fields:
+      object:
+        type: ref
+        required: true
+    covers:
+    - Tap
+    - Adaptador._activar_mana
+    rules:
+    - '701.26'
+  Untapped:
+    description: A permanent becomes untapped.
+    emitted_by: turn_structure
+    fields:
+      object:
+        type: ref
+        required: true
+    covers:
+    - Adaptador._siguiente_turno
+    rules:
+    - '502.3'
+    - '701.26'
+  CounterAdded:
+    description: Counters are put on an object or player.
+    emitted_by: engine
+    fields:
+      target:
+        type: ref
+        required: true
+      counter:
+        type: string
+        required: true
+      amount:
+        type: int
+        required: true
+    covers:
+    - AddCounter
+    rules:
+    - '122.1'
+  CounterRemoved:
+    description: Counters are removed from an object or player.
+    emitted_by: engine
+    fields:
+      target:
+        type: ref
+        required: true
+      counter:
+        type: string
+        required: true
+      amount:
+        type: int
+        required: true
+    covers: []
+    rules:
+    - '122.1'
+  SpellCast:
+    description: A player casts a spell.
+    emitted_by: player_action
+    fields:
+      player:
+        type: player
+        required: true
+      spell:
+        type: ref
+        required: true
+      targets:
+        type: list[ref]
+        required: false
+      x:
+        type: int
+        required: false
+    covers:
+    - Adaptador._jugar_carta
+    rules:
+    - '601.2'
+  AbilityActivated:
+    description: A player activates an ability.
+    emitted_by: player_action
+    fields:
+      player:
+        type: player
+        required: true
+      source:
+        type: ref
+        required: true
+      ability:
+        type: string
+        required: true
+      targets:
+        type: list[ref]
+        required: false
+    covers:
+    - Adaptador._activar
+    rules:
+    - '602.2'
+  TriggerPut:
+    description: A triggered ability is put on the stack.
+    emitted_by: engine
+    fields:
+      controller:
+        type: player
+        required: true
+      source:
+        type: ref
+        required: true
+      ability:
+        type: string
+        required: true
+      targets:
+        type: list[ref]
+        required: false
+    covers: []
+    rules:
+    - '603.3'
+  Resolved:
+    description: The top object of the stack resolves.
+    emitted_by: engine
+    fields:
+      object:
+        type: ref
+        required: true
+      countered:
+        type: bool
+        required: true
+    covers:
+    - Adaptador._resolver_un_objeto
+    rules:
+    - '608.2'
+  StepBegins:
+    description: A step or phase begins.
+    emitted_by: turn_structure
+    fields:
+      step:
+        type: step
+        required: true
+      active_player:
+        type: player
+        required: true
+    covers:
+    - Adaptador._avanzar_paso
+    rules:
+    - '500.1'
+  PriorityPassed:
+    description: A player passes priority.
+    emitted_by: player_action
+    fields:
+      player:
+        type: player
+        required: true
+    covers:
+    - Adaptador._pasar
+    rules:
+    - 117.3d
+  AttackerDeclared:
+    description: A creature is declared as an attacker.
+    emitted_by: turn_structure
+    fields:
+      attacker:
+        type: ref
+        required: true
+      controller:
+        type: player
+        required: true
+      attacked:
+        type: player_or_planeswalker
+        required: true
+    covers: []
+    rules:
+    - '508.1'
+  BlockerDeclared:
+    description: A creature is declared as a blocker.
+    emitted_by: turn_structure
+    fields:
+      blocker:
+        type: ref
+        required: true
+      attacker:
+        type: ref
+        required: true
+      controller:
+        type: player
+        required: true
+    covers: []
+    rules:
+    - '509.1'
+  CardDrawn:
+    description: A player draws a card.
+    emitted_by: engine
+    fields:
+      player:
+        type: player
+        required: true
+      card:
+        type: ref
+        required: false
+    covers:
+    - DrawCard
+    - Adaptador._robar
+    rules:
+    - '121.1'
+  TokenCreated:
+    description: A token is created.
+    emitted_by: engine
+    fields:
+      object:
+        type: ref
+        required: true
+      controller:
+        type: player
+        required: true
+      copy_of:
+        type: ref
+        required: false
+    covers:
+    - CreateToken
+    - CreateCopyToken
+    rules:
+    - '111.1'
+  PlayerLost:
+    description: A player loses the game.
+    emitted_by: state_based
+    fields:
+      player:
+        type: player
+        required: true
+      reason:
+        type: string
+        required: true
+    covers:
+    - Adaptador._acciones_de_estado
+    rules:
+    - 704.5a
+  GameOver:
+    description: The game ends.
+    emitted_by: state_based
+    fields:
+      winner:
+        type: player
+        required: false
+    covers: []
+    rules:
+    - '104.1'
+  ManaAdded:
+    description: Mana is added to a player's pool.
+    emitted_by: engine
+    fields:
+      player:
+        type: player
+        required: true
+      mana:
+        type: mana
+        required: true
+      source:
+        type: ref
+        required: false
+    covers:
+    - AddMana
+    rules:
+    - '106.4'
+  ManaSpent:
+    description: Mana from the pool is spent to pay a cost.
+    emitted_by: engine
+    fields:
+      player:
+        type: player
+        required: true
+      mana:
+        type: mana
+        required: true
+    covers:
+    - Adaptador._pagar
+    - Adaptador._gastar
+    rules:
+    - '106.4'
+    - '601.2'
+  Attached:
+    description: An Aura or Equipment becomes attached to an object.
+    emitted_by: engine
+    fields:
+      attachment:
+        type: ref
+        required: true
+      to:
+        type: ref
+        required: true
+    covers:
+    - Attach
+    rules:
+    - '701.3'
+  Unattached:
+    description: An Aura or Equipment stops being attached to an object.
+    emitted_by: state_based
+    fields:
+      attachment:
+        type: ref
+        required: true
+      reason:
+        type: string
+        required: false
+    covers:
+    - Adaptador._soltar_anexos
+    rules:
+    - '701.3'
+    - 704.5g
+  LibraryReordered:
+    description: A library is reordered; the new order is not part of the event.
+    emitted_by: engine
+    fields:
+      player:
+        type: player
+        required: true
+      reason:
+        type: string
+        required: true
+    covers:
+    - Scry
+    rules:
+    - '701.22'
+  Revealed:
+    description: Cards are revealed or looked at; to_players says who sees them.
+    emitted_by: engine
+    fields:
+      player:
+        type: player
+        required: true
+      cards:
+        type: list[ref]
+        required: true
+      to_players:
+        type: list[player]
+        required: true
+    covers:
+    - Look
+    - RevealUntil
+    rules:
+    - '701.20'
+  ContinuousEffectStarted:
+    description: A continuous or duration-limited effect starts.
+    emitted_by: engine
+    fields:
+      effect:
+        type: ref
+        required: true
+      source:
+        type: ref
+        required: false
+      affected:
+        type: list[ref]
+        required: false
+      duration:
+        type: string
+        required: false
+    covers:
+    - ModifyPower
+    - ModifyToughness
+    - AddKeyword
+    - CantBeBlocked
+    - PreventUntap
+    - EnterAsCopy
+    - GrantPlay
+    rules:
+    - '611.1'
+  ContinuousEffectEnded:
+    description: A duration-limited effect ends.
+    emitted_by: turn_structure
+    fields:
+      effect:
+        type: ref
+        required: true
+    covers:
+    - Adaptador._cerrar_limpieza
+    rules:
+    - '514.2'
+  DamageRemoved:
+    description: Damage marked on permanents is removed in the cleanup step.
+    emitted_by: turn_structure
+    fields:
+      object:
+        type: ref
+        required: true
+    covers:
+    - Adaptador._cerrar_limpieza
+    rules:
+    - '514.2'
