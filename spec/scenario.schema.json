@@ -18,6 +18,7 @@
       "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
     },
     "start": {
+      "description": "Omitted: the game starts from the beginning (opening hands, mulligans) and the first of players takes the first turn.",
       "type": "object",
       "additionalProperties": false,
       "required": ["active_player", "step"],
@@ -27,6 +28,7 @@
       }
     },
     "setup": {
+      "description": "References such as alice.hand[0] name an object by its position in setup, even after it changes zone.",
       "type": "object",
       "additionalProperties": {"$ref": "#/$defs/player_setup"}
     },
@@ -37,7 +39,8 @@
         "required": ["player", "action"],
         "properties": {
           "player": {"type": "string"},
-          "action": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+          "action": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "illegal": {"type": "boolean", "description": "true: the engine must reject the action, with no effect."}
         }
       }
     },

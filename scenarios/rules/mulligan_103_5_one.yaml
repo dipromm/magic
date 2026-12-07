@@ -1,5 +1,5 @@
 rule: "103.5"
-description: "London mulligan taken 1 time(s): draw seven, then put one card on the bottom."
+description: "London mulligan taken 1 time(s): draw seven, then put one card on the bottom, before deciding whether to keep."
 players: ["alice", "bob"]
 setup:
   alice: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}

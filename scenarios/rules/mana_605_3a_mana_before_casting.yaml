@@ -1,5 +1,5 @@
-rule: "601.2g"
-description: "Mana abilities are activated before the cost is paid."
+rule: "605.3a"
+description: "A mana ability can be activated with priority, before casting, and its mana then pays the cost."
 players: ["alice", "bob"]
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:

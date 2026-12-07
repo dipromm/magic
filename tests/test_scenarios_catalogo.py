@@ -1,11 +1,12 @@
 """Catálogo de escenarios de reglas del starter: cobertura, forma y reglas citadas."""
+import json
 import importlib.util
 from pathlib import Path
 
 import pytest
 import yaml
 
-from scripts.validate_scenarios import validar_todo
+from scripts.validate_scenarios import validar_fichero, validar_todo
 
 RAIZ = Path(__file__).resolve().parent.parent
 REGLAS = RAIZ / "scenarios" / "rules"
@@ -65,3 +66,22 @@ def test_reglas_citadas_existen():
         if skill.find(texto, yaml.safe_load(f.read_text(encoding="utf-8"))["rule"]) is None
     ]
     assert inexistentes == []
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("valor,valido", [(True, True), ("yes", False)])
+def test_illegal_es_booleano(tmp_path, valor, valido):
+    datos = {
+        "rule": "117.1",
+        "players": ["alice", "bob"],
+        "setup": {},
+        "actions": [{"player": "alice", "action": "pass_priority", "illegal": valor}],
+        "expect_state": {"alice": {"life": 20}},
+    }
+    ruta = tmp_path / "caso.yaml"
+    ruta.write_text(json.dumps(datos), encoding="utf-8")
+    errores = validar_fichero(ruta)
+    if valido:
+        assert errores == []
+    else:
+        assert any("$.actions[0].illegal" in e for e in errores)
