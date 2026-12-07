@@ -9,6 +9,7 @@ import yaml
 from jsonschema import Draft202012Validator, ValidationError, validate
 
 from reglas.adaptador import Adaptador
+from reglas.partida import Partida
 from reglas.primitivas import PRIMITIVAS
 
 SPEC = Path(__file__).resolve().parent.parent / "spec"
@@ -32,6 +33,11 @@ METODOS_ADAPTADOR = [
     "_cerrar_limpieza", "_siguiente_turno", "_avanzar_paso", "_pasar", "_jugar_carta",
     "_activar", "_resolver_un_objeto", "_paso_danio", "_acciones_de_estado", "_robar",
     "_vaciar_maná", "_dispatch",
+]
+# Métodos de Partida que mutan el estado (pila, zonas, mano, efectos continuos, marcas).
+METODOS_PARTIDA = [
+    "disparar", "entrar", "lanzar", "_prowess", "_aplicar_enter_as_copy",
+    "limpiar_fin_de_turno", "robar",
 ]
 
 
@@ -88,10 +94,25 @@ def test_cada_cambio_del_adaptador_tiene_evento():
 
 
 @pytest.mark.fast
+def test_cada_cambio_de_partida_tiene_evento():
+    assert {f"Partida.{m}" for m in METODOS_PARTIDA} <= _covers()
+
+
+@pytest.mark.fast
+def test_las_listas_de_metodos_existen():
+    for m in METODOS_ADAPTADOR:
+        assert hasattr(Adaptador, m), m
+    for m in METODOS_PARTIDA:
+        assert hasattr(Partida, m), m
+
+
+@pytest.mark.fast
 def test_covers_apunta_a_nombres_reales():
     for c in _covers():
         if c.startswith("Adaptador."):
             assert hasattr(Adaptador, c.split(".", 1)[1]), c
+        elif c.startswith("Partida."):
+            assert hasattr(Partida, c.split(".", 1)[1]), c
         else:
             assert c in PRIMITIVAS, c
 

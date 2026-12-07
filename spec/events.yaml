@@ -26,6 +26,7 @@ events:
     - Discard
     - CopySpell
     - EnterTapped
+    - Partida.entrar
     - Adaptador._devolver_mano
     - Adaptador._poner_fondo
     rules:
@@ -151,6 +152,7 @@ events:
         type: int
         required: false
     covers:
+    - Partida.lanzar
     - Adaptador._jugar_carta
     rules:
     - '601.2'
@@ -190,7 +192,8 @@ events:
       targets:
         type: list[ref]
         required: false
-    covers: []
+    covers:
+    - Partida.disparar
     rules:
     - '603.3'
   Resolved:
@@ -219,6 +222,7 @@ events:
         required: true
     covers:
     - Adaptador._avanzar_paso
+    - Adaptador._cerrar_limpieza
     rules:
     - '500.1'
   PriorityPassed:
@@ -278,6 +282,7 @@ events:
         required: false
     covers:
     - DrawCard
+    - Partida.robar
     - Adaptador._robar
     rules:
     - '121.1'
@@ -441,6 +446,8 @@ events:
     - PreventUntap
     - EnterAsCopy
     - GrantPlay
+    - Partida._prowess
+    - Partida._aplicar_enter_as_copy
     rules:
     - '611.1'
   ContinuousEffectEnded:
@@ -451,7 +458,8 @@ events:
         type: ref
         required: true
     covers:
-    - Adaptador._cerrar_limpieza
+    - Partida.limpiar_fin_de_turno
+    - Adaptador._siguiente_turno
     rules:
     - '514.2'
   DamageRemoved:
@@ -462,7 +470,7 @@ events:
         type: ref
         required: true
     covers:
-    - Adaptador._cerrar_limpieza
+    - Adaptador._siguiente_turno
     rules:
     - '514.2'
   ManaEmptied:
