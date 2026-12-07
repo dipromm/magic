@@ -1,0 +1,30 @@
+rule: "514.2"
+description: "R2: cleanup removes damage from every permanent, including the non-active player's."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "DeclareAttackers"}
+setup:
+  alice: {"battlefield": [{"test_creature": "2/2"}]}
+  bob: {"battlefield": [{"test_creature": "3/3"}]}
+actions:
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[0]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": [{"ref": "bob.battlefield[0]", "blocking": "alice.battlefield[0]"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "DamageDealt", "target": "bob.battlefield[0]", "amount": 2, "combat": true}
+    - {"type": "StepBegins", "step": "Cleanup"}
+    - {"type": "DamageRemoved", "object": "bob.battlefield[0]"}
+expect_state:
+  bob: {"battlefield": 1}

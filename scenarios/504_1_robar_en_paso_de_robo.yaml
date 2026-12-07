@@ -1,0 +1,20 @@
+rule: "504.1"
+description: The active player draws a card as the draw step begins.
+players: [alice, bob]
+start: {active_player: bob, step: Upkeep}
+setup:
+  bob:
+    hand: []
+    library:
+      - test_creature: "1/1"
+      - test_creature: "2/2"
+actions:
+  - {player: bob, action: pass_priority}
+  - {player: alice, action: pass_priority}
+expect_events:
+  mode: subsequence
+  events:
+    - {type: StepBegins, step: Draw, active_player: bob}
+    - {type: CardDrawn, player: bob}
+expect_state:
+  bob: {hand: 1, library: 1}

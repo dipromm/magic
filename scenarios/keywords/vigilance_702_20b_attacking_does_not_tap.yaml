@@ -1,0 +1,14 @@
+rule: "702.20b"
+description: "Attacking does not tap a creature with vigilance (exact: no Tapped event)."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "DeclareAttackers"}
+setup:
+  alice: {"battlefield": ["Byrke, Long Ear of the Law"]}
+actions:
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[0]", "attacked": "bob"}]}
+expect_events:
+  mode: exact
+  events:
+    - {"type": "AttackerDeclared", "attacker": "alice.battlefield[0]", "controller": "alice", "attacked": "bob"}
+expect_state:
+  bob: {"life": 20}

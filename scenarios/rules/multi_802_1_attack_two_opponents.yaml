@@ -1,0 +1,24 @@
+rule: "802.1"
+description: "With three players the active player may attack both opponents in one combat."
+players: ["alice", "bob", "carol"]
+start: {"active_player": "alice", "step": "DeclareAttackers"}
+setup:
+  alice: {"battlefield": [{"test_creature": "2/2"}, {"test_creature": "3/3"}]}
+actions:
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[0]", "attacked": "bob"}, {"ref": "alice.battlefield[1]", "attacked": "carol"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "carol", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": []}
+  - {"player": "carol", "action": "declare_blockers", "blockers": []}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "carol", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "AttackerDeclared", "attacked": "bob"}
+    - {"type": "AttackerDeclared", "attacked": "carol"}
+expect_state:
+  bob: {"life": 18}
+  carol: {"life": 17}

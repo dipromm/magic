@@ -1,0 +1,12 @@
+rule: "601.2h"
+description: "A {1}{G} spell cannot be cast with a single Forest."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Rabid Bite"], "battlefield": ["Forest", {"test_creature": "2/2"}]}
+  bob: {"battlefield": [{"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "illegal": true, "targets": ["alice.battlefield[1]", "bob.battlefield[0]"]}
+expect_state:
+  alice: {"hand": 1, "graveyard": 0}
+  bob: {"battlefield": 1}

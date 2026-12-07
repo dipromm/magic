@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "scenario.schema.json",
+  "title": "Rules scenario",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rule", "players", "setup", "actions"],
+  "if": {"not": {"required": ["expect_events"]}},
+  "then": {"required": ["expect_state"]},
+  "properties": {
+    "rule": {"type": "string", "pattern": "^[0-9]{3}(\\.[0-9]+[a-z]?)?$"},
+    "description": {"type": "string"},
+    "players": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+    },
+    "start": {
+      "description": "Omitted: the game starts from the beginning (opening hands, mulligans) and the first of players takes the first turn.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active_player", "step"],
+      "properties": {
+        "active_player": {"type": "string"},
+        "step": {"type": "string", "pattern": "^[A-Z][A-Za-z]*$"}
+      }
+    },
+    "setup": {
+      "description": "References such as alice.hand[0] name an object by its position in setup, even after it changes zone.",
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/player_setup"}
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["player", "action"],
+        "properties": {
+          "player": {"type": "string"},
+          "action": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "illegal": {"type": "boolean", "description": "true: the engine must reject the action, with no effect."}
+        }
+      }
+    },
+    "expect_events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "events"],
+      "properties": {
+        "mode": {"enum": ["exact", "subsequence"]},
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {"type": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "expect_state": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/player_state"}
+    }
+  },
+  "$defs": {
+    "card": {
+      "type": ["string", "object"],
+      "minLength": 1,
+      "additionalProperties": false,
+      "required": ["test_creature"],
+      "properties": {"test_creature": {"type": "string", "pattern": "^[0-9]+/[0-9]+$"}}
+    },
+    "cards": {"type": "array", "items": {"$ref": "#/$defs/card"}},
+    "player_setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "life": {"type": "integer"},
+        "hand": {"$ref": "#/$defs/cards"},
+        "battlefield": {"$ref": "#/$defs/cards"},
+        "library": {"$ref": "#/$defs/cards"}
+      }
+    },
+    "count": {"type": "integer", "minimum": 0},
+    "player_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "life": {"type": "integer"},
+        "hand": {"$ref": "#/$defs/count"},
+        "battlefield": {"$ref": "#/$defs/count"},
+        "library": {"$ref": "#/$defs/count"},
+        "graveyard": {"$ref": "#/$defs/count"},
+        "exile": {"$ref": "#/$defs/count"}
+      }
+    }
+  }
+}

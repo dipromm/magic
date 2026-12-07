@@ -1,0 +1,14 @@
+rule: "117.3b"
+description: "After a spell resolves the active player gets priority, even if the other player cast it."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  bob: {"hand": ["Giant Growth", "Giant Growth"], "battlefield": ["Forest", "Forest", {"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "cast_spell", "spell": "bob.hand[0]", "targets": ["bob.battlefield[2]"]}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "cast_spell", "spell": "bob.hand[1]", "illegal": true, "targets": ["bob.battlefield[2]"]}
+expect_state:
+  bob: {"hand": 1, "graveyard": 1}

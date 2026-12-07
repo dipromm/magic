@@ -1,0 +1,7 @@
+﻿103. Starting the Game
+
+103.8. Sample heading
+
+103.8a In a two-player game, the player who plays first skips the draw step of their first turn. “Synthetic” text.
+
+103.8b Synthetic second rule.

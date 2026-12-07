@@ -1,0 +1,18 @@
+rule: "117.3c"
+description: "The player who casts a spell receives priority again."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Giant Growth", "Giant Growth"], "battlefield": ["Forest", "Forest", {"test_creature": "2/2"}]}
+  bob: {"hand": ["Giant Growth"], "battlefield": ["Forest", {"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["alice.battlefield[2]"]}
+  - {"player": "bob", "action": "cast_spell", "spell": "bob.hand[0]", "illegal": true, "targets": ["bob.battlefield[1]"]}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[1]", "targets": ["alice.battlefield[2]"]}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "SpellCast", "player": "alice"}
+    - {"type": "SpellCast", "player": "alice"}
+expect_state:
+  bob: {"hand": 1}

@@ -1,0 +1,20 @@
+rule: "702.17b"
+description: "A creature with reach can block a creature with flying."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "DeclareAttackers"}
+setup:
+  alice: {"battlefield": ["Serra Redeemer"]}
+  bob: {"battlefield": ["Clifftop Lookout"]}
+actions:
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[0]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": [{"ref": "bob.battlefield[0]", "blocking": "alice.battlefield[0]"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "BlockerDeclared", "blocker": "bob.battlefield[0]", "attacker": "alice.battlefield[0]"}
+expect_state:
+  bob: {"life": 20}

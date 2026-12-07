@@ -1,0 +1,19 @@
+rule: "601.2h"
+description: "R3: with Forest and Mountain, {1}{G} is payable: the Forest must pay {G}, not the generic part."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Rabid Bite"], "battlefield": ["Forest", "Mountain", {"test_creature": "2/2"}]}
+  bob: {"battlefield": [{"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["alice.battlefield[2]", "bob.battlefield[0]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "SpellCast", "player": "alice"}
+    - {"type": "DamageDealt", "target": "bob.battlefield[0]", "amount": 2}
+expect_state:
+  alice: {"hand": 0, "graveyard": 1}
+  bob: {"battlefield": 0, "graveyard": 1}

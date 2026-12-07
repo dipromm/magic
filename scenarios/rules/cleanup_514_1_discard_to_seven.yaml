@@ -1,0 +1,17 @@
+rule: "514.1"
+description: "The active player discards down to seven cards in cleanup."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "End"}
+setup:
+  alice: {"hand": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}
+actions:
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "discard", "cards": ["alice.hand[0]", "alice.hand[1]"]}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "StepBegins", "step": "Cleanup", "active_player": "alice"}
+    - {"type": "ZoneChange", "from": "Hand", "to": "Graveyard"}
+expect_state:
+  alice: {"hand": 7, "graveyard": 2}

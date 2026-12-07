@@ -1,0 +1,22 @@
+rule: "704.5a"
+description: A player at 1 life takes 1 combat damage and loses the game.
+players: [alice, bob]
+start: {active_player: alice, step: DeclareAttackers}
+setup:
+  alice:
+    battlefield:
+      - test_creature: "1/1"
+  bob:
+    life: 1
+actions:
+  - {player: alice, action: declare_attackers, attackers: [{ref: "alice.battlefield[0]", attacked: bob}]}
+  - {player: alice, action: pass_priority}
+  - {player: bob, action: pass_priority}
+expect_events:
+  mode: subsequence
+  events:
+    - {type: DamageDealt, amount: 1, combat: true}
+    - {type: PlayerLost, player: bob}
+    - {type: GameOver, winner: alice}
+expect_state:
+  bob: {life: 0}

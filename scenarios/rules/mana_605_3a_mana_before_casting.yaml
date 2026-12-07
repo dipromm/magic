@@ -1,0 +1,19 @@
+rule: "605.3a"
+description: "A mana ability can be activated with priority, before casting, and its mana then pays the cost."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Giant Growth"], "battlefield": ["Forest", {"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "source": "alice.battlefield[0]", "ability": "mana"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["alice.battlefield[1]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "Tapped", "object": "alice.battlefield[0]"}
+    - {"type": "ManaAdded", "player": "alice"}
+    - {"type": "ManaSpent", "player": "alice"}
+expect_state:
+  alice: {"hand": 0, "graveyard": 1}

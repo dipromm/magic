@@ -1,0 +1,19 @@
+rule: "702.175a"
+description: "Paying offspring creates a 1/1 token copy when the creature enters."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Coruscation Mage"], "battlefield": ["Mountain", "Mountain", "Mountain", "Mountain"]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "offspring": true}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "Resolved", "object": "alice.hand[0]"}
+    - {"type": "TokenCreated", "controller": "alice"}
+expect_state:
+  alice: {"battlefield": 6, "hand": 0}

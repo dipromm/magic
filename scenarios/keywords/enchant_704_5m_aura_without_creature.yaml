@@ -1,0 +1,23 @@
+rule: "704.5m"
+description: "An Aura goes to the graveyard when the enchanted creature leaves."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Charmed Sleep", "Flame Lash"], "battlefield": ["Island", "Island", "Island", "Mountain", "Mountain", "Mountain", "Mountain"]}
+  bob: {"battlefield": [{"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["bob.battlefield[0]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[1]", "targets": ["bob.battlefield[0]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "ZoneChange", "object": "bob.battlefield[0]", "to": "Graveyard"}
+    - {"type": "ZoneChange", "object": "alice.hand[0]", "to": "Graveyard"}
+expect_state:
+  alice: {"graveyard": 2, "battlefield": 7}

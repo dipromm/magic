@@ -1,0 +1,16 @@
+rule: "514.3"
+description: "Nobody receives priority in a normal cleanup step; the next turn begins."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "End"}
+setup:
+  bob: {"library": ["Forest"]}
+actions:
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "StepBegins", "step": "Cleanup", "active_player": "alice"}
+    - {"type": "StepBegins", "step": "Untap", "active_player": "bob"}
+expect_state:
+  bob: {"library": 1}

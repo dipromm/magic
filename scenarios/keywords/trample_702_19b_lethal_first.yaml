@@ -1,0 +1,22 @@
+rule: "702.19b"
+description: "Without lethal damage on the blocker nothing may be assigned to the player."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "DeclareAttackers"}
+setup:
+  alice: {"battlefield": ["Quaketusk Boar"]}
+  bob: {"battlefield": [{"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[0]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": [{"ref": "bob.battlefield[0]", "blocking": "alice.battlefield[0]"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "assign_combat_damage", "assignments": [{"source": "alice.battlefield[0]", "target": "bob.battlefield[0]", "amount": 1}, {"source": "alice.battlefield[0]", "target": "bob", "amount": 4}], "illegal": true}
+  - {"player": "alice", "action": "assign_combat_damage", "assignments": [{"source": "alice.battlefield[0]", "target": "bob.battlefield[0]", "amount": 5}]}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "DamageDealt", "target": "bob.battlefield[0]", "amount": 5}
+expect_state:
+  bob: {"life": 20, "battlefield": 0}

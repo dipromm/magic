@@ -1,0 +1,20 @@
+rule: "514.2"
+description: "Until-end-of-turn effects end in the cleanup step."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "End"}
+setup:
+  alice: {"hand": ["Giant Growth"], "battlefield": ["Forest", {"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["alice.battlefield[1]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "ContinuousEffectStarted"}
+    - {"type": "StepBegins", "step": "Cleanup"}
+    - {"type": "ContinuousEffectEnded"}
+expect_state:
+  alice: {"graveyard": 1}

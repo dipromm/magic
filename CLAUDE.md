@@ -14,6 +14,10 @@ Mapa del proyecto. El detalle está en el [README](README.md); aquí solo lo que
 - `IA_OWL/OWL_tfg.rdf` e `IA_JSON/ontologia_motor.json`: ontología y su diccionario operativo.
 - `mazos/`: Oracle, cantidades, `build_bloomburrow_jsonld.py` y `bloomburrow_jsonld/` (una carta por JSON).
 - `mesa/`: cliente Godot (`escenas/Mesa.tscn`). Habla con `motor_prueba/mesa_api.py`.
+- `spec/`: vocabulario cerrado de eventos del motor (`events.yaml` y su `events.schema.json`), validado por `tests/test_spec_events.py`.
+- `scenarios/`: tests de reglas como datos (YAML), con esquema en `spec/scenario.schema.json`.
+- `tests/`: tests de la configuración de Claude Code (`test_claude_guardrails.py`) y de la skill `mtg-rules`.
+- `.claude/`: `settings.json` (permisos: `ask` y `deny` de git y lectura de `.env`) y `skills/mtg-rules/` (busca una regla del reglamento por número).
 - `scripts/check_data.py` y `data/MANIFEST.json`: comprobación de datos y modelos que no están en git.
 - `ingesta_datos/`: scripts de red (Archidekt, EDHREC); fuera de pytest y de CI.
 - El motor 124/50 antiguo está archivado en el tag `v0-antes-de-v2` (ver «Código archivado» del README).
@@ -22,7 +26,8 @@ Mapa del proyecto. El detalle está en el [README](README.md); aquí solo lo que
 Desde la raíz, con el entorno activado (PowerShell: `.\.venv\Scripts\Activate.ps1`; Linux: `source .venv/bin/activate`).
 - Instalar: `pip install -e ".[dev]"`. Extras: `llm`, `ingesta`, `viz`. Instala solo dependencias; el código se ejecuta desde la raíz.
 - Tests: `pytest`. Lo que corre CI: `pytest -m fast`. Marcadores: `fast`, `slow`, `fuzz`; todo test lleva uno.
-- `testpaths` = `motor_prueba` y `reglas`. `motor_prueba/test_mesa_api.py` es un script y no entra en pytest.
+- `testpaths` = `motor_prueba`, `reglas` y `tests`. `motor_prueba/test_mesa_api.py` es un script y no entra en pytest.
+- Escenarios: `python scripts/validate_scenarios.py` (CI lo cubre con `pytest -m fast`).
 - Datos: `python scripts/check_data.py` (detalle en `data/MANIFEST.json`).
 - Los scripts de `motor_prueba/` usan rutas relativas a esa carpeta: hacer `cd motor_prueba` antes de lanzarlos.
 - Entrenar: `python train_adaptador.py --env starter --run-name demo --reward-mode sparse --max-epochs 5 --epoch-steps 2000`.
@@ -36,7 +41,7 @@ Desde la raíz, con el entorno activado (PowerShell: `.\.venv\Scripts\Activate.p
 ## Convenciones
 - Código existente (`reglas/`, `motor_prueba/`, `traduccion/`): identificadores, docstrings y commits en español.
 - Vocabulario (la ontología y su JSON): PascalCase, un solo nombre por concepto, copiado igual en prompt, JSON y validador (`DrawCard`, `MoveZone`).
-- Núcleo v2 (futuro, fase F3): paquete nuevo `engine/` en inglés. `reglas/` convive con él hasta F3-9 y entonces se borra. Aún no existe.
+- Núcleo v2 (futuro, fase F3): paquete nuevo `engine/` en inglés (núcleo en Rust según el plan de 11 fases). `reglas/` convive con él hasta F3-9 y entonces se borra. Aún no existe.
 - Esquema v2: PascalCase para bloques, eventos, tipos, zonas, pasos y palabras clave; snake_case para campos; referencias en minúscula.
 - Tests primero: se escribe el test que falla y después el código.
 - Al cerrar una tarea que cambie comandos o estructura, actualizar el README.
@@ -66,8 +71,8 @@ Desde la raíz, con el entorno activado (PowerShell: `.\.venv\Scripts\Activate.p
 - Ante una acción no prevista, parar y preguntar.
 
 ## Documentos de referencia
-Viven en el Proyecto de claude.ai, no en el repo (que es público). Si hace falta el diseño, pedirle el documento al usuario.
+Los tres documentos siguientes viven en el Proyecto de claude.ai, no en el repo (que es público). Si hace falta el diseño, pedirle el documento al usuario.
 - «Análisis completo y plan de desarrollo».
 - «Esquema de cartas v2».
 - «Pipeline de agentes».
-- El timeline paso a paso es el plan: 55 pasos en 8 fases.
+- Aparte, el timeline paso a paso es el plan: 11 fases, con el núcleo del motor en Rust. Vive en el repo del piloto (`MAS-prog-m`, carpeta `plan/`), no en este.
