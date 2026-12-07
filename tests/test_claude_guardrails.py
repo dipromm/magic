@@ -31,7 +31,7 @@ def _any(kind: str, tool: str, arg: str) -> bool:
 @pytest.mark.parametrize(
     "cmd", ["git push origin main", "git merge x", "git rebase main", "git tag v1"]
 )
-def test_push_merge_rebase_tag_piden_confirmacion(cmd):
+def test_push_merge_rebase_tag_ask(cmd):
     assert _any("ask", "Bash", cmd)
     assert not _any("allow", "Bash", cmd)
 
@@ -51,11 +51,13 @@ def test_push_merge_rebase_tag_piden_confirmacion(cmd):
         "git push origin main --force-with-lease",
     ],
 )
-def test_destructivos_denegados(cmd):
+def test_destructive_denied(cmd):
     assert _any("deny", "Bash", cmd)
 
 
 @pytest.mark.fast
-@pytest.mark.parametrize("path", ["./.env", "./.env.local"])
-def test_env_no_se_lee(path):
+@pytest.mark.parametrize(
+    "path", ["./.env", "./.env.local", "sub/.env", "a/b/.env.prod"]
+)
+def test_env_not_readable(path):
     assert _any("deny", "Read", path)

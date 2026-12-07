@@ -1,4 +1,4 @@
-"""Busca una regla del Comprehensive Rules por número y la imprime literal."""
+"""Look up a Comprehensive Rules entry by number and print it verbatim."""
 
 import argparse
 import os
@@ -21,7 +21,7 @@ def _download() -> bytes:
     html = _get(PAGE).decode("utf-8", "replace")
     links = re.findall(r'https?://[^"\']+\.txt', html)
     if not links:
-        raise RuntimeError("no se encontró el enlace .txt del reglamento")
+        raise RuntimeError("rules .txt link not found on the page")
     return _get(links[0].replace(" ", "%20"))
 
 
@@ -46,13 +46,16 @@ def load(path: str | None, refresh: bool = False) -> str:
         text = raw.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = raw.decode("cp1252")
-    return text.replace("﻿", "").replace("\r\n", "\n").replace("\r", "\n")
+    return text.replace("\ufeff", "").replace("\r\n", "\n").replace("\r", "\n")
 
 
 def find(text: str, number: str) -> str | None:
     pat = re.compile(r"^" + re.escape(number) + r"\.?(\s|$)")
     lines = text.split("\n")
-    for i, line in enumerate(lines):
+    # Skip the table of contents: the body starts at the last "100. General" heading.
+    start = max((i for i, l in enumerate(lines) if re.match(r"^100\.\s+General", l)), default=0)
+    for i in range(start, len(lines)):
+        line = lines[i]
         if pat.match(line):
             out = [line]
             for nxt in lines[i + 1 :]:
@@ -67,16 +70,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("number")
     ap.add_argument("--file")
-    ap.add_argument("--refresh", action="store_true", help="redescargar el reglamento")
+    ap.add_argument("--refresh", action="store_true", help="re-download the rules")
     a = ap.parse_args()
     try:
         text = load(a.file, a.refresh)
     except Exception as e:
-        print(f"error al cargar el reglamento: {e}", file=sys.stderr)
+        print(f"error loading the rules: {e}", file=sys.stderr)
         return 2
     res = find(text, a.number.strip().rstrip("."))
     if res is None:
-        print(f"regla {a.number} no encontrada", file=sys.stderr)
+        print(f"rule {a.number} not found", file=sys.stderr)
         return 1
     sys.stdout.buffer.write((res + "\n").encode("utf-8"))
     return 0

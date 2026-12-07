@@ -16,7 +16,7 @@ def run(*args):
 
 
 @pytest.mark.fast
-def test_busca_por_numero():
+def test_lookup_by_number():
     r = run("103.8a", "--file", str(FIXTURE))
     assert r.returncode == 0
     out = r.stdout.decode("utf-8")
@@ -27,7 +27,7 @@ def test_busca_por_numero():
 
 
 @pytest.mark.fast
-def test_regla_inexistente():
+def test_missing_rule():
     r = run("999.9z", "--file", str(FIXTURE))
     assert r.returncode != 0
     assert r.stderr.strip()
@@ -42,7 +42,7 @@ def test_crlf_bom_utf8(tmp_path):
     assert b"\r\n" in crlf.read_bytes()
     out = run("103.8a", "--file", str(crlf)).stdout
     text = out.decode("utf-8")
-    assert "\r" not in text and "﻿" not in text
+    assert "\r" not in text and "\ufeff" not in text
     assert "“Synthetic”" in text
 
 
@@ -57,7 +57,7 @@ def test_103_8a_real():
 
 @pytest.mark.fast
 def test_refresh_redownloads_and_cache_is_atomic(tmp_path, monkeypatch):
-    sys.path.insert(0, str(SCRIPT.parent))
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
     import rules
 
     cache = tmp_path / "c" / "cr.txt"
@@ -71,3 +71,15 @@ def test_refresh_redownloads_and_cache_is_atomic(tmp_path, monkeypatch):
     assert len(calls) == 2
     assert cache.read_bytes() == b"103.8a x\n"
     assert [p.name for p in cache.parent.iterdir()] == ["cr.txt"]
+
+
+@pytest.mark.fast
+def test_section_number_skips_table_of_contents(tmp_path):
+    f = tmp_path / "cr_toc.txt"
+    f.write_text(
+        "Contents\n\n100. General\n101. The Magic Golden Rules\n\n"
+        "100. General\n\n100.1. Body text.\n",
+        encoding="utf-8",
+    )
+    out = run("100", "--file", str(f)).stdout.decode("utf-8")
+    assert "101. The Magic" not in out
