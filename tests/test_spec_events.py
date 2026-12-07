@@ -1,7 +1,10 @@
 """Vocabulario de eventos: spec/events.yaml contra spec/events.schema.json."""
 
+import ast
 import copy
+import inspect
 import json
+import textwrap
 from pathlib import Path
 
 import pytest
@@ -24,21 +27,70 @@ APROBADOS = {
     "ManaAdded", "ManaSpent", "Attached", "Unattached", "LibraryReordered", "Revealed",
     "ContinuousEffectStarted", "ContinuousEffectEnded", "DamageRemoved", "ManaEmptied",
 }
-# Criterio de inclusión: todo método de Adaptador que muta el estado de la partida
-# (zonas, maná, vida, giro, marcas de combate, turno o paso) y que no es solo
-# enumeración, consulta o cálculo de acciones. Un método nuevo con esa propiedad
-# debe añadirse aquí y tener su evento en `covers`.
+# Los métodos mutadores se derivan del código (AST): asignan a un atributo o llaman a
+# `mover`, `robar`, `shuffle`, `disparar`, `entrar`, `lanzar`, `instanciar` o `resolver_*`.
+# Todo candidato debe estar en `covers` (cambio de estado del juego) o en EXENTOS con su
+# razón. Un método mutador nuevo falla hasta que se decide a cuál de los dos va.
 METODOS_ADAPTADOR = [
-    "_devolver_mano", "_poner_fondo", "_pagar", "_activar_mana", "_gastar", "_soltar_anexos",
-    "_cerrar_limpieza", "_siguiente_turno", "_avanzar_paso", "_pasar", "_jugar_carta",
-    "_activar", "_resolver_un_objeto", "_paso_danio", "_acciones_de_estado", "_robar",
-    "_vaciar_maná", "_dispatch",
+    "montar", "_devolver_mano", "_poner_fondo", "_pagar", "_activar_mana", "_gastar",
+    "_soltar_anexos", "_cerrar_limpieza", "_siguiente_turno", "_avanzar_paso", "_pasar",
+    "_jugar_carta", "_activar", "_resolver_un_objeto", "_paso_danio", "_danio_jugador",
+    "_resolver_combate", "_acciones_de_estado", "_robar", "_vaciar_maná", "_vaciar_pila",
+    "_dispatch", "terminada",
+    "_entrar_robo", "_entrar_principal", "_entrar_inicio_combate",
+    "_entrar_declarar_atacantes", "_entrar_danio", "_entrar_fin_combate",
+    "_entrar_paso_final", "_entrar_limpieza",
 ]
-# Métodos de Partida que mutan el estado (pila, zonas, mano, efectos continuos, marcas).
 METODOS_PARTIDA = [
     "disparar", "entrar", "lanzar", "_prowess", "_aplicar_enter_as_copy",
-    "limpiar_fin_de_turno", "robar",
+    "limpiar_fin_de_turno", "robar", "mover", "instanciar", "resolver_tope",
+    "resolver_hechizo", "resolver_pila", "_resolver_carta",
 ]
+_MULLIGAN = "decisión de mulligan: solo estado de menú; las zonas salen como ZoneChange"
+_MENU = "estado de menú, prioridad o elección pendiente: no cambia el juego"
+_ENUM = "enumeración o cálculo de acciones legales"
+_DELEGA = "delega en métodos que sí tienen evento"
+EXENTOS = {
+    "Adaptador": {
+        "__init__": "construcción", "_limpiar_mulligan": _MULLIGAN,
+        "_empezar_mulligan": _MULLIGAN, "_aplicar_robo_extra": _DELEGA,
+        "_acciones_mulligan": _ENUM, "_quedarse": _MULLIGAN, "_seguir_ronda": _MULLIGAN,
+        "_abrir_fondo": _MULLIGAN, "_fijar_actor": _MENU, "_dar_prioridad": _MENU,
+        "_autopasar_completo": _DELEGA, "_seguir_objeto_actual": _DELEGA,
+        "_despues_de_eleccion": _DELEGA, "_enumerar": _ENUM, "_acciones_bloqueo": _ENUM,
+        "_acciones_decision": _ENUM, "ejecutar_accion": _DELEGA,
+        "_iniciar_o_jugar": _DELEGA, "_preflight": _MENU, "_abrir_objetivos_disparo": _MENU,
+        "_abrir_eleccion": _MENU, "_responder_eleccion": _MENU, "_elegir_objetivo": _MENU,
+        "_cerrar_objetivos_n": _MENU, "_mantener_objetivos": _MENU,
+        "_anotar_reetiqueta": _MENU, "_anotar_scry": _MENU, "_cerrar_turno": _DELEGA,
+    },
+    "Partida": {
+        "__init__": "construcción", "nuevo_id": "contador de ids",
+        "elegir": _MENU, "carta_jugable_por_permiso": "consulta con caché de permisos",
+        "_ejecutar_objeto_pila": _DELEGA, "_resolver_efectos": _DELEGA,
+    },
+}
+
+
+def _mutadores(clase):
+    llamadas = {"mover", "robar", "shuffle", "disparar", "entrar", "lanzar", "instanciar",
+                "resolver_tope", "resolver_hechizo", "resolver_pila"}
+    salida = set()
+    for nombre, fn in vars(clase).items():
+        if not inspect.isfunction(fn):
+            continue
+        for n in ast.walk(ast.parse(textwrap.dedent(inspect.getsource(fn)))):
+            if isinstance(n, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+                objetivos = n.targets if isinstance(n, ast.Assign) else [n.target]
+                if any(
+                    isinstance(y, ast.Attribute) and not isinstance(y.ctx, ast.Load)
+                    for t in objetivos for y in ast.walk(t)
+                ):
+                    salida.add(nombre)
+            elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+                  and n.func.attr in llamadas):
+                salida.add(nombre)
+    return salida
 
 
 def _esquema():
@@ -96,6 +148,19 @@ def test_cada_cambio_del_adaptador_tiene_evento():
 @pytest.mark.fast
 def test_cada_cambio_de_partida_tiene_evento():
     assert {f"Partida.{m}" for m in METODOS_PARTIDA} <= _covers()
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("clase,cubiertos", [
+    (Adaptador, METODOS_ADAPTADOR), (Partida, METODOS_PARTIDA),
+])
+def test_todo_metodo_mutador_esta_decidido(clase, cubiertos):
+    exentos = EXENTOS[clase.__name__]
+    sin_decidir = _mutadores(clase) - set(cubiertos) - set(exentos)
+    assert not sin_decidir, f"decidir evento o exención: {sorted(sin_decidir)}"
+    assert not set(cubiertos) & set(exentos)
+    for m in exentos:
+        assert hasattr(clase, m), m
 
 
 @pytest.mark.fast
