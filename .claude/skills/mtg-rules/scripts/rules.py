@@ -1,6 +1,7 @@
 """Busca una regla del Comprehensive Rules por número y la imprime literal."""
 
 import argparse
+import os
 import re
 import sys
 import urllib.request
@@ -24,13 +25,22 @@ def _download() -> bytes:
     return _get(links[0].replace(" ", "%20"))
 
 
-def load(path: str | None) -> str:
+def _write_cache(data: bytes) -> None:
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = CACHE.with_name(f"{CACHE.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_bytes(data)
+        os.replace(tmp, CACHE)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def load(path: str | None, refresh: bool = False) -> str:
     if path:
         raw = Path(path).read_bytes()
     else:
-        if not CACHE.exists():
-            CACHE.parent.mkdir(parents=True, exist_ok=True)
-            CACHE.write_bytes(_download())
+        if refresh or not CACHE.exists():
+            _write_cache(_download())
         raw = CACHE.read_bytes()
     try:
         text = raw.decode("utf-8-sig")
@@ -57,9 +67,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("number")
     ap.add_argument("--file")
+    ap.add_argument("--refresh", action="store_true", help="redescargar el reglamento")
     a = ap.parse_args()
     try:
-        text = load(a.file)
+        text = load(a.file, a.refresh)
     except Exception as e:
         print(f"error al cargar el reglamento: {e}", file=sys.stderr)
         return 2

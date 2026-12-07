@@ -34,8 +34,13 @@ def test_regla_inexistente():
 
 
 @pytest.mark.fast
-def test_crlf_bom_utf8():
-    out = run("103.8a", "--file", str(FIXTURE)).stdout
+def test_crlf_bom_utf8(tmp_path):
+    raw = FIXTURE.read_bytes().replace(b"\r\n", b"\n")
+    assert raw.startswith(b"\xef\xbb\xbf")
+    crlf = tmp_path / "cr_crlf.txt"
+    crlf.write_bytes(raw.replace(b"\n", b"\r\n"))
+    assert b"\r\n" in crlf.read_bytes()
+    out = run("103.8a", "--file", str(crlf)).stdout
     text = out.decode("utf-8")
     assert "\r" not in text and "﻿" not in text
     assert "“Synthetic”" in text
@@ -48,3 +53,21 @@ def test_103_8a_real():
     assert r.stdout.decode("utf-8").startswith(
         "103.8a In a two-player game, the player who plays first skips the draw step"
     )
+
+
+@pytest.mark.fast
+def test_refresh_redownloads_and_cache_is_atomic(tmp_path, monkeypatch):
+    sys.path.insert(0, str(SCRIPT.parent))
+    import rules
+
+    cache = tmp_path / "c" / "cr.txt"
+    monkeypatch.setattr(rules, "CACHE", cache)
+    calls = []
+    monkeypatch.setattr(rules, "_download", lambda: calls.append(1) or b"103.8a x\n")
+    rules.load(None)
+    rules.load(None)
+    assert len(calls) == 1
+    rules.load(None, refresh=True)
+    assert len(calls) == 2
+    assert cache.read_bytes() == b"103.8a x\n"
+    assert [p.name for p in cache.parent.iterdir()] == ["cr.txt"]

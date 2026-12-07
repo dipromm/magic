@@ -46,6 +46,9 @@ def test_push_merge_rebase_tag_piden_confirmacion(cmd):
         "git push --force",
         "git push -f",
         "git push origin main --force",
+        "git push origin --force main",
+        "git push --force-with-lease origin main",
+        "git push origin main --force-with-lease",
     ],
 )
 def test_destructivos_denegados(cmd):
