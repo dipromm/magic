@@ -58,6 +58,11 @@ def ejecutar(semilla: int, n: int, observar: bool) -> Medida:
     return medida
 
 
+def semillas_hilos(base: int, n: int) -> list[int]:
+    """Semilla de cada hilo del escalado: base + índice del hilo."""
+    return [base + i for i in range(n)]
+
+
 def medir(semillas: list[int], decisiones: int, hilos: list[int]) -> list[tuple[str, float]]:
     ejecutar(semillas[0], min(CALENTAMIENTO, decisiones), observar=True)
     filas = []
@@ -71,10 +76,10 @@ def medir(semillas: list[int], decisiones: int, hilos: list[int]) -> list[tuple[
         filas.append((f"partidas truncadas {nombre} observación", sum(m.truncadas for m in medidas)))
     base = None
     for n in hilos:
-        # Escalado débil: cada hilo repite el mismo trabajo (primera semilla) en su propio entorno.
+        # Escalado débil: cada hilo juega las mismas decisiones en su entorno, con semilla propia.
         with ThreadPoolExecutor(max_workers=n) as pool:
             inicio = time.perf_counter()
-            list(pool.map(lambda _: ejecutar(semillas[0], decisiones, True), range(n)))
+            list(pool.map(lambda s: ejecutar(s, decisiones, True), semillas_hilos(semillas[0], n)))
             ritmo = n * decisiones / (time.perf_counter() - inicio)
         base = base or ritmo
         filas.append((f"decisiones/s con {n} hilos", ritmo))

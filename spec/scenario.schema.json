@@ -9,7 +9,7 @@
   "then": {"required": ["expect_state"]},
   "properties": {
     "rule": {"type": "string", "pattern": "^[0-9]{3}(\\.[0-9]+[a-z]?)?$"},
-    "description": {"type": "string"},
+    "description": {"type": "string", "description": "One sentence saying what the scenario checks; informative, the engine ignores it."},
     "players": {
       "type": "array",
       "minItems": 2,
@@ -18,7 +18,7 @@
       "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
     },
     "start": {
-      "description": "Omitted: the game starts from the beginning (opening hands, mulligans) and the first of players takes the first turn.",
+      "description": "Where the scenario begins: the active player and the step (PascalCase). Omitted: the game starts from the beginning (opening hands, mulligans) and the first of players takes the first turn.",
       "type": "object",
       "additionalProperties": false,
       "required": ["active_player", "step"],
@@ -28,7 +28,7 @@
       }
     },
     "setup": {
-      "description": "References such as alice.hand[0] name an object by its position in setup, even after it changes zone.",
+      "description": "References such as alice.hand[0] name an object by its position in setup, even after it changes zone. They name the card, not the engine id, which is new after each ZoneChange (400.7).",
       "type": "object",
       "additionalProperties": {"$ref": "#/$defs/player_setup"}
     },

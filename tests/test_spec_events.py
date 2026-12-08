@@ -200,3 +200,16 @@ def test_pensado_para_n_jugadores():
     assert ev["AttackerDeclared"]["fields"]["attacked"]["type"] == "player_or_planeswalker"
     for e in ev.values():
         assert not {"opponent", "p0", "p1"} & set(e["fields"])
+
+
+@pytest.mark.fast
+def test_zonechange_crea_objeto_nuevo():
+    ev = _eventos()["events"]["ZoneChange"]
+    assert ev["fields"]["new_object"] == {"type": "ref", "required": True}
+    assert "400.7" in ev["rules"]
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("evento", ["DamageDealt", "CounterAdded", "CounterRemoved"])
+def test_target_jugador_o_permanente(evento):
+    assert _eventos()["events"][evento]["fields"]["target"]["type"] == "player_or_permanent"

@@ -41,3 +41,24 @@ def test_guardar_solo_toca_el_bloque():
     texto = f"antes\n{bench_v1.INICIO}\nviejo\n{bench_v1.FIN}\ndespués\n"
     nuevo = bench_v1.sustituir_bloque(texto, "nuevo")
     assert nuevo == f"antes\n{bench_v1.INICIO}\nnuevo\n{bench_v1.FIN}\ndespués\n"
+
+
+def test_semillas_por_hilo():
+    import bench_v1
+
+    assert bench_v1.semillas_hilos(7, 4) == [7, 8, 9, 10]
+
+
+def test_escalado_usa_semilla_por_hilo(monkeypatch):
+    import bench_v1
+
+    llamadas = []
+
+    def falso(semilla, n, observar):
+        llamadas.append((semilla, observar))
+        return bench_v1.Medida(segundos=1.0, partidas=1)
+
+    monkeypatch.setattr(bench_v1, "ejecutar", falso)
+    bench_v1.medir([7], 1, [4])
+    # calentamiento + una medida sin y otra con observación, y después los hilos
+    assert sorted(llamadas[3:]) == [(7, True), (8, True), (9, True), (10, True)]
