@@ -1,7 +1,9 @@
 //! Núcleo del motor (sin dependencias de Python).
 
+pub mod events;
 pub mod registry;
 pub mod schema;
+pub mod state;
 
 /// Versión del motor, la del workspace.
 pub fn version() -> &'static str {
