@@ -1,5 +1,6 @@
 //! Núcleo del motor (sin dependencias de Python).
 
+pub mod registry;
 pub mod schema;
 
 /// Versión del motor, la del workspace.

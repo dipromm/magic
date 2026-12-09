@@ -1,0 +1,37 @@
+# Palabras clave como datos: cada una se expande sobre puntos de regla (ver rule_points.md).
+- keyword: Flying
+  rule: "702.9"
+  expansion:
+    - {point: CanBlock, rule: "702.9b", text: "Solo pueden bloquearla criaturas con Flying o Reach."}
+- keyword: Reach
+  rule: "702.17"
+  expansion:
+    - {point: CanBlock, rule: "702.17", text: "Puede bloquear criaturas con Flying."}
+- keyword: Vigilance
+  rule: "702.20"
+  expansion:
+    - {point: CanAttack, rule: "702.20b", text: "Atacar no la gira."}
+- keyword: Haste
+  rule: "702.10"
+  expansion:
+    - {point: SummoningSickness, rule: "702.10b", text: "Ignora la restricción de atacar o girarse por entrar este turno."}
+- keyword: Prowess
+  rule: "702.108"
+  expansion: []  # habilidad disparada (lanzar un hechizo no criatura); no decide ningún punto de regla
+- keyword: Trample
+  rule: "702.19"
+  expansion:
+    - {point: DamageAssignment, rule: "702.19b", text: "Puede asignar el daño sobrante al jugador o planeswalker atacado."}
+    - {point: LethalDamage, rule: "702.19b", text: "Solo hace falta asignar daño letal a los bloqueadores."}
+- keyword: Enchant
+  rule: "702.5"
+  expansion:
+    - {point: CanBeTargeted, rule: "702.5a", text: "Restringe qué objetos puede encantar el hechizo de Aura."}
+- keyword: Equip
+  rule: "702.6"
+  expansion:
+    - {point: CanBeTargeted, rule: "702.6a", text: "Su objetivo es una criatura que controlas."}
+- keyword: Offspring
+  rule: "702.175"
+  expansion:
+    - {point: AttackCost, rule: "702.175a", text: "Coste adicional opcional al lanzar; nota: punto provisional, no hay uno mejor en la lista cerrada."}

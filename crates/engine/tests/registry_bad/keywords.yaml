@@ -1,0 +1,4 @@
+- keyword: Flying
+  rule: "702.9"
+  expansion:
+    - {point: Inventado, rule: "702.9b", text: "x"}

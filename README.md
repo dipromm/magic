@@ -203,6 +203,7 @@ El módulo de traducción llama a la API de PoliGPT (UPV). La clave va en `POLIG
 - `crates/engine/src/schema/`: tipos del esquema de carta v2 (`Card`, `Face`, habilidades, efectos). Son la fuente de verdad del formato; `magic_engine.parse_card(json)` los expone a Python (error con la ruta del campo).
 - Forma canónica y validación (`crates/engine/src/schema/canonical.rs`, `validate.rs`): `magic_engine.canonicalize(json)`, `validate(json)` (lista de `{level, path, message}`) y `diff(a, b)` (lista de `{path, left, right}`). En CLI: `cargo run -p engine-cli -- card check <fichero>...` y `card diff <a> <b>` (código 1 con errores o diferencias).
 - `schema/card.schema.json`: JSON Schema generado desde esos tipos. Regenerar con `cargo run -p engine-cli -- schema` (`--stdout` lo imprime); no se edita a mano.
+- `registry/` (`keywords.yaml`, `tokens.yaml`, `rule_points.md`): bibliotecas del motor, cargadas por `crates/engine/src/registry/`. Las palabras clave se expanden sobre la lista cerrada de puntos de regla; las fichas son cartas completas (el Rabbit no conserva el color blanco: `Face` no tiene color). Comprobar con `cargo run -p engine-cli -- registry check [dir]` (código 1 con error, con `fichero:línea`).
 
 Tests de Rust: `cargo test --workspace`.
 

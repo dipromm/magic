@@ -1,0 +1,22 @@
+# Las fichas son cartas completas.
+- name: Rabbit
+  faces:
+    - name: Rabbit
+      types: [Creature]
+      subtypes: [Rabbit]
+      power: 1
+      toughness: 1
+- name: Food
+  faces:
+    - name: Food
+      types: [Artifact]
+      subtypes: [Food]
+      oracle_text: "{2}, {T}, Sacrifice this artifact: You gain 3 life."
+      abilities:
+        - kind: activated
+          cost:
+            - {type: Mana, mana: "{2}"}
+            - {type: Tap}
+            - {type: Sacrifice, target: self}
+          effects:
+            - {do: GainLife, player: you, amount: 3}

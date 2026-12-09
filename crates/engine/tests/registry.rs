@@ -1,0 +1,65 @@
+use engine::registry::{self, RulePoint};
+use engine::schema::{validate, Keyword, Level};
+
+fn repo() -> String {
+    format!("{}/../../registry", env!("CARGO_MANIFEST_DIR"))
+}
+
+#[test]
+fn registry_loads_repo_libraries() {
+    let r = registry::load(&repo()).unwrap();
+    assert_eq!(r.keywords.len(), 9);
+    assert_eq!(r.tokens.len(), 2);
+    assert_eq!(RulePoint::ALL.len(), 11);
+}
+
+#[test]
+fn every_keyword_has_expansion() {
+    let r = registry::load(&repo()).unwrap();
+    for k in [
+        Keyword::Flying,
+        Keyword::Reach,
+        Keyword::Haste,
+        Keyword::Vigilance,
+        Keyword::Trample,
+        Keyword::Prowess,
+        Keyword::Equip,
+        Keyword::Enchant,
+        Keyword::Offspring,
+    ] {
+        assert_eq!(
+            r.keywords.iter().filter(|d| d.keyword == k).count(),
+            1,
+            "{k:?}"
+        );
+    }
+}
+
+#[test]
+fn unknown_rule_point_fails() {
+    let dir = format!("{}/tests/registry_bad", env!("CARGO_MANIFEST_DIR"));
+    let e = registry::load(&dir).unwrap_err();
+    assert!(e.contains("keywords.yaml:4"), "{e}");
+    assert!(e.contains("Inventado"), "{e}");
+}
+
+#[test]
+fn tokens_are_full_cards() {
+    let r = registry::load(&repo()).unwrap();
+    let rabbit = r.tokens.iter().find(|c| c.name == "Rabbit").unwrap();
+    assert_eq!(rabbit.faces[0].power, Some(1));
+    assert!(r.tokens.iter().any(|c| c.name == "Food"));
+    for c in &r.tokens {
+        assert!(validate(c).iter().all(|i| i.level != Level::Error));
+    }
+}
+
+#[test]
+fn rule_points_md_matches_enum() {
+    let text = std::fs::read_to_string(format!("{}/rule_points.md", repo())).unwrap();
+    let mut names = registry::rule_point_names(&text);
+    names.sort();
+    let mut want: Vec<String> = RulePoint::ALL.iter().map(|p| format!("{p:?}")).collect();
+    want.sort();
+    assert_eq!(names, want);
+}

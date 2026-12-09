@@ -25,8 +25,11 @@ fn main() {
     if args.first().map(String::as_str) == Some("card") {
         std::process::exit(card_cmd(&args[1..]));
     }
+    if args.first().map(String::as_str) == Some("registry") {
+        std::process::exit(registry_cmd(&args[1..]));
+    }
     eprintln!(
-        "uso: engine-cli --version | schema [--stdout] | card check <f>... | card diff <a> <b>"
+        "uso: engine-cli --version | schema [--stdout] | card check <f>... | card diff <a> <b> | registry check [dir]"
     );
     std::process::exit(2);
 }
@@ -80,6 +83,33 @@ fn card_cmd(args: &[String]) -> i32 {
         _ => {
             eprintln!("uso: engine-cli card check <f>... | card diff <a> <b>");
             2
+        }
+    }
+}
+
+/// `registry check [dir]`: carga y valida las bibliotecas. Código 1 con errores.
+fn registry_cmd(args: &[String]) -> i32 {
+    if args.first().map(String::as_str) != Some("check") || args.len() > 2 {
+        eprintln!("uso: engine-cli registry check [dir]");
+        return 2;
+    }
+    let dir = args
+        .get(1)
+        .cloned()
+        .unwrap_or_else(|| format!("{}/../../registry", env!("CARGO_MANIFEST_DIR")));
+    match engine::registry::load(&dir) {
+        Ok(r) => {
+            println!(
+                "registry ok: {} palabras clave, {} fichas, {} puntos de regla",
+                r.keywords.len(),
+                r.tokens.len(),
+                r.rule_points.len()
+            );
+            0
+        }
+        Err(e) => {
+            println!("{e}");
+            1
         }
     }
 }
