@@ -17,7 +17,22 @@
       "Bash(git push --force*)",
       "Bash(git push * --force*)",
       "Read(**/.env)",
-      "Read(**/.env.*)"
+      "Read(**/.env.*)",
+      "Bash(cat *.env)",
+      "Bash(type *.env)",
+      "Bash(head *.env)",
+      "Bash(tail *.env)",
+      "Bash(grep *.env)",
+      "Bash(less *.env)",
+      "Bash(more *.env)",
+      "Bash(sed *.env)",
+      "Bash(awk *.env)",
+      "Bash(strings *.env)",
+      "Bash(xxd *.env)",
+      "Bash(od *.env)",
+      "Bash(bat *.env)",
+      "Bash(nl *.env)",
+      "Bash(tac *.env)"
     ]
   }
 }

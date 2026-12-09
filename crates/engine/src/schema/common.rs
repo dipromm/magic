@@ -77,6 +77,7 @@ pub struct Filter {
     pub subtypes: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub controller: Option<Controller>,
+    /// Zona donde se buscan los objetos. Por defecto `Battlefield`; la forma canónica la omite.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone: Option<Zone>,
 }
@@ -136,8 +137,10 @@ pub enum Condition {
 #[serde(deny_unknown_fields)]
 pub struct Target {
     pub filter: Filter,
+    /// Mínimo de objetivos. Por defecto 1; la forma canónica lo omite.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min: Option<u32>,
+    /// Máximo de objetivos. Por defecto 1; la forma canónica lo omite.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub max: Option<u32>,
 }

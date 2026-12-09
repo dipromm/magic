@@ -64,6 +64,8 @@ effects! {
     PreventUntap { target: Ref, #[serde(default, skip_serializing_if = "Option::is_none")] duration: Option<Duration> }
     /// Añade maná; con varios colores, el jugador elige uno.
     AddMana { player: Ref, colors: Vec<Color> }
+    /// Bloque v2 `DrawCards`: emite un evento `CardDrawn` por cada carta robada
+    /// (en `spec/events.yaml`, `DrawCard` de `covers` es la primitiva v1).
     DrawCards { player: Ref, count: Amount }
     Discard { player: Ref, count: Amount }
     GainLife { player: Ref, amount: Amount }
@@ -80,6 +82,7 @@ effects! {
     Tap { target: Ref }
     Destroy { target: Ref }
     Attach { target: Ref, host: Ref }
+    /// `source` por defecto es `self`; la forma canónica lo omite.
     DealDamage { #[serde(default, skip_serializing_if = "Option::is_none")] source: Option<Ref>, target: Ref, amount: Amount }
     CreateToken {
         player: Ref,

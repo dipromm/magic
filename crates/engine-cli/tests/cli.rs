@@ -26,4 +26,10 @@ fn schema_is_deterministic() {
         run(&["schema", "--stdout"]).stdout,
         run(&["schema", "--stdout"]).stdout
     );
+    let path =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schema/card.schema.json");
+    assert_eq!(
+        run(&["schema", "--stdout"]).stdout,
+        std::fs::read(path).unwrap()
+    );
 }

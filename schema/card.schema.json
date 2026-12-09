@@ -696,6 +696,7 @@
           ]
         },
         {
+          "description": "Bloque v2 `DrawCards`: emite un evento `CardDrawn` por cada carta robada\n(en `spec/events.yaml`, `DrawCard` de `covers` es la primitiva v1).",
           "type": "object",
           "properties": {
             "condition": {
@@ -1069,6 +1070,7 @@
           ]
         },
         {
+          "description": "`source` por defecto es `self`; la forma canónica lo omite.",
           "type": "object",
           "properties": {
             "amount": {
@@ -1447,6 +1449,7 @@
           }
         },
         "zone": {
+          "description": "Zona donde se buscan los objetos. Por defecto `Battlefield`; la forma canónica la omite.",
           "anyOf": [
             {
               "$ref": "#/$defs/Zone"
@@ -1539,6 +1542,7 @@
           "$ref": "#/$defs/Filter"
         },
         "max": {
+          "description": "Máximo de objetivos. Por defecto 1; la forma canónica lo omite.",
           "type": [
             "integer",
             "null"
@@ -1547,6 +1551,7 @@
           "minimum": 0
         },
         "min": {
+          "description": "Mínimo de objetivos. Por defecto 1; la forma canónica lo omite.",
           "type": [
             "integer",
             "null"

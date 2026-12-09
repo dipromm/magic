@@ -50,7 +50,9 @@ fn unknown_field_reports_path() {
 fn unknown_block_fails() {
     let mut v: serde_json::Value = serde_json::from_str(&read("rabid_gnaw")).unwrap();
     v["faces"][0]["abilities"][0]["effects"][0]["do"] = "Inventado".into();
-    assert!(parse_card(&v.to_string()).is_err());
+    let err = parse_card(&v.to_string()).unwrap_err();
+    assert!(err.contains("faces[0].abilities[0].effects[0]"), "{err}");
+    assert!(err.contains("Inventado"), "{err}");
 }
 
 #[test]

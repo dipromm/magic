@@ -306,7 +306,7 @@ events:
     rules:
     - '509.1'
   CardDrawn:
-    description: A player draws a card.
+    description: A player draws a card. DrawCards (bloque v2) emite N CardDrawn; DrawCard en covers es la primitiva v1.
     emitted_by: engine
     fields:
       player:

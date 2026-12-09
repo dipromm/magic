@@ -79,9 +79,24 @@ fn join_path(a: &str, b: &str) -> String {
     }
 }
 
+/// Quita el sufijo ` at line N column M` que añade serde_json; solo si es exactamente ese.
+fn strip_location(msg: &str) -> &str {
+    if let Some((m, tail)) = msg.rsplit_once(" at line ") {
+        if let Some((l, c)) = tail.split_once(" column ") {
+            let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+            if digits(l) && digits(c) {
+                return m;
+            }
+        }
+    }
+    msg
+}
+
 /// Separa un mensaje con ruta relativa codificada (`@@ruta@@mensaje`).
+/// El texto ` at line ` dentro de un valor del JSON se conserva.
+/// Limitación: un valor que contenga `@@` al principio del mensaje puede confundir la ruta.
 fn decode(msg: &str) -> (String, String) {
-    let msg = msg.rsplit_once(" at line ").map_or(msg, |(m, _)| m);
+    let msg = strip_location(msg);
     match msg.strip_prefix(MARK).and_then(|r| r.split_once(MARK)) {
         Some((p, m)) => (p.to_string(), m.to_string()),
         None => (String::new(), msg.to_string()),
@@ -147,4 +162,20 @@ pub fn card_json_schema() -> String {
     let mut s = serde_json::to_string_pretty(&schema_for!(Card)).expect("schema serializable");
     s.push('\n');
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::decode;
+
+    #[test]
+    fn decode_keeps_at_line_in_value() {
+        let (p, m) = decode("@@p@@unknown variant `x at line y`");
+        assert_eq!(
+            (p.as_str(), m.as_str()),
+            ("p", "unknown variant `x at line y`")
+        );
+        let (p, m) = decode("@@p@@boom at line 3 column 7");
+        assert_eq!((p.as_str(), m.as_str()), ("p", "boom"));
+    }
 }

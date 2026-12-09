@@ -61,3 +61,28 @@ def test_destructive_denied(cmd):
 )
 def test_env_not_readable(path):
     assert _any("deny", "Read", path)
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize(
+    "cmd",
+    [
+        "cat .env",
+        "type .env",
+        "head -n 5 .env",
+        "tail sub/.env",
+        "grep KEY .env",
+        "less ./.env",
+        "more .env",
+    ],
+)
+def test_env_not_readable_by_bash(cmd):
+    assert _any("deny", "Bash", cmd)
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize(
+    "cmd", ["cat .env.example", "grep X .env.example", "head .env.example"]
+)
+def test_env_example_readable_by_bash(cmd):
+    assert not _any("deny", "Bash", cmd)

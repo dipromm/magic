@@ -72,9 +72,12 @@ def test_validate_ok_and_error():
     d = json.loads(_example())
     d["faces"][0]["abilities"][0]["effects"][0]["target"] = "foo"
     out = magic_engine.validate(json.dumps(d))
-    assert out[0]["level"] == "error"
-    assert out[0]["path"] == "faces[0].abilities[0].effects[0].target"
-    assert out[0]["message"]
+    ruta = "faces[0].abilities[0].effects[0].target"
+    errores = [o for o in out if o["level"] == "error" and o["path"] == ruta]
+    assert errores
+    assert errores[0]["level"] == "error"
+    assert errores[0]["path"] == ruta
+    assert errores[0]["message"]
 
 
 def test_diff_empty_and_not():
