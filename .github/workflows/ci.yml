@@ -24,6 +24,11 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Tests de Rust
+        run: cargo test --workspace
+
       - name: Instalar torch CPU
         run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
 
@@ -48,3 +53,26 @@ jobs:
 
       - name: Tests rápidos
         run: pytest -m fast
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Compilar la extension (sin torch)
+        run: pip install -e . --no-deps
+
+      - name: Importar magic_engine
+        run: python -c "import magic_engine; print(magic_engine.version())"
+
+      - name: Test del motor
+        run: |
+          pip install pytest==9.2.0
+          pytest -m fast tests/test_magic_engine.py

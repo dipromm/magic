@@ -1,0 +1,14 @@
+[package]
+name = "engine-py"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+name = "magic_engine"
+crate-type = ["cdylib"]
+test = false
+doctest = false
+
+[dependencies]
+engine = { path = "../engine" }
+pyo3 = { version = "0.29", features = ["extension-module"] }

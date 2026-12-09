@@ -195,9 +195,17 @@ El módulo de traducción llama a la API de PoliGPT (UPV). La clave va en `POLIG
 
 ---
 
+## Crates de Rust
+
+- `crates/engine`: biblioteca del motor, sin dependencias de Python.
+- `crates/engine-py`: bindings PyO3 (módulo `magic_engine`).
+- `crates/engine-cli`: herramienta de línea de comandos (`cargo run -p engine-cli -- --version`).
+
+Tests de Rust: `cargo test --workspace`.
+
 ## Puesta en marcha
 
-Requisito: Python 3.13. Desde la raíz del repositorio.
+Requisitos: Python 3.13 y Rust (instalar con [rustup](https://rustup.rs)). `pip install -e .` compila la extensión `magic_engine` con maturin. Desde la raíz del repositorio.
 
 Windows (PowerShell):
 

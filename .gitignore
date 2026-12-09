@@ -134,3 +134,4 @@ salida_budget_combo.json
 # El manifiesto y su script SI se versionan (van despues de *.json)
 !data/
 !data/MANIFEST.json
+target/

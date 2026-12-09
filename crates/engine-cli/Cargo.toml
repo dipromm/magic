@@ -1,0 +1,7 @@
+[package]
+name = "engine-cli"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+engine = { path = "../engine" }

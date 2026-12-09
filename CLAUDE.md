@@ -14,6 +14,7 @@ Mapa del proyecto. El detalle está en el [README](README.md); aquí solo lo que
 - `IA_OWL/OWL_tfg.rdf` e `IA_JSON/ontologia_motor.json`: ontología y su diccionario operativo.
 - `mazos/`: Oracle, cantidades, `build_bloomburrow_jsonld.py` y `bloomburrow_jsonld/` (una carta por JSON).
 - `mesa/`: cliente Godot (`escenas/Mesa.tscn`). Habla con `motor_prueba/mesa_api.py`.
+- `crates/`: workspace de Rust: `engine` (biblioteca), `engine-py` (bindings PyO3, módulo `magic_engine`) y `engine-cli`.
 - `spec/`: vocabulario cerrado de eventos del motor (`events.yaml` y su `events.schema.json`), validado por `tests/test_spec_events.py`.
 - `scenarios/`: tests de reglas como datos (YAML), con esquema en `spec/scenario.schema.json`.
 - `tests/`: tests de la configuración de Claude Code (`test_claude_guardrails.py`) y de la skill `mtg-rules`.
@@ -24,7 +25,7 @@ Mapa del proyecto. El detalle está en el [README](README.md); aquí solo lo que
 
 ## Comandos
 Desde la raíz, con el entorno activado (PowerShell: `.\.venv\Scripts\Activate.ps1`; Linux: `source .venv/bin/activate`).
-- Instalar: `pip install -e ".[dev]"`. Extras: `llm`, `ingesta`, `viz`. Instala solo dependencias; el código se ejecuta desde la raíz.
+- Instalar: `pip install -e ".[dev]"`. Extras: `llm`, `ingesta`, `viz`. Compila la extensión Rust `magic_engine` (requiere rustup); el resto del código se ejecuta desde la raíz. Tests de Rust: `cargo test --workspace`.
 - Tests: `pytest`. Lo que corre CI: `pytest -m fast`. Marcadores: `fast`, `slow`, `fuzz`; todo test lleva uno.
 - `testpaths` = `motor_prueba`, `reglas` y `tests`. `motor_prueba/test_mesa_api.py` es un script y no entra en pytest.
 - Escenarios: `python scripts/validate_scenarios.py` (CI lo cubre con `pytest -m fast`).
@@ -41,7 +42,7 @@ Desde la raíz, con el entorno activado (PowerShell: `.\.venv\Scripts\Activate.p
 ## Convenciones
 - Código existente (`reglas/`, `motor_prueba/`, `traduccion/`): identificadores, docstrings y commits en español.
 - Vocabulario (la ontología y su JSON): PascalCase, un solo nombre por concepto, copiado igual en prompt, JSON y validador (`DrawCard`, `MoveZone`).
-- Núcleo v2 (futuro, fase F3): paquete nuevo `engine/` en inglés (núcleo en Rust según el plan de 11 fases). `reglas/` convive con él hasta F3-9 y entonces se borra. Aún no existe.
+- Núcleo v2 (futuro, fase F3): paquete nuevo `engine/` en inglés (núcleo en Rust según el plan de 11 fases). `reglas/` convive con él hasta F3-9 y entonces se borra.
 - Esquema v2: PascalCase para bloques, eventos, tipos, zonas, pasos y palabras clave; snake_case para campos; referencias en minúscula.
 - Tests primero: se escribe el test que falla y después el código.
 - Al cerrar una tarea que cambie comandos o estructura, actualizar el README.
