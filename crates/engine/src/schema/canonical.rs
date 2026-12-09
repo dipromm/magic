@@ -188,10 +188,18 @@ fn sort_dedup<T: Serialize + PartialEq>(v: &mut Vec<T>) {
     v.dedup();
 }
 
-fn canon_filter(f: &mut Filter) {
+/// Ordena las listas del filtro. No toca `zone`.
+fn canon_filter_lists(f: &mut Filter) {
     sort_dedup(&mut f.types);
     sort_dedup(&mut f.not_types);
     sort_dedup(&mut f.subtypes);
+}
+
+/// Filtros de objetivo, de recuento, de condición y de disparador: además de
+/// ordenar, `zone: Battlefield` es el valor por defecto y se omite.
+/// (`RevealUntil.until` usa solo `canon_filter_lists`: su zona natural es la biblioteca.)
+fn canon_filter(f: &mut Filter) {
+    canon_filter_lists(f);
     if f.zone == Some(Zone::Battlefield) {
         f.zone = None;
     }
@@ -227,7 +235,7 @@ fn canon_effects(effs: &mut [Effect]) {
                 }
             }
             Effect::AddMana { colors, .. } => sort_dedup(colors),
-            Effect::RevealUntil { until, .. } => canon_filter(until),
+            Effect::RevealUntil { until, .. } => canon_filter_lists(until),
             Effect::DrawCards { count, .. }
             | Effect::Discard { count, .. }
             | Effect::Scry { count, .. }

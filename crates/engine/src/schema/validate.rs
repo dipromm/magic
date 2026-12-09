@@ -1,4 +1,11 @@
 //! Validación semántica: referencias, condiciones y objetivos.
+//!
+//! «Condición fuera de sitio» significa solo esto: una referencia dentro de una
+//! condición (`condition` de un efecto, `if` de `If`, `condition` de un disparador)
+//! que no tiene sentido donde está. Se aplican las mismas reglas que a cualquier
+//! referencia: `event.*` solo en habilidades disparadas, `it` solo con un efecto
+//! previo, `target.N` declarado. No se comprueba nada más (tipos de `Amount`,
+//! operadores, coherencia entre `left` y `right`).
 
 use super::canonical::{diff, effects_mut, walk_ability};
 use super::*;

@@ -95,3 +95,37 @@ fn non_canonical_card_is_error() {
     let c = parse_card(&fs::read_to_string(path("variants", "blossoming_sands")).unwrap()).unwrap();
     assert!(validate(&c).iter().any(|i| i.level == Level::Error));
 }
+
+fn matches_cond(target: &str) -> Value {
+    serde_json::json!({"type": "Matches", "target": target, "filter": {"types": ["Creature"]}})
+}
+
+#[test]
+fn event_ref_in_spell_condition_is_error_with_path() {
+    let mut v = rabid();
+    v["faces"][0]["abilities"][0]["effects"][0]["condition"] = matches_cond("event.object");
+    let got = issues(&v);
+    assert!(
+        got.contains(&(Level::Error, format!("{EFF0}.condition.target"))),
+        "{got:?}"
+    );
+}
+
+#[test]
+fn it_in_first_effect_condition_is_error_with_path() {
+    let mut v = rabid();
+    v["faces"][0]["abilities"][0]["effects"][0]["condition"] = matches_cond("it");
+    assert!(issues(&v).contains(&(Level::Error, format!("{EFF0}.condition.target"))));
+}
+
+#[test]
+fn event_ref_in_triggered_condition_is_valid() {
+    let mut v: Value =
+        serde_json::from_str(&fs::read_to_string(path("examples", "fecund_greenshell")).unwrap())
+            .unwrap();
+    let ab = &mut v["faces"][0]["abilities"][2];
+    assert_eq!(ab["kind"], "triggered");
+    ab["effects"][0]["condition"] = matches_cond("event.object");
+    ab["triggers"][0]["condition"] = matches_cond("event.object");
+    assert_eq!(issues(&v), vec![]);
+}
