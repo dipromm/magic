@@ -34,7 +34,7 @@ Generado por `scripts/migrate_v1_v2.py`.
 | rabbit_response | 4725 | 1415 | -70.1% |
 | rabid_bite | 2979 | 1079 | -63.8% |
 | rabid_gnaw | 3354 | 1308 | -61.0% |
-| repel_calamity | 2593 | 1411 | -45.6% |
+| repel_calamity | 2593 | 839 | -67.6% |
 | serra_redeemer | 2491 | 1351 | -45.8% |
 | stormcatch_mentor | 1922 | 1004 | -47.8% |
 | swiftwater_cliffs | 5353 | 1113 | -79.2% |
@@ -43,4 +43,4 @@ Generado por `scripts/migrate_v1_v2.py`.
 | treeguard_duo | 5051 | 1699 | -66.4% |
 | warren_elder | 2998 | 897 | -70.1% |
 | waterspout_warden | 2621 | 1339 | -48.9% |
-| **Total** | **139748** | **49252** | **-64.8%** |
+| **Total** | **139748** | **48680** | **-65.2%** |

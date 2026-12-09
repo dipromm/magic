@@ -631,10 +631,9 @@ OVERRIDES = {
          "amount":{"from":"Attribute","attribute":"Power","of":"target.0"}}]}
     ]""" % _CREATURE_YOU),
     "Repel Calamity": _j("""[
-      {"kind":"spell","targets":[{"filter":{"types":["Creature"]}}],"effects":[
-        {"do":"Destroy","target":"target.0","condition":{"type":"Any","conditions":[
-          {"type":"Compare","left":{"from":"Attribute","attribute":"Power","of":"target.0"},"op":"Ge","right":4},
-          {"type":"Compare","left":{"from":"Attribute","attribute":"Toughness","of":"target.0"},"op":"Ge","right":4}]}}]}
+      {"kind":"spell","targets":[{"filter":{"types":["Creature"],"any_of":[
+          {"power_min":4},{"toughness_min":4}]}}],
+       "effects":[{"do":"Destroy","target":"target.0"}]}
     ]"""),
     "Serra Redeemer": _j("""[
       {"kind":"keyword","keyword":"Flying"},

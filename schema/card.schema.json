@@ -1648,8 +1648,16 @@
           "type": "boolean"
         },
         "player": {
-          "description": "Incluye a los jugadores como alternativa a `types` («cualquier objetivo»).",
+          "description": "Incluye a los jugadores como alternativa a `types` («cualquier objetivo»).\nCon `player: true`, `controller` restringe qué jugador: `You` es el\ncontrolador de la habilidad y `Opponent` sus oponentes («un oponente»).",
           "type": "boolean"
+        },
+        "power_min": {
+          "description": "Fuerza mínima (≥) del objeto.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
         },
         "subtypes": {
           "type": "array",
@@ -1660,6 +1668,14 @@
         "token": {
           "description": "Solo fichas.",
           "type": "boolean"
+        },
+        "toughness_min": {
+          "description": "Resistencia mínima (≥) del objeto.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
         },
         "types": {
           "type": "array",

@@ -86,8 +86,16 @@ pub struct Filter {
     #[serde(default, skip_serializing_if = "is_false")]
     pub other: bool,
     /// Incluye a los jugadores como alternativa a `types` («cualquier objetivo»).
+    /// Con `player: true`, `controller` restringe qué jugador: `You` es el
+    /// controlador de la habilidad y `Opponent` sus oponentes («un oponente»).
     #[serde(default, skip_serializing_if = "is_false")]
     pub player: bool,
+    /// Fuerza mínima (≥) del objeto.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power_min: Option<i32>,
+    /// Resistencia mínima (≥) del objeto.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub toughness_min: Option<i32>,
     /// Solo fichas.
     #[serde(default, skip_serializing_if = "is_false")]
     pub token: bool,

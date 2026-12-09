@@ -100,3 +100,20 @@ fn x_sum_done_y_reduccion_propia() {
         {"kind": "static", "replace": {"event": "Enters", "modify": "EnterAsCopy", "optional": true}}
     ]}));
 }
+
+#[test]
+fn filtro_con_minimos_de_fuerza_y_resistencia() {
+    ok(serde_json::json!({"abilities": [{"kind": "spell",
+        "targets": [{"filter": {"types": ["Creature"], "any_of": [
+            {"power_min": 4}, {"toughness_min": 4}]}}],
+        "effects": [{"do": "Destroy", "target": "target.0"}]}]}));
+}
+
+#[test]
+fn filtro_de_jugador_oponente() {
+    ok(serde_json::json!({"abilities": [{"kind": "triggered",
+        "triggers": [{"event": "DealsDamage", "source": "self", "condition":
+            {"type": "Matches", "target": "event.object",
+             "filter": {"controller": "Opponent", "player": true}}}],
+        "effects": [{"do": "DrawCards", "player": "you", "count": 1}]}]}));
+}
