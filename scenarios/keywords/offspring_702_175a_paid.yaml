@@ -1,6 +1,7 @@
 rule: "702.175a"
 description: "Paying offspring creates a 1/1 token copy when the creature enters."
 players: ["alice", "bob"]
+pending: F3-10
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Coruscation Mage"], "battlefield": ["Mountain", "Mountain", "Mountain", "Mountain"]}

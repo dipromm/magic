@@ -1,6 +1,7 @@
 rule: "702.5a"
 description: "An Aura with enchant creature cannot target a land."
 players: ["alice", "bob"]
+pending: F3-10
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Charmed Sleep"], "battlefield": ["Island", "Island", "Island"]}

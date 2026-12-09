@@ -1,6 +1,7 @@
 rule: "802.1"
 description: "With three players the active player may attack both opponents in one combat."
 players: ["alice", "bob", "carol"]
+pending: F3-10
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": [{"test_creature": "2/2"}, {"test_creature": "3/3"}]}

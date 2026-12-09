@@ -1,6 +1,7 @@
 rule: "510.1c"
 description: "R4: a blocked creature with no blockers left (removed by their controller) assigns no combat damage."
 players: ["alice", "bob"]
+pending: F3-10
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": [{"test_creature": "3/3"}]}

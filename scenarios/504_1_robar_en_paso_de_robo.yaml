@@ -1,6 +1,7 @@
 rule: "504.1"
 description: The active player draws a card as the draw step begins.
 players: [alice, bob]
+pending: F3-5
 start: {active_player: bob, step: Upkeep}
 setup:
   bob:

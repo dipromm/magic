@@ -1,6 +1,7 @@
 rule: "514.2"
 description: "Until-end-of-turn effects end in the cleanup step."
 players: ["alice", "bob"]
+pending: F3-9
 start: {"active_player": "alice", "step": "End"}
 setup:
   alice: {"hand": ["Giant Growth"], "battlefield": ["Forest", {"test_creature": "2/2"}]}

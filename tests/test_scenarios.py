@@ -218,3 +218,73 @@ def test_jugador_desconocido_dentro_de_accion(tmp_path, extra, ruta):
     datos = _base()
     datos["actions"][0].update(extra)
     assert _hay(_errores(tmp_path, datos), f"$.actions[0].{ruta}", "no está en players")
+
+
+# --- Ejecutor de escenarios (engine-cli scenarios) ---
+
+VERDE = {
+    "rule": "504.1", "players": ["alice", "bob"],
+    "setup": {"alice": {"library": ["Forest", "Forest"]}}, "actions": [],
+    "expect_state": {"alice": {"library": 2}},
+}
+
+
+@pytest.fixture(scope="session")
+def cli():
+    subprocess.run(["cargo", "build", "-q", "-p", "engine-cli"], cwd=RAIZ, check=True)
+
+
+def _ejecutar(cli, ruta):
+    res = subprocess.run(
+        ["cargo", "run", "-q", "-p", "engine-cli", "--", "scenarios", "--json", str(ruta)],
+        cwd=RAIZ, capture_output=True, text=True, check=False,
+    )
+    return json.loads(res.stdout), res.returncode
+
+
+def _escribir(ruta, nombre, datos):
+    (ruta / nombre).write_text(yaml.safe_dump(datos), encoding="utf-8")
+
+
+@pytest.mark.fast
+def test_ejecutor_informe(cli, tmp_path):
+    rojo = {**VERDE, "expect_state": {"alice": {"library": 3}}}
+    _escribir(tmp_path, "a.yaml", VERDE)
+    _escribir(tmp_path, "b.yaml", rojo)
+    _escribir(tmp_path, "c.yaml", {**rojo, "pending": "F3-5"})
+    informe, codigo = _ejecutar(cli, tmp_path)
+    assert (informe["verdes"], informe["rojos"], informe["pendientes"]) == (1, 1, 1)
+    assert codigo == 1
+
+
+@pytest.mark.fast
+def test_ejecutor_primer_evento(cli, tmp_path):
+    datos = {
+        **VERDE,
+        "expect_events": {"mode": "exact", "events": [{"type": "ZoneChange"}]},
+    }
+    del datos["expect_state"]
+    _escribir(tmp_path, "a.yaml", datos)
+    informe, _ = _ejecutar(cli, tmp_path)
+    motivo = informe["detalle"][0]["motivo"]
+    assert informe["rojos"] == 1
+    assert "evento 0" in motivo and "ZoneChange" in motivo and "(ninguno)" in motivo
+
+
+@pytest.mark.fast
+def test_catalogo_sin_rojos(cli):
+    informe, _ = _ejecutar(cli, RAIZ / "scenarios")
+    total = len(list((RAIZ / "scenarios").rglob("*.yaml")))
+    assert informe["rojos"] == 0
+    assert informe["pendientes"] == total
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("valor,valido", [("F3-5", True), ("pronto", False)])
+def test_pending_formato(tmp_path, valor, valido):
+    datos = {**_base(), "pending": valor}
+    errores = _errores(tmp_path, datos)
+    if valido:
+        assert errores == []
+    else:
+        assert _hay(errores, "$.pending")

@@ -1,6 +1,7 @@
 rule: "605.3a"
 description: "A mana ability can be activated with priority, before casting, and its mana then pays the cost."
 players: ["alice", "bob"]
+pending: F3-6
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Giant Growth"], "battlefield": ["Forest", {"test_creature": "2/2"}]}

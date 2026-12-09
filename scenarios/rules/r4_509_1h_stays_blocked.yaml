@@ -1,6 +1,7 @@
 rule: "509.1h"
 description: "R4: the attacker stays blocked after its only blocker is destroyed by the attacking player."
 players: ["alice", "bob"]
+pending: F3-10
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": [{"test_creature": "3/3"}, "Plains", "Plains"], "hand": ["Repel Calamity"]}

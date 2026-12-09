@@ -1,6 +1,7 @@
 rule: "302.6"
 description: "A creature without haste cannot attack the turn it enters."
 players: ["alice", "bob"]
+pending: F3-10
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Warren Elder"], "battlefield": ["Plains", "Plains"]}

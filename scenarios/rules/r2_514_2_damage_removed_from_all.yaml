@@ -1,6 +1,7 @@
 rule: "514.2"
 description: "R2: cleanup removes damage from every permanent, including the non-active player's."
 players: ["alice", "bob"]
+pending: F3-5
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": [{"test_creature": "2/2"}]}

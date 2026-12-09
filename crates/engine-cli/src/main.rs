@@ -1,5 +1,7 @@
 use std::path::Path;
 
+mod scenarios;
+
 const SCHEMA_PATH: &str = "schema/card.schema.json";
 
 fn main() {
@@ -28,8 +30,11 @@ fn main() {
     if args.first().map(String::as_str) == Some("registry") {
         std::process::exit(registry_cmd(&args[1..]));
     }
+    if args.first().map(String::as_str) == Some("scenarios") {
+        std::process::exit(scenarios::cmd(&args[1..]));
+    }
     eprintln!(
-        "uso: engine-cli --version | schema [--stdout] | card check <f>... | card diff <a> <b> | registry check [dir]"
+        "uso: engine-cli --version | schema [--stdout] | card check <f>... | card diff <a> <b> | registry check [dir] | scenarios [ruta] [--json]"
     );
     std::process::exit(2);
 }

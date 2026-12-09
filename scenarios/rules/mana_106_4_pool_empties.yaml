@@ -1,6 +1,7 @@
 rule: "106.4"
 description: "Unspent mana empties from the pool when the step ends."
 players: ["alice", "bob"]
+pending: F3-6
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"battlefield": ["Forest"]}

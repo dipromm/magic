@@ -1,6 +1,7 @@
 rule: "702.108a"
 description: "Casting a noncreature spell gives the prowess creature +1/+1."
 players: ["alice", "bob"]
+pending: F3-10
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Giant Growth"], "battlefield": ["Stormcatch Mentor", "Forest", {"test_creature": "2/2"}]}

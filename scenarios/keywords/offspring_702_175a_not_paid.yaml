@@ -1,6 +1,7 @@
 rule: "702.175a"
 description: "Without paying offspring no token is created."
 players: ["alice", "bob"]
+pending: F3-10
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Coruscation Mage"], "battlefield": ["Mountain", "Mountain"]}

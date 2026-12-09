@@ -1,6 +1,7 @@
 rule: "702.9b"
 description: "A creature without flying or reach cannot block a flyer."
 players: ["alice", "bob"]
+pending: F3-10
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": ["Serra Redeemer"]}

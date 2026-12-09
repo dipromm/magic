@@ -1,6 +1,7 @@
 rule: "514.3"
 description: "Nobody receives priority in a normal cleanup step; the next turn begins."
 players: ["alice", "bob"]
+pending: F3-5
 start: {"active_player": "alice", "step": "End"}
 setup:
   bob: {"library": ["Forest"]}
