@@ -73,7 +73,8 @@ impl Game {
             Step::EndCombat => Step::PostcombatMain,
             Step::PostcombatMain => Step::End,
             Step::End => Step::Cleanup,
-            Step::Cleanup => unreachable!("en limpieza nadie tiene prioridad"),
+            // 514.3a: hubo acciones basadas en estado en la limpieza y hay otro paso de limpieza.
+            Step::Cleanup => Step::Cleanup,
         };
         self.enter(siguiente, true);
     }
@@ -119,6 +120,16 @@ impl Game {
     fn finish_cleanup(&mut self) {
         for object in self.state.clear_damage() {
             self.state.emit(Event::DamageRemoved { object });
+        }
+        self.sba_acted = false;
+        if !self.run_sba() {
+            return;
+        }
+        if self.sba_acted {
+            // 514.3a: los jugadores reciben prioridad y después hay otro paso de limpieza.
+            self.passes = 0;
+            self.wait = Wait::Priority(self.active);
+            return;
         }
         self.next_turn();
     }

@@ -97,11 +97,11 @@ fn dos_en_mulligan() -> Game {
 #[test]
 fn r1_sin_robo_primer_turno_2j() {
     let mut g = dos_en_mulligan();
-    assert!(g
-        .pending()
-        .iter()
-        .all(|(_, d)| matches!(d, Decision::Mulligan)));
+    // 103.5: decide primero quien empieza.
+    assert_eq!(g.pending(), vec![(0, Decision::Mulligan)]);
+    assert!(g.apply(1, Action::Keep).is_err());
     g.apply(0, Action::Keep).unwrap();
+    assert_eq!(g.pending(), vec![(1, Decision::Mulligan)]);
     g.apply(1, Action::Keep).unwrap();
     assert_eq!((mano(&g, 0), mano(&g, 1)), (7, 7));
     assert_eq!((g.active(), g.step()), (0, Step::Upkeep));
@@ -318,19 +318,21 @@ fn accion_ilegal_no_cambia_estado() {
 #[test]
 fn mulligan_londres() {
     let mut g = dos_en_mulligan();
-    g.apply(1, Action::Keep).unwrap();
     g.apply(0, Action::Mulligan).unwrap();
-    assert_eq!(
-        g.pending().into_iter().find(|(p, _)| *p == 0).unwrap().1,
-        Decision::PutOnBottom { count: 1 }
-    );
+    g.apply(0, Action::Mulligan).unwrap();
+    // Se decide viendo siete cartas; aún no se ha puesto nada al fondo.
+    assert_eq!((mano(&g, 0), g.state().library(0).len()), (7, 3));
+    assert_eq!(g.pending(), vec![(0, Decision::Mulligan)]);
+    g.apply(0, Action::Keep).unwrap();
+    assert_eq!(g.pending(), vec![(0, Decision::PutOnBottom { count: 2 })]);
     let antes = g.digest();
     assert!(g.apply(0, Action::Keep).is_err());
+    assert!(g.apply(1, Action::Keep).is_err());
     assert!(g
         .apply(
             0,
             Action::PutOnBottom {
-                count: 2,
+                count: 1,
                 cards: None
             }
         )
@@ -339,21 +341,12 @@ fn mulligan_londres() {
     g.apply(
         0,
         Action::PutOnBottom {
-            count: 1,
-            cards: None,
-        },
-    )
-    .unwrap();
-    g.apply(0, Action::Mulligan).unwrap();
-    g.apply(
-        0,
-        Action::PutOnBottom {
             count: 2,
             cards: None,
         },
     )
     .unwrap();
-    g.apply(0, Action::Keep).unwrap();
+    g.apply(1, Action::Keep).unwrap();
     assert_eq!((mano(&g, 0), g.state().library(0).len()), (5, 5));
     assert_eq!((mano(&g, 1), g.state().library(1).len()), (7, 3));
     // Barajado inicial + uno por mulligan.
@@ -649,6 +642,7 @@ fn eventos_existen_en_spec_flow() {
     juegos.push(g);
     let mut g = dos_en_mulligan();
     g.apply(0, Action::Mulligan).unwrap();
+    g.apply(0, Action::Keep).unwrap();
     g.apply(
         0,
         Action::PutOnBottom {
@@ -657,7 +651,6 @@ fn eventos_existen_en_spec_flow() {
         },
     )
     .unwrap();
-    g.apply(0, Action::Keep).unwrap();
     g.apply(1, Action::Keep).unwrap();
     for _ in 0..13 {
         pasar(&mut g);

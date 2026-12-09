@@ -92,6 +92,8 @@ pub struct Game {
     /// La partida arrancó desde 103 (si no, empieza en un paso dado).
     opening: bool,
     passes: usize,
+    /// Alguna acción basada en estado se aplicó en la última pasada (514.3a).
+    sba_acted: bool,
     /// `(atacante, jugador atacado)`.
     attackers: Vec<(ObjectId, PlayerId)>,
     /// `(bloqueador, atacante)`.
@@ -116,6 +118,7 @@ impl Game {
             turn: 1,
             opening: false,
             passes: 0,
+            sba_acted: false,
             attackers: Vec::new(),
             blocks: Vec::new(),
             entered: BTreeMap::new(),
@@ -145,12 +148,15 @@ impl Game {
         g
     }
 
-    /// Monta una carta antes de `begin`, sin evento.
+    /// Solo para montar la partida antes de `begin` (sin evento; no es parte de la API de juego).
+    #[doc(hidden)]
     pub fn place(&mut self, player: PlayerId, card: &str, zone: Zone) -> ObjectId {
         assert!(!self.begun, "place solo vale antes de begin");
         self.state.place(player, card, zone)
     }
 
+    /// Solo para montar la partida antes de `begin` (sin evento; no es parte de la API de juego).
+    #[doc(hidden)]
     pub fn set_life(&mut self, player: PlayerId, life: i32) {
         assert!(!self.begun, "set_life solo vale antes de begin");
         self.state.set_life(player, life);

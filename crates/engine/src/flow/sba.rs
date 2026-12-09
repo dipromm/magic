@@ -58,6 +58,7 @@ impl Game {
             if !hay_perdedores && mueren.is_empty() {
                 break;
             }
+            self.sba_acted = true;
         }
         let vivos: Vec<PlayerId> = (0..self.state.players())
             .filter(|p| !self.state.has_lost(*p))

@@ -1,16 +1,15 @@
 rule: "103.5"
-description: "London mulligan taken 2 time(s): draw seven, then put two cards on the bottom, before deciding whether to keep."
+description: "London mulligan taken 2 time(s): draw seven each time, keep, then put 2 card(s) on the bottom (decisions in turn order)."
 players: ["alice", "bob"]
 setup:
   alice: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}
   bob: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}
 actions:
   - {"player": "alice", "action": "mulligan"}
-  - {"player": "bob", "action": "keep"}
-  - {"player": "alice", "action": "put_on_bottom", "count": 1}
   - {"player": "alice", "action": "mulligan"}
-  - {"player": "alice", "action": "put_on_bottom", "count": 2}
   - {"player": "alice", "action": "keep"}
+  - {"player": "alice", "action": "put_on_bottom", "count": 2}
+  - {"player": "bob", "action": "keep"}
 expect_events:
   mode: subsequence
   events:
