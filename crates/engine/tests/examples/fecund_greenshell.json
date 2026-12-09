@@ -1,0 +1,118 @@
+{
+  "name": "Fecund Greenshell",
+  "faces": [
+    {
+      "name": "Fecund Greenshell",
+      "mana_cost": "{3}{G}{G}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Elemental",
+        "Turtle"
+      ],
+      "power": 4,
+      "toughness": 6,
+      "oracle_text": "Reach\nAs long as you control ten or more lands, creatures you control get +2/+2.\nWhenever this creature or another creature you control with toughness greater than its power enters, look at the top card of your library. If it's a land card, you may put it onto the battlefield tapped. Otherwise, put it into your hand.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Reach"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "ModifyPT",
+              "affected": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You"
+              },
+              "power": 2,
+              "toughness": 2,
+              "condition": {
+                "type": "Compare",
+                "left": {
+                  "from": "Count",
+                  "filter": {
+                    "types": [
+                      "Land"
+                    ],
+                    "controller": "You"
+                  }
+                },
+                "op": "Ge",
+                "right": 10
+              }
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "filter": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You"
+              },
+              "condition": {
+                "type": "Compare",
+                "left": {
+                  "from": "Attribute",
+                  "attribute": "Toughness",
+                  "of": "event.object"
+                },
+                "op": "Gt",
+                "right": {
+                  "from": "Attribute",
+                  "attribute": "Power",
+                  "of": "event.object"
+                }
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "LookAtTop",
+              "player": "you",
+              "count": 1
+            },
+            {
+              "do": "If",
+              "if": {
+                "type": "Matches",
+                "target": "it",
+                "filter": {
+                  "types": [
+                    "Land"
+                  ]
+                }
+              },
+              "then": [
+                {
+                  "do": "MoveZone",
+                  "target": "it",
+                  "to": "Battlefield",
+                  "tapped": true,
+                  "optional": true
+                }
+              ],
+              "otherwise": [
+                {
+                  "do": "MoveZone",
+                  "target": "it",
+                  "to": "Hand"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

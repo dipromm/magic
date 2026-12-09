@@ -158,3 +158,63 @@ def test_script_sale_con_codigo(tmp_path):
     res = correr(str(tmp_path))
     assert res.returncode == 1
     assert "malo.yaml: $: 'rule' is a required property" in res.stderr
+
+
+def _con_evento(tmp_path, evento):
+    datos = _base()
+    datos["expect_events"]["events"] = [evento]
+    return _errores(tmp_path, datos)
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("target,valido", [
+    ("bob", True), ("bob.battlefield[0]", True), ("carol", False),
+    ("bob.hand", False), ("carol.battlefield[0]", False),
+])
+def test_target_jugador_o_permanente(tmp_path, target, valido):
+    errores = _con_evento(tmp_path, {"type": "DamageDealt", "target": target})
+    if valido:
+        assert errores == []
+    else:
+        assert _hay(errores, "$.expect_events.events[0].target")
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("tipo,campo,valor", [
+    ("DamageDealt", "amount", "3"),
+    ("DamageDealt", "amount", True),
+    ("DamageDealt", "combat", 1),
+    ("PlayerLost", "reason", 3),
+    ("ZoneChange", "to", "graveyard"),
+    ("StepBegins", "step", 2),
+    ("Resolved", "object", "alice"),
+    ("SpellCast", "targets", "bob.battlefield[0]"),
+    ("ManaAdded", "mana", 1),
+])
+def test_tipo_de_campo_de_evento(tmp_path, tipo, campo, valor):
+    errores = _con_evento(tmp_path, {"type": tipo, campo: valor})
+    assert _hay(errores, f"$.expect_events.events[0].{campo}")
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("evento,ruta", [
+    ({"type": "LifeChanged", "player": "carol"}, "player"),
+    ({"type": "AttackerDeclared", "attacked": "carol"}, "attacked"),
+    ({"type": "Revealed", "to_players": ["alice", "carol"]}, "to_players[1]"),
+    ({"type": "Tapped", "object": "carol.battlefield[0]"}, "object"),
+])
+def test_jugador_desconocido_en_evento(tmp_path, evento, ruta):
+    errores = _con_evento(tmp_path, evento)
+    assert _hay(errores, f"$.expect_events.events[0].{ruta}", "no está en players")
+
+
+@pytest.mark.fast
+@pytest.mark.parametrize("extra,ruta", [
+    ({"attackers": [{"ref": "alice.battlefield[0]", "attacked": "carol"}]}, "attackers[0].attacked"),
+    ({"attackers": [{"ref": "carol.battlefield[0]", "attacked": "bob"}]}, "attackers[0].ref"),
+    ({"targets": ["carol"]}, "targets[0]"),
+])
+def test_jugador_desconocido_dentro_de_accion(tmp_path, extra, ruta):
+    datos = _base()
+    datos["actions"][0].update(extra)
+    assert _hay(_errores(tmp_path, datos), f"$.actions[0].{ruta}", "no está en players")

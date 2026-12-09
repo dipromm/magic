@@ -1,0 +1,1671 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Card",
+  "description": "Una carta. Las caras (`faces`) van siempre, incluso con una sola.",
+  "type": "object",
+  "properties": {
+    "faces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Face"
+      },
+      "minItems": 1
+    },
+    "layout": {
+      "$ref": "#/$defs/Layout"
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "faces"
+  ],
+  "$defs": {
+    "Ability": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "spell"
+            },
+            "targets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Target"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "effects"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "cost": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/CostPart"
+              }
+            },
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "activated"
+            },
+            "targets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Target"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "cost",
+            "effects"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "triggered"
+            },
+            "targets": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Target"
+              }
+            },
+            "triggers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Trigger"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "triggers",
+            "effects"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "effects": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "kind": {
+              "type": "string",
+              "const": "static"
+            },
+            "replace": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Replace"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "keyword": {
+              "$ref": "#/$defs/Keyword"
+            },
+            "kind": {
+              "type": "string",
+              "const": "keyword"
+            },
+            "value": {
+              "description": "Parámetro de la palabra clave (coste de Equip, de Offspring…).",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "keyword"
+          ]
+        }
+      ]
+    },
+    "Amount": {
+      "description": "Cantidad: un número fijo o una expresión.",
+      "anyOf": [
+        {
+          "type": "integer",
+          "format": "int64"
+        },
+        {
+          "$ref": "#/$defs/AmountExpr"
+        }
+      ]
+    },
+    "AmountExpr": {
+      "description": "Expresión de cantidad calculada.",
+      "oneOf": [
+        {
+          "description": "Atributo de un objeto referenciado.",
+          "type": "object",
+          "properties": {
+            "attribute": {
+              "$ref": "#/$defs/Attribute"
+            },
+            "from": {
+              "type": "string",
+              "const": "Attribute"
+            },
+            "of": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "attribute",
+            "of"
+          ]
+        },
+        {
+          "description": "Número de objetos que cumplen el filtro.",
+          "type": "object",
+          "properties": {
+            "filter": {
+              "$ref": "#/$defs/Filter"
+            },
+            "from": {
+              "type": "string",
+              "const": "Count"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "filter"
+          ]
+        }
+      ]
+    },
+    "Attribute": {
+      "type": "string",
+      "enum": [
+        "Power",
+        "Toughness",
+        "ManaValue"
+      ]
+    },
+    "CardType": {
+      "type": "string",
+      "enum": [
+        "Artifact",
+        "Battle",
+        "Creature",
+        "Enchantment",
+        "Instant",
+        "Kindred",
+        "Land",
+        "Planeswalker",
+        "Sorcery"
+      ]
+    },
+    "Color": {
+      "description": "Color o maná incoloro.",
+      "type": "string",
+      "enum": [
+        "W",
+        "U",
+        "B",
+        "R",
+        "G",
+        "C"
+      ]
+    },
+    "Condition": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "left": {
+              "$ref": "#/$defs/Amount"
+            },
+            "op": {
+              "$ref": "#/$defs/Op"
+            },
+            "right": {
+              "$ref": "#/$defs/Amount"
+            },
+            "type": {
+              "type": "string",
+              "const": "Compare"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "left",
+            "op",
+            "right"
+          ]
+        },
+        {
+          "description": "El objeto referenciado cumple el filtro.",
+          "type": "object",
+          "properties": {
+            "filter": {
+              "$ref": "#/$defs/Filter"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            },
+            "type": {
+              "type": "string",
+              "const": "Matches"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "target",
+            "filter"
+          ]
+        }
+      ]
+    },
+    "Controller": {
+      "type": "string",
+      "enum": [
+        "You",
+        "Opponent"
+      ]
+    },
+    "CostPart": {
+      "description": "Parte de un coste.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "mana": {
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "Mana"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "mana"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "Tap"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "target": {
+              "$ref": "#/$defs/Ref"
+            },
+            "type": {
+              "type": "string",
+              "const": "Sacrifice"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "target"
+          ]
+        }
+      ]
+    },
+    "Duration": {
+      "type": "string",
+      "enum": [
+        "EndOfTurn",
+        "EndOfYourNextTurn",
+        "Permanent"
+      ]
+    },
+    "Effect": {
+      "description": "Bloque de efecto. Los campos `player`, `target`, `source` son referencias;\n`affected` es un filtro (efectos sobre muchos objetos).",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "affected": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Filter"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "ModifyPT"
+            },
+            "duration": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Duration"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "power": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "toughness": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "power",
+            "toughness"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "affected": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Filter"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "SetPT"
+            },
+            "duration": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Duration"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "power": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "toughness": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "power",
+            "toughness"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "affected": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Filter"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "AddKeyword"
+            },
+            "duration": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Duration"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "keyword": {
+              "$ref": "#/$defs/Keyword"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "keyword"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "CantBeBlocked"
+            },
+            "duration": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Duration"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "PreventUntap"
+            },
+            "duration": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Duration"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target"
+          ]
+        },
+        {
+          "description": "Añade maná; con varios colores, el jugador elige uno.",
+          "type": "object",
+          "properties": {
+            "colors": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Color"
+              }
+            },
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "AddMana"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "colors"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "count": {
+              "$ref": "#/$defs/Amount"
+            },
+            "do": {
+              "type": "string",
+              "const": "DrawCards"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "count"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "count": {
+              "$ref": "#/$defs/Amount"
+            },
+            "do": {
+              "type": "string",
+              "const": "Discard"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "count"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/Amount"
+            },
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "GainLife"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "amount"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "count": {
+              "$ref": "#/$defs/Amount"
+            },
+            "do": {
+              "type": "string",
+              "const": "Scry"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "count"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "count": {
+              "$ref": "#/$defs/Amount"
+            },
+            "do": {
+              "type": "string",
+              "const": "LookAtTop"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "count"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "RevealUntil"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            },
+            "until": {
+              "$ref": "#/$defs/Filter"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "until"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "count": {
+              "$ref": "#/$defs/Amount"
+            },
+            "counter": {
+              "type": "string"
+            },
+            "do": {
+              "type": "string",
+              "const": "AddCounter"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target",
+            "counter",
+            "count"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "MoveZone"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "tapped": {
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            },
+            "to": {
+              "$ref": "#/$defs/Zone"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target",
+            "to"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "Tap"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "Destroy"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "Attach"
+            },
+            "host": {
+              "$ref": "#/$defs/Ref"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target",
+            "host"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/Amount"
+            },
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "DealDamage"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "source": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target",
+            "amount"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "count": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Amount"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "CreateToken"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            },
+            "token": {
+              "$ref": "#/$defs/TokenDef"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "token"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "CreateCopyToken"
+            },
+            "of": {
+              "$ref": "#/$defs/Ref"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "of"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "CopySpell"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "target"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "GrantPlay"
+            },
+            "duration": {
+              "$ref": "#/$defs/Duration"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "player": {
+              "$ref": "#/$defs/Ref"
+            },
+            "target": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "player",
+            "target",
+            "duration"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "affected": {
+              "$ref": "#/$defs/Filter"
+            },
+            "amount": {
+              "$ref": "#/$defs/Amount"
+            },
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "ReduceCost"
+            },
+            "optional": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "affected",
+            "amount"
+          ]
+        },
+        {
+          "description": "Efectos según una condición evaluada al resolver.",
+          "type": "object",
+          "properties": {
+            "condition": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Condition"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "do": {
+              "type": "string",
+              "const": "If"
+            },
+            "if": {
+              "$ref": "#/$defs/Condition"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "otherwise": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            },
+            "then": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Effect"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "do",
+            "if",
+            "then"
+          ]
+        }
+      ]
+    },
+    "Event": {
+      "type": "string",
+      "enum": [
+        "Enters",
+        "Dies",
+        "Leaves",
+        "Sacrificed",
+        "Cast",
+        "Attacks",
+        "DealsDamage"
+      ]
+    },
+    "Face": {
+      "description": "Una cara de carta.",
+      "type": "object",
+      "properties": {
+        "abilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ability"
+          }
+        },
+        "mana_cost": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "oracle_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "power": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "subtypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supertypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Supertype"
+          }
+        },
+        "toughness": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CardType"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "types"
+      ]
+    },
+    "Filter": {
+      "description": "Filtro de objetos. `types` es una lista de alternativas (cualquiera de ellos).",
+      "type": "object",
+      "properties": {
+        "controller": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Controller"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "not_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CardType"
+          }
+        },
+        "subtypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CardType"
+          }
+        },
+        "zone": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Zone"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Keyword": {
+      "type": "string",
+      "enum": [
+        "Flying",
+        "Reach",
+        "Haste",
+        "Vigilance",
+        "Trample",
+        "Prowess",
+        "Equip",
+        "Enchant",
+        "Offspring"
+      ]
+    },
+    "Layout": {
+      "description": "Disposición de las caras de una carta.",
+      "type": "string",
+      "enum": [
+        "Normal",
+        "Transform",
+        "Modal",
+        "Split",
+        "Adventure"
+      ]
+    },
+    "Op": {
+      "type": "string",
+      "enum": [
+        "Eq",
+        "Ne",
+        "Gt",
+        "Ge",
+        "Lt",
+        "Le"
+      ]
+    },
+    "Ref": {
+      "description": "Referencia en minúscula: `self`, `you`, `opponent`, `it` (último objeto producido),\n`target.N` (objetivo N de la habilidad), `event.object`, `you.library.top`.",
+      "type": "string"
+    },
+    "Replace": {
+      "description": "Efecto de reemplazo: modifica un evento antes de que ocurra.",
+      "type": "object",
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/Event"
+        },
+        "modify": {
+          "$ref": "#/$defs/ReplaceModify"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "event",
+        "modify"
+      ]
+    },
+    "ReplaceModify": {
+      "type": "string",
+      "enum": [
+        "EnterTapped",
+        "EnterAsCopy"
+      ]
+    },
+    "Supertype": {
+      "type": "string",
+      "enum": [
+        "Basic",
+        "Legendary",
+        "Snow"
+      ]
+    },
+    "Target": {
+      "description": "Objetivo de una habilidad; se referencia como `target.N` por su posición.",
+      "type": "object",
+      "properties": {
+        "filter": {
+          "$ref": "#/$defs/Filter"
+        },
+        "max": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "min": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "filter"
+      ]
+    },
+    "TokenDef": {
+      "description": "Ficha que se crea; es una carta con una sola cara implícita.",
+      "type": "object",
+      "properties": {
+        "abilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Ability"
+          }
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Color"
+          }
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "power": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "subtypes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "toughness": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CardType"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "power",
+        "toughness",
+        "types"
+      ]
+    },
+    "Trigger": {
+      "description": "Disparador: un evento, a quién afecta y una condición opcional.",
+      "type": "object",
+      "properties": {
+        "condition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Condition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event": {
+          "$ref": "#/$defs/Event"
+        },
+        "filter": {
+          "description": "Filtro del objeto que provoca el evento.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Filter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "description": "Objeto concreto que provoca el evento (p. ej. `self`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "event"
+      ]
+    },
+    "Zone": {
+      "type": "string",
+      "enum": [
+        "Battlefield",
+        "Command",
+        "Exile",
+        "Graveyard",
+        "Hand",
+        "Library",
+        "Stack"
+      ]
+    }
+  }
+}

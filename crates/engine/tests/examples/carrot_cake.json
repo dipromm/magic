@@ -1,0 +1,78 @@
+{
+  "name": "Carrot Cake",
+  "faces": [
+    {
+      "name": "Carrot Cake",
+      "mana_cost": "{1}{W}",
+      "types": [
+        "Artifact"
+      ],
+      "subtypes": [
+        "Food"
+      ],
+      "oracle_text": "When this artifact enters and when you sacrifice it, create a 1/1 white Rabbit creature token and scry 1. (Look at the top card of your library. You may put that card on the bottom.)\n{2}, {T}, Sacrifice this artifact: You gain 3 life.",
+      "abilities": [
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "source": "self"
+            },
+            {
+              "event": "Sacrificed",
+              "source": "self"
+            }
+          ],
+          "effects": [
+            {
+              "do": "CreateToken",
+              "player": "you",
+              "token": {
+                "power": 1,
+                "toughness": 1,
+                "colors": [
+                  "W"
+                ],
+                "types": [
+                  "Creature"
+                ],
+                "subtypes": [
+                  "Rabbit"
+                ]
+              }
+            },
+            {
+              "do": "Scry",
+              "player": "you",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            {
+              "type": "Mana",
+              "mana": "{2}"
+            },
+            {
+              "type": "Tap"
+            },
+            {
+              "type": "Sacrifice",
+              "target": "self"
+            }
+          ],
+          "effects": [
+            {
+              "do": "GainLife",
+              "player": "you",
+              "amount": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

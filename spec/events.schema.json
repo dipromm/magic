@@ -16,7 +16,8 @@
   },
   "$defs": {
     "type": {
-      "enum": ["ref", "player", "player_or_planeswalker", "zone", "int", "string",
+      "enum": ["ref", "player", "player_or_planeswalker", "player_or_permanent",
+               "zone", "int", "string",
                "bool", "mana", "step", "list[ref]", "list[player]"]
     },
     "field": {

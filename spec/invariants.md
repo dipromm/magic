@@ -32,7 +32,7 @@ Tras las acciones de estado, todo jugador con 0 vidas o menos ha perdido (104.3b
 
 ## 5. Misma semilla, mismo registro de eventos
 
-Con los mismos mazos, número de jugadores, semilla y secuencia de decisiones, el registro de eventos (`events.yaml`) es idéntico byte a byte, también entre procesos y con cualquier número de hilos. Todo el azar sale del generador de la partida.
+Con los mismos mazos, número de jugadores, semilla y secuencia de decisiones, el registro de eventos (la secuencia emitida, con el vocabulario de `events.yaml`) es idéntico byte a byte, también entre procesos y con cualquier número de hilos. Todo el azar sale del generador de la partida.
 
 - **Comprobación:** jugar dos veces y comparar los registros serializados.
 

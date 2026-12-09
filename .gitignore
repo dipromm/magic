@@ -59,6 +59,9 @@ pip-wheel-metadata/
 !mazos/**/*.json
 !mesa/cartas/_fichas.json
 !spec/*.json
+!schema/*.json
+!crates/engine/tests/examples/*.json
+!crates/engine/tests/variants/*.json
 !.claude/settings.json
 .claude/settings.local.json
 logs/
@@ -134,3 +137,4 @@ salida_budget_combo.json
 # El manifiesto y su script SI se versionan (van despues de *.json)
 !data/
 !data/MANIFEST.json
+target/

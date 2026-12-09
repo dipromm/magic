@@ -2,10 +2,16 @@
 version: 1
 events:
   ZoneChange:
-    description: An object moves between zones (also a copy created on the stack, with null from).
+    description: >-
+      An object moves between zones (also a copy created on the stack, with null from).
+      The object that arrives is a new one (400.7): object is the id it had before the move
+      and new_object the id it has from now on. For a copy created on the stack both are the same.
     emitted_by: engine
     fields:
       object:
+        type: ref
+        required: true
+      new_object:
         type: ref
         required: true
       owner:
@@ -36,6 +42,7 @@ events:
     - Adaptador.montar
     rules:
     - '400.1'
+    - '400.7'
     - '700.4'
     shorthands:
     - name: Enters
@@ -52,7 +59,7 @@ events:
         type: ref
         required: true
       target:
-        type: ref
+        type: player_or_permanent
         required: true
       amount:
         type: int
@@ -116,7 +123,7 @@ events:
     emitted_by: engine
     fields:
       target:
-        type: ref
+        type: player_or_permanent
         required: true
       counter:
         type: string
@@ -133,7 +140,7 @@ events:
     emitted_by: engine
     fields:
       target:
-        type: ref
+        type: player_or_permanent
         required: true
       counter:
         type: string
@@ -225,7 +232,9 @@ events:
     rules:
     - '608.2'
   StepBegins:
-    description: A step or phase begins.
+    description: >-
+      A step or phase begins. Creatures leaving combat (end of combat or cleanup) has no event
+      of its own; it follows from the StepBegins that ends combat.
     emitted_by: turn_structure
     fields:
       step:
@@ -259,7 +268,9 @@ events:
     rules:
     - 117.3d
   AttackerDeclared:
-    description: A creature is declared as an attacker.
+    description: >-
+      A creature is declared as an attacker. covers lists only Adaptador._dispatch, where the
+      player's declaration is applied.
     emitted_by: turn_structure
     fields:
       attacker:
@@ -276,7 +287,9 @@ events:
     rules:
     - '508.1'
   BlockerDeclared:
-    description: A creature is declared as a blocker.
+    description: >-
+      A creature is declared as a blocker. covers lists only Adaptador._dispatch, where the
+      player's declaration is applied.
     emitted_by: turn_structure
     fields:
       blocker:

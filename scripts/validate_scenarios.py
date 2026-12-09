@@ -6,6 +6,7 @@ Solo comprueba la forma: ningún motor ejecuta todavía los escenarios.
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,6 +16,63 @@ from jsonschema import Draft202012Validator
 RAIZ = Path(__file__).resolve().parent.parent
 ESQUEMA = RAIZ / "spec" / "scenario.schema.json"
 EVENTOS = RAIZ / "spec" / "events.yaml"
+
+# <jugador>.<zona>[n]; un nombre de jugador no lleva punto, así que no se confunden.
+REF = re.compile(r"([a-z][a-z0-9_]*)\.[a-z]+\[[0-9]+\]")
+ZONAS = {"Library", "Hand", "Battlefield", "Graveyard", "Stack", "Exile", "Command"}
+# Campos de una acción cuyo valor sin punto es el nombre de un jugador.
+CON_JUGADOR = {"player", "attacked", "target", "targets"}
+
+
+def _errores_de_tipo(ruta, tipo, valor, jugadores):
+    """Errores de un valor de campo de evento según su tipo en spec/events.yaml."""
+    if tipo.startswith("list["):
+        if not isinstance(valor, list):
+            yield ruta, f"{valor!r} no es de tipo {tipo}"
+            return
+        for i, v in enumerate(valor):
+            yield from _errores_de_tipo(ruta + [i], tipo[5:-1], v, jugadores)
+        return
+    ref = REF.fullmatch(valor) if isinstance(valor, str) else None
+    es_nombre = isinstance(valor, str) and "." not in valor
+    if tipo == "int":
+        valido = type(valor) is int
+    elif tipo == "bool":
+        valido = isinstance(valor, bool)
+    elif tipo in ("string", "mana"):
+        valido = isinstance(valor, str)
+    elif tipo == "zone":
+        valido = isinstance(valor, str) and valor in ZONAS
+    elif tipo == "step":
+        valido = isinstance(valor, str) and re.fullmatch(r"[A-Z][A-Za-z]*", valor) is not None
+    elif tipo == "ref":
+        valido = ref is not None
+    elif tipo == "player":
+        valido = es_nombre
+    else:  # player_or_permanent, player_or_planeswalker
+        valido = es_nombre or ref is not None
+    if not valido:
+        yield ruta, f"{valor!r} no es de tipo {tipo}"
+        return
+    nombre = ref.group(1) if ref else valor
+    if (ref or tipo.startswith("player")) and nombre not in jugadores:
+        yield ruta, f"'{nombre}' no está en players"
+
+
+def _jugadores_citados(ruta, valor, clave):
+    """(ruta, nombre) de cada jugador citado dentro de una acción."""
+    if isinstance(valor, dict):
+        for k, v in valor.items():
+            yield from _jugadores_citados(ruta + [k], v, k)
+    elif isinstance(valor, list):
+        for i, v in enumerate(valor):
+            yield from _jugadores_citados(ruta + [i], v, clave)
+    elif isinstance(valor, str):
+        ref = REF.fullmatch(valor)
+        if ref:
+            yield ruta, ref.group(1)
+        elif clave in CON_JUGADOR:
+            yield ruta, valor
 
 
 def _ruta(partes):
@@ -36,16 +94,24 @@ def _referencias(datos):
     if "start" in datos:
         yield from jugador(["start", "active_player"], datos["start"]["active_player"])
     for i, accion in enumerate(datos["actions"]):
-        yield from jugador(["actions", i, "player"], accion["player"])
+        for ruta, nombre in _jugadores_citados(["actions", i], accion, None):
+            yield from jugador(ruta, nombre)
     for i, evento in enumerate(datos.get("expect_events", {}).get("events", [])):
         ruta = ["expect_events", "events", i]
         tipo = evento["type"]
         if tipo not in eventos:
             yield ruta + ["type"], f"'{tipo}' no está en spec/events.yaml"
             continue
-        for campo in evento:
-            if campo != "type" and campo not in eventos[tipo]["fields"]:
+        for campo, valor in evento.items():
+            if campo == "type":
+                continue
+            definicion = eventos[tipo]["fields"].get(campo)
+            if definicion is None:
                 yield ruta + [campo], f"{tipo} no tiene el campo '{campo}'"
+                continue
+            # Un campo opcional puede esperarse a null (p. ej. ZoneChange.from).
+            if valor is not None or definicion["required"]:
+                yield from _errores_de_tipo(ruta + [campo], definicion["type"], valor, jugadores)
 
 
 def validar_fichero(path):

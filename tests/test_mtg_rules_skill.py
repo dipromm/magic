@@ -23,6 +23,8 @@ def test_lookup_by_number():
     assert out.startswith("103.8a In a two-player game")
     assert "103.8b" not in out
     r = run("103.8", "--file", str(FIXTURE))
+    assert r.returncode == 0, r.stderr
+    assert r.stdout.decode("utf-8").startswith("103.8")
     assert "103.8a" not in r.stdout.decode("utf-8")
 
 
