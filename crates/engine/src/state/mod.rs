@@ -5,7 +5,8 @@ mod digest;
 mod rng;
 
 use crate::events::{Event, ObjectId, PlayerId};
-use rng::Rng;
+use crate::mana::{mostrar_mana, Color};
+pub(crate) use rng::Rng;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -63,6 +64,8 @@ pub struct GameState {
     drew_empty: Vec<bool>,
     damage: BTreeMap<ObjectId, i32>,
     tapped: BTreeSet<ObjectId>,
+    /// Reserva de maná de cada jugador (106.4).
+    pool: Vec<Vec<Color>>,
 }
 
 impl GameState {
@@ -80,6 +83,7 @@ impl GameState {
             drew_empty: vec![false; libraries.len()],
             damage: BTreeMap::new(),
             tapped: BTreeSet::new(),
+            pool: vec![Vec::new(); libraries.len()],
         };
         for p in 0..g.players {
             for z in [Zone::Library, Zone::Hand, Zone::Graveyard] {
@@ -203,6 +207,41 @@ impl GameState {
 
     pub fn is_tapped(&self, id: ObjectId) -> bool {
         self.tapped.contains(&id)
+    }
+
+    /// Reserva de maná de un jugador.
+    pub fn pool(&self, player: PlayerId) -> &[Color] {
+        &self.pool[player]
+    }
+
+    /// Añade un maná a la reserva y emite `ManaAdded`.
+    pub(crate) fn add_mana(&mut self, player: PlayerId, color: Color, source: Option<ObjectId>) {
+        self.pool[player].push(color);
+        self.emit(Event::ManaAdded {
+            player,
+            mana: mostrar_mana(&[color]),
+            source,
+        });
+    }
+
+    /// Quita de la reserva los manás de esos índices (sin evento: lo emite quien paga).
+    pub(crate) fn take_pool(&mut self, player: PlayerId, idx: &[usize]) {
+        let mut i = 0;
+        self.pool[player].retain(|_| {
+            i += 1;
+            !idx.contains(&(i - 1))
+        });
+    }
+
+    /// Vacía la reserva de todos; emite `ManaEmptied` por quien tuviera maná (106.4).
+    pub(crate) fn empty_pools(&mut self) {
+        for player in 0..self.players {
+            if self.pool[player].is_empty() {
+                continue;
+            }
+            let mana = mostrar_mana(&std::mem::take(&mut self.pool[player]));
+            self.emit(Event::ManaEmptied { player, mana });
+        }
     }
 
     pub(crate) fn emit(&mut self, e: Event) {

@@ -1,0 +1,18 @@
+rule: "601.2h"
+description: "R3: with Forest and Mountain, {1}{G} is payable and taps both lands (the Forest pays {G})."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Rabid Bite"], "battlefield": ["Forest", "Mountain", {"test_creature": "2/2"}]}
+  bob: {"battlefield": [{"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["alice.battlefield[2]", "bob.battlefield[0]"]}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "Tapped", "object": "alice.battlefield[0]"}
+    - {"type": "Tapped", "object": "alice.battlefield[1]"}
+    - {"type": "ManaSpent", "player": "alice"}
+    - {"type": "SpellCast", "player": "alice"}
+expect_state:
+  alice: {"hand": 0}

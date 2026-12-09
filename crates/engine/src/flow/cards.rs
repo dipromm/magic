@@ -1,7 +1,7 @@
 //! Lo que el flujo necesita saber de una carta: tipos y fuerza/resistencia.
 //! Los efectos llegan con el intérprete (F3-7, F3-8).
 
-use crate::schema::CardType;
+use crate::schema::{Ability, CardType, Color, CostPart, Effect};
 use std::collections::BTreeMap;
 use std::path::Path;
 
@@ -10,6 +10,10 @@ pub struct CardInfo {
     pub types: Vec<CardType>,
     pub power: Option<i32>,
     pub toughness: Option<i32>,
+    /// Coste de maná de la carta (`{1}{G}`).
+    pub mana_cost: Option<String>,
+    /// Colores de su habilidad de maná `{T}: Add ...` (vacío si no tiene).
+    pub mana_ability: Vec<Color>,
 }
 
 impl CardInfo {
@@ -83,6 +87,7 @@ impl CardDb {
                 types: vec![CardType::Creature],
                 power: p.parse().ok(),
                 toughness: t.parse().ok(),
+                ..Default::default()
             });
         }
         self.cards.get(name).cloned()
@@ -99,6 +104,24 @@ pub fn parse_card(texto: &str) -> Result<(String, CardInfo), String> {
             types: cara.types.clone(),
             power: cara.power,
             toughness: cara.toughness,
+            mana_cost: cara.mana_cost.clone(),
+            mana_ability: mana_ability(&cara.abilities),
         },
     ))
+}
+
+/// Colores de la habilidad de maná: activada con coste solo `{T}` y un `AddMana`.
+fn mana_ability(abilities: &[Ability]) -> Vec<Color> {
+    for a in abilities {
+        if let Ability::Activated { cost, effects, .. } = a {
+            if matches!(cost.as_slice(), [CostPart::Tap]) {
+                for e in effects {
+                    if let Effect::AddMana { colors, .. } = e {
+                        return colors.clone();
+                    }
+                }
+            }
+        }
+    }
+    Vec::new()
 }

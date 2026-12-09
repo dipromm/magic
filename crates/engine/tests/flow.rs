@@ -162,6 +162,10 @@ fn con_hechizos(jugadores: usize) -> (Game, Vec<u64>) {
         ids.push(g.place(0, "Giant Growth", Zone::Hand));
         ids.push(g.place(0, "test_creature 2/2", Zone::Battlefield));
         ids.push(g.place(1, "Giant Growth", Zone::Hand));
+        // Maná para pagar los hechizos (F3-6).
+        for p in [0, 0, 1] {
+            g.place(p, "Forest", Zone::Battlefield);
+        }
     });
     (g, ids)
 }
@@ -172,6 +176,7 @@ fn pila_lifo() {
     g.apply(
         0,
         Action::CastSpell {
+            x: 0,
             spell: ids[0],
             targets: vec![ids[2]],
         },
@@ -180,6 +185,7 @@ fn pila_lifo() {
     g.apply(
         0,
         Action::CastSpell {
+            x: 0,
             spell: ids[1],
             targets: vec![ids[2]],
         },
@@ -229,6 +235,7 @@ fn tras_resolver_prioridad_al_activo() {
     g.apply(
         1,
         Action::CastSpell {
+            x: 0,
             spell: ids[3],
             targets: vec![ids[2]],
         },
@@ -248,6 +255,7 @@ fn lanzador_conserva_prioridad() {
     g.apply(
         0,
         Action::CastSpell {
+            x: 0,
             spell: ids[0],
             targets: vec![ids[2]],
         },
@@ -259,6 +267,7 @@ fn lanzador_conserva_prioridad() {
         .apply(
             1,
             Action::CastSpell {
+                x: 0,
                 spell: ids[3],
                 targets: vec![ids[2]]
             }
@@ -268,6 +277,7 @@ fn lanzador_conserva_prioridad() {
     g.apply(
         0,
         Action::CastSpell {
+            x: 0,
             spell: ids[1],
             targets: vec![ids[2]],
         },
@@ -287,6 +297,7 @@ fn accion_ilegal_no_cambia_estado() {
         .apply(
             1,
             Action::CastSpell {
+                x: 0,
                 spell: ids[3],
                 targets: vec![ids[2]]
             }
@@ -298,6 +309,7 @@ fn accion_ilegal_no_cambia_estado() {
         .apply(
             0,
             Action::CastSpell {
+                x: 0,
                 spell: ids[3],
                 targets: vec![]
             }
@@ -307,6 +319,7 @@ fn accion_ilegal_no_cambia_estado() {
         .apply(
             0,
             Action::CastSpell {
+                x: 0,
                 spell: ids[2],
                 targets: vec![]
             }
@@ -632,8 +645,24 @@ fn eventos_existen_en_spec_flow() {
     g.apply(
         0,
         Action::CastSpell {
+            x: 0,
             spell: ids[0],
             targets: vec![ids[2]],
+        },
+    )
+    .unwrap();
+    pasar(&mut g);
+    pasar(&mut g);
+    juegos.push(g);
+    let mut f = 0;
+    let mut g = en_paso(2, 0, Step::PrecombatMain, |g| {
+        f = g.place(0, "Forest", Zone::Battlefield);
+    });
+    g.apply(
+        0,
+        Action::ActivateMana {
+            source: f,
+            color: None,
         },
     )
     .unwrap();
@@ -721,6 +750,9 @@ fn eventos_existen_en_spec_flow() {
         "GameOver",
         "Tapped",
         "Untapped",
+        "ManaAdded",
+        "ManaSpent",
+        "ManaEmptied",
     ] {
         assert!(vistos.contains(n), "los tests no emiten {n}");
     }

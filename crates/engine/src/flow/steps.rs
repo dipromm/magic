@@ -15,6 +15,7 @@ impl Game {
                 Step::DeclareBlockers if self.defenders_able().is_empty() => Step::CombatDamage,
                 s => s,
             };
+            self.state.empty_pools(); // 106.4: el maná no pasa de un paso a otro
             self.step = step;
             if announce {
                 self.state.emit(Event::StepBegins {

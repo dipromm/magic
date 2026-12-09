@@ -36,6 +36,13 @@ pub enum Action {
     CastSpell {
         spell: ObjectId,
         targets: Vec<ObjectId>,
+        /// Valor de X (0 si el coste no tiene X).
+        x: u32,
+    },
+    /// Habilidad de maná de un permanente (605). Sin `color`, el primero de la habilidad.
+    ActivateMana {
+        source: ObjectId,
+        color: Option<crate::mana::Color>,
     },
     /// `(atacante, jugador atacado)`; sin atacado, el único rival vivo.
     DeclareAttackers {
@@ -237,7 +244,8 @@ impl Game {
                 self.mulligan_action(player, action)
             }
             Action::PassPriority => self.pass_priority(player),
-            Action::CastSpell { spell, targets } => self.cast(player, spell, targets),
+            Action::CastSpell { spell, targets, x } => self.cast(player, spell, targets, x),
+            Action::ActivateMana { source, color } => self.activate_mana(player, source, color),
             Action::DeclareAttackers { attackers } => self.declare_attackers(player, attackers),
             Action::DeclareBlockers { blockers } => self.declare_blockers(player, blockers),
             Action::Discard { cards } => self.discard(player, cards),
@@ -259,7 +267,11 @@ impl Game {
             .count()
     }
 
-    fn info(&self, id: ObjectId) -> Option<CardInfo> {
+    pub(crate) fn state_mut(&mut self) -> &mut GameState {
+        &mut self.state
+    }
+
+    pub(crate) fn info(&self, id: ObjectId) -> Option<CardInfo> {
         self.cards.info(&self.state.object(id)?.card)
     }
 }

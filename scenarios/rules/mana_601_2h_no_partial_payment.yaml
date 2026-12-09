@@ -1,7 +1,6 @@
 rule: "601.2h"
 description: "A {1}{G} spell cannot be cast with a single Forest."
 players: ["alice", "bob"]
-pending: F3-6
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Rabid Bite"], "battlefield": ["Forest", {"test_creature": "2/2"}]}

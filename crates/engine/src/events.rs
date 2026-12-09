@@ -96,6 +96,17 @@ pub enum Event {
     Tapped { object: ObjectId },
     /// Un permanente se endereza (502.3).
     Untapped { object: ObjectId },
+    /// Se añade maná a la reserva (106.4); `mana` como `{G}`.
+    ManaAdded {
+        player: PlayerId,
+        mana: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        source: Option<ObjectId>,
+    },
+    /// Se gasta maná para pagar un coste (601.2h).
+    ManaSpent { player: PlayerId, mana: String },
+    /// La reserva se vacía al acabar un paso (106.4).
+    ManaEmptied { player: PlayerId, mana: String },
     /// Un jugador pierde la partida; sus objetos salen de ella (800.4a).
     PlayerLost { player: PlayerId, reason: String },
     /// La partida termina (104.1).

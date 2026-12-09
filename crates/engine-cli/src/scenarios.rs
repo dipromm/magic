@@ -361,8 +361,19 @@ fn convertir(a: &Value, nombre: &str, jugadores: &[&str], refs: &Refs) -> Result
             Action::CastSpell {
                 spell: objeto(&a["spell"], refs)?,
                 targets: objetos(&a["targets"], refs)?,
+                x: a["x"].as_u64().unwrap_or(0) as u32,
             }
         }
+        "activate_ability" if a["ability"] == "mana" => Action::ActivateMana {
+            source: objeto(&a["source"], refs)?,
+            color: match a["color"].as_str() {
+                None => None,
+                Some(c) => Some(
+                    serde_json::from_value(Value::from(c))
+                        .map_err(|_| format!("color desconocido {c}"))?,
+                ),
+            },
+        },
         "declare_attackers" => {
             let mut v = Vec::new();
             for x in a["attackers"].as_array().cloned().unwrap_or_default() {
