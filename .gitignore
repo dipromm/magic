@@ -61,6 +61,7 @@ pip-wheel-metadata/
 !spec/*.json
 !schema/*.json
 !cards/*.json
+!scenarios/fixtures/cards/*.json
 !crates/engine/tests/examples/*.json
 !crates/engine/tests/variants/*.json
 !.claude/settings.json

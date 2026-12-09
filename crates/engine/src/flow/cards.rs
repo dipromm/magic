@@ -75,6 +75,13 @@ impl CardDb {
         })
     }
 
+    /// Como `from_dir`, con varias carpetas.
+    pub fn from_dirs(dirs: &[&Path]) -> Result<Self, String> {
+        Ok(CardDb {
+            lib: Arc::new(CardLib::load_dirs(dirs)?),
+        })
+    }
+
     pub fn lib(&self) -> &Arc<CardLib> {
         &self.lib
     }

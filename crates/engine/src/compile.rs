@@ -50,6 +50,10 @@ pub enum Eff {
         target: CRef,
         duration: Duration,
     },
+    GainLife {
+        player: CRef,
+        amount: CAmount,
+    },
     Unsupported(String),
 }
 
@@ -114,6 +118,30 @@ pub struct CardProg {
     pub spell: Option<Program>,
     pub triggers: Vec<TriggerProg>,
     pub statics: Vec<StaticProg>,
+    /// Reemplazos de la propia carta (614, 615).
+    pub replacements: Vec<ReplProg>,
+}
+
+/// Qué hace un reemplazo compilado.
+#[derive(Clone, Debug, PartialEq)]
+pub enum ReplKind {
+    EnterTapped,
+    EnterWithCounters {
+        counter: String,
+        amount: CAmount,
+    },
+    /// El evento pasa a mover el objeto a esta zona.
+    InsteadMoveTo(Zone),
+    Prevent,
+    /// Aún sin soporte (p. ej. `EnterAsCopy`): el motor no lo aplica.
+    Unsupported,
+}
+
+#[derive(Clone, Debug)]
+pub struct ReplProg {
+    pub event: schema::Event,
+    pub kind: ReplKind,
+    pub index: usize,
 }
 
 /// Cartas preparadas. Inmutable una vez cargada; las partidas la comparten con `Arc`.
@@ -123,6 +151,7 @@ pub struct CardLib {
     compilations: usize,
     /// Expansión de cada palabra clave (se lee una vez al crear la biblioteca).
     keyword_defs: Vec<crate::registry::KeywordDef>,
+    static_cards: Arc<std::collections::BTreeSet<String>>,
 }
 
 impl Default for CardLib {
@@ -138,12 +167,26 @@ impl CardLib {
         CardLib {
             cards: BTreeMap::new(),
             compilations: 0,
+            static_cards: Arc::default(),
             keyword_defs,
         }
     }
 
     /// Carga y compila todos los `*.json` de una carpeta de cartas v2.
     pub fn load(dir: &Path) -> Result<Self, String> {
+        Self::load_dirs(&[dir])
+    }
+
+    /// Carga varias carpetas en una sola biblioteca (las cartas de prueba de los escenarios).
+    pub fn load_dirs(dirs: &[&Path]) -> Result<Self, String> {
+        let mut lib = CardLib::new();
+        for dir in dirs {
+            lib.load_into(dir)?;
+        }
+        Ok(lib)
+    }
+
+    fn load_into(&mut self, dir: &Path) -> Result<(), String> {
         let entradas = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
         let mut rutas: Vec<_> = entradas
             .flatten()
@@ -151,14 +194,13 @@ impl CardLib {
             .filter(|p| p.extension().is_some_and(|x| x == "json"))
             .collect();
         rutas.sort();
-        let mut lib = CardLib::new();
         for ruta in rutas {
             let texto =
                 std::fs::read_to_string(&ruta).map_err(|e| format!("{}: {e}", ruta.display()))?;
-            lib.add_text(&texto)
+            self.add_text(&texto)
                 .map_err(|e| format!("{}: {e}", ruta.display()))?;
         }
-        Ok(lib)
+        Ok(())
     }
 
     /// Valida y compila una carta v2 desde su JSON.
@@ -185,6 +227,9 @@ impl CardLib {
             }
         }
         self.compilations += 1;
+        if !prog.statics.is_empty() {
+            Arc::make_mut(&mut self.static_cards).insert(carta.name.clone());
+        }
         self.cards.insert(carta.name.clone(), Arc::new(prog));
         Ok(carta.name)
     }
@@ -201,6 +246,11 @@ impl CardLib {
     /// Cuántas cartas se han compilado desde que existe la biblioteca.
     pub fn compilations(&self) -> usize {
         self.compilations
+    }
+
+    /// Nombres de las cartas con estáticas de efecto continuo (índice de fuentes).
+    pub fn static_cards(&self) -> Arc<std::collections::BTreeSet<String>> {
+        self.static_cards.clone()
     }
 
     pub fn prog(&self, name: &str) -> Option<Arc<CardProg>> {
@@ -255,7 +305,32 @@ fn compile_ability(prog: &mut CardProg, a: &Ability, index: usize) -> Result<(),
                 });
             }
         }
-        Ability::Static { effects, .. } => {
+        Ability::Static { effects, replace } => {
+            if let Some(r) = replace {
+                let kind = match (&r.modify, r.prevent, r.instead.as_slice()) {
+                    _ if r.optional => ReplKind::Unsupported,
+                    (Some(schema::ReplaceModify::EnterTapped), false, []) => ReplKind::EnterTapped,
+                    (Some(schema::ReplaceModify::EnterWithCounters), false, []) => {
+                        match (&r.counter, &r.amount) {
+                            (Some(c), Some(a)) => ReplKind::EnterWithCounters {
+                                counter: c.clone(),
+                                amount: compile_amount(a, None)?,
+                            },
+                            _ => ReplKind::Unsupported,
+                        }
+                    }
+                    (None, true, []) => ReplKind::Prevent,
+                    (None, false, [Effect::MoveZone { target, to, .. }]) if target.0 == "self" => {
+                        ReplKind::InsteadMoveTo(*to)
+                    }
+                    _ => ReplKind::Unsupported,
+                };
+                prog.replacements.push(ReplProg {
+                    event: r.event,
+                    kind,
+                    index,
+                });
+            }
             for e in effects {
                 if let Effect::ModifyPT {
                     condition,
@@ -373,6 +448,10 @@ fn compile_effect(e: &Effect, prev: Option<usize>) -> Result<Op, String> {
             player: r(&player, prev)?,
             target: r(&target, prev)?,
             duration,
+        }),
+        Effect::GainLife { player, amount, .. } => OpKind::Eff(Eff::GainLife {
+            player: r(&player, prev)?,
+            amount: compile_amount(&amount, prev)?,
         }),
         otro => OpKind::Eff(Eff::Unsupported(
             format!("{otro:?}")

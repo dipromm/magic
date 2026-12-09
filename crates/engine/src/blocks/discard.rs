@@ -32,6 +32,7 @@ impl Block for Discard {
                 owner,
                 from: Some(Zone::Hand),
                 to: Zone::Graveyard,
+                tapped: false,
             });
         }
     }
@@ -50,7 +51,7 @@ mod tests {
         let ev = ejecutar::<Discard>(&g, &Params { cards: vec![m, 1] });
         assert_eq!(
             ev,
-            vec![Event::ZoneChange { object: m, new_object: nuevo, owner: 1, from: Some(Zone::Hand), to: Zone::Graveyard }]
+            vec![Event::ZoneChange { object: m, new_object: nuevo, owner: 1, from: Some(Zone::Hand), to: Zone::Graveyard, tapped: false }]
         );
     }
 }

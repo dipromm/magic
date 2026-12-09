@@ -1763,7 +1763,7 @@
       "type": "string"
     },
     "Replace": {
-      "description": "Efecto de reemplazo: modifica un evento antes de que ocurra.",
+      "description": "Efecto de reemplazo: transforma un evento antes de que ocurra (614, 615).\nLleva exactamente uno de `modify`, `instead` y `prevent`.",
       "type": "object",
       "properties": {
         "add_keywords": {
@@ -1780,6 +1780,24 @@
             "type": "string"
           }
         },
+        "amount": {
+          "description": "`EnterWithCounters`: cuántos contadores.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Amount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "counter": {
+          "description": "`EnterWithCounters`: tipo de contador.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
         "event": {
           "$ref": "#/$defs/Event"
         },
@@ -1794,6 +1812,13 @@
             }
           ]
         },
+        "instead": {
+          "description": "Sustituye el evento por estos efectos (solo `MoveZone` de sí mismo).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Effect"
+          }
+        },
         "max_mana_value": {
           "description": "`EnterAsCopy`: valor de maná máximo del objeto copiado.",
           "anyOf": [
@@ -1806,24 +1831,44 @@
           ]
         },
         "modify": {
-          "$ref": "#/$defs/ReplaceModify"
+          "description": "Modifica el evento (`EnterTapped`, `EnterWithCounters`…).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReplaceModify"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "optional": {
           "description": "«Puedes»: el jugador decide si se aplica.",
+          "type": "boolean"
+        },
+        "prevent": {
+          "description": "Previene el evento (615).",
           "type": "boolean"
         }
       },
       "additionalProperties": false,
       "required": [
-        "event",
-        "modify"
+        "event"
       ]
     },
     "ReplaceModify": {
-      "type": "string",
-      "enum": [
-        "EnterTapped",
-        "EnterAsCopy"
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "EnterTapped",
+            "EnterAsCopy"
+          ]
+        },
+        {
+          "description": "Entra con contadores (`counter`, `amount`).",
+          "type": "string",
+          "const": "EnterWithCounters"
+        }
       ]
     },
     "Supertype": {

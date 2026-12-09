@@ -23,7 +23,7 @@ impl Block for MoveZone {
         };
         let (owner, from) = (o.owner, o.zone);
         let new_object = ctx.fresh_id();
-        ctx.propose(Event::ZoneChange { object: p.target, new_object, owner, from: Some(from), to: p.to });
+        ctx.propose(Event::ZoneChange { object: p.target, new_object, owner, from: Some(from), to: p.to, tapped: false });
     }
 }
 
@@ -38,7 +38,7 @@ mod tests {
         let nuevo = g.next_object_id();
         assert_eq!(
             ejecutar::<MoveZone>(&g, &Params { target: 6, to: Zone::Exile }),
-            vec![Event::ZoneChange { object: 6, new_object: nuevo, owner: 1, from: Some(Zone::Library), to: Zone::Exile }]
+            vec![Event::ZoneChange { object: 6, new_object: nuevo, owner: 1, from: Some(Zone::Library), to: Zone::Exile, tapped: false }]
         );
     }
 

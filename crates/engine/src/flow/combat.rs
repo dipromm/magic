@@ -140,7 +140,7 @@ impl Game {
 
     /// 510.2: todo el daño de combate se hace a la vez.
     pub(super) fn combat_damage(&mut self) {
-        let fuerza = |g: &Game, id| g.info(id).and_then(|i| i.power).unwrap_or(0);
+        let fuerza = |g: &Game, id| g.power(id).unwrap_or(0);
         let mut danos = Vec::new();
         for (a, defensor) in self.attackers.clone() {
             if !self.state.exists(a) {
@@ -159,16 +159,7 @@ impl Game {
             if amount <= 0 {
                 continue;
             }
-            self.state.emit(Event::DamageDealt {
-                source,
-                target,
-                amount,
-                combat: true,
-            });
-            match target {
-                DamageTarget::Object(id) => self.state.add_damage(id, amount),
-                DamageTarget::Player(p) => self.state.change_life(p, -amount),
-            }
+            self.deal_damage_with_replacements(source, target, amount, true);
         }
     }
 }

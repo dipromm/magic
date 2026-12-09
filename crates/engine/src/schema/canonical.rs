@@ -188,12 +188,14 @@ pub(crate) fn walk_ability(ab: &mut Ability, base: &str, f: RefFn) {
             walk_effects(effects, &format!("{base}.effects"), false, f);
         }
         Ability::Static { replace, effects } => {
-            if let Some(Replace {
-                max_mana_value: Some(a),
-                ..
-            }) = replace
-            {
-                walk_amount(a, &format!("{base}.replace.max_mana_value"), false, f);
+            if let Some(r) = replace {
+                if let Some(a) = &mut r.max_mana_value {
+                    walk_amount(a, &format!("{base}.replace.max_mana_value"), false, f);
+                }
+                if let Some(a) = &mut r.amount {
+                    walk_amount(a, &format!("{base}.replace.amount"), false, f);
+                }
+                walk_effects(&mut r.instead, &format!("{base}.replace.instead"), false, f);
             }
             walk_effects(effects, &format!("{base}.effects"), false, f)
         }
@@ -429,6 +431,10 @@ fn canon_ability(ab: &mut Ability) {
         if let Some(a) = &mut r.max_mana_value {
             canon_amount(a);
         }
+        if let Some(a) = &mut r.amount {
+            canon_amount(a);
+        }
+        canon_effects(&mut r.instead);
         sort_dedup(&mut r.add_subtypes);
         sort_dedup(&mut r.add_keywords);
     }

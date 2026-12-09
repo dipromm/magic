@@ -9,6 +9,7 @@ use crate::mana::{mostrar_mana, Color};
 pub(crate) use rng::Rng;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub enum Zone {
@@ -66,6 +67,15 @@ pub struct GameState {
     tapped: BTreeSet<ObjectId>,
     /// Reserva de maná de cada jugador (106.4).
     pool: Vec<Vec<Color>>,
+    /// Contadores de cada objeto: nombre del contador -> cantidad (122).
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    counters: BTreeMap<ObjectId, BTreeMap<String, i32>>,
+    /// Índice de fuentes de estáticas: permanentes cuya carta tiene habilidades estáticas
+    /// de efecto continuo. Se deriva de la zona y de `static_cards`; no forma parte del estado.
+    #[serde(skip)]
+    static_index: BTreeSet<ObjectId>,
+    #[serde(skip)]
+    static_cards: Arc<BTreeSet<String>>,
 }
 
 impl GameState {
@@ -84,6 +94,9 @@ impl GameState {
             damage: BTreeMap::new(),
             tapped: BTreeSet::new(),
             pool: vec![Vec::new(); libraries.len()],
+            counters: BTreeMap::new(),
+            static_index: BTreeSet::new(),
+            static_cards: Arc::new(BTreeSet::new()),
         };
         for p in 0..g.players {
             for z in [Zone::Library, Zone::Hand, Zone::Graveyard] {
@@ -122,15 +135,28 @@ impl GameState {
 
     /// Mueve un objeto a otra zona de su propietario. Devuelve el id nuevo (400.7).
     pub fn move_object(&mut self, id: ObjectId, to: Zone) -> Result<ObjectId, StateError> {
+        self.move_object_tapped(id, to, false)
+    }
+
+    /// Como `move_object`; `tapped` es el reemplazo «entra girado» (614.1c).
+    pub(crate) fn move_object_tapped(
+        &mut self,
+        id: ObjectId,
+        to: Zone,
+        tapped: bool,
+    ) -> Result<ObjectId, StateError> {
         let old = self
             .objects
             .remove(&id)
             .ok_or(StateError::UnknownObject(id))?;
         self.damage.remove(&id);
         self.tapped.remove(&id);
+        self.counters.remove(&id);
+        self.static_index.remove(&id);
         let from_zone = self.zones.get_mut(&Self::key(old.zone, old.owner)).unwrap();
         from_zone.retain(|x| *x != id);
         let new_id = self.fresh_id();
+        let card = old.card.clone();
         self.objects.insert(
             new_id,
             Object {
@@ -149,7 +175,14 @@ impl GameState {
             owner: old.owner,
             from: Some(old.zone),
             to,
+            tapped,
         });
+        if tapped {
+            self.tapped.insert(new_id);
+        }
+        if to == Zone::Battlefield && self.has_statics(&card) {
+            self.static_index.insert(new_id);
+        }
         Ok(new_id)
     }
 
@@ -184,7 +217,47 @@ impl GameState {
             .get_mut(&Self::key(zone, player))
             .unwrap()
             .push(id);
+        if zone == Zone::Battlefield && self.has_statics(card) {
+            self.static_index.insert(id);
+        }
         id
+    }
+
+    /// Cartas con estáticas de efecto continuo: sus permanentes entran en el índice.
+    pub(crate) fn set_static_cards(&mut self, cards: Arc<BTreeSet<String>>) {
+        self.static_cards = cards;
+    }
+
+    fn has_statics(&self, card: &str) -> bool {
+        self.static_cards.contains(card)
+    }
+
+    /// Permanentes con estáticas, por id (el id crece con la entrada: es su marca de tiempo).
+    pub(crate) fn static_sources(&self) -> &BTreeSet<ObjectId> {
+        &self.static_index
+    }
+
+    /// Contadores de un objeto, por nombre.
+    pub fn counters(&self, id: ObjectId) -> Option<&BTreeMap<String, i32>> {
+        self.counters.get(&id)
+    }
+
+    /// Cuántos contadores de ese nombre tiene un objeto.
+    pub fn counter_count(&self, id: ObjectId, name: &str) -> i32 {
+        self.counters
+            .get(&id)
+            .and_then(|m| m.get(name))
+            .copied()
+            .unwrap_or(0)
+    }
+
+    pub(crate) fn add_counter(&mut self, id: ObjectId, name: &str, amount: i32) {
+        *self
+            .counters
+            .entry(id)
+            .or_default()
+            .entry(name.to_string())
+            .or_insert(0) += amount;
     }
 
     /// Fija la vida al montar la partida, sin evento.
@@ -313,6 +386,8 @@ impl GameState {
                 .retain(|x| *x != id);
             self.damage.remove(&id);
             self.tapped.remove(&id);
+            self.counters.remove(&id);
+            self.static_index.remove(&id);
         }
     }
 

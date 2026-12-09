@@ -309,13 +309,19 @@ F3_8 = [
 # Escenario de reglas que cerró F3-8 (vive en scenarios/rules).
 F3_8_REGLAS = ["r3_601_2h_payment_keeps_colored_source"]
 
+# Escenarios que cerró F3-9 (viven en scenarios/layers).
+F3_9 = [
+    "enters_tapped_614_1c_blossoming_sands", "enters_with_counters_614_1c",
+    "prevent_615_1_damage", "static_plus_eot_613_4c",
+]
+
 
 @pytest.mark.fast
 def test_catalogo_sin_rojos(cli):
     informe, _ = _ejecutar(cli, RAIZ / "scenarios")
     total = len(list((RAIZ / "scenarios").rglob("*.yaml")))
     assert informe["rojos"] == 0
-    assert informe["pendientes"] == total - len(F3_5) - len(F3_6) - len(F3_8) - len(F3_8_REGLAS)
+    assert informe["pendientes"] == total - len(F3_5) - len(F3_6) - len(F3_8) - len(F3_8_REGLAS) - len(F3_9)
 
 
 @pytest.mark.fast
@@ -344,4 +350,12 @@ def test_f3_8_regla_en_verde(cli):
     informe, _ = _ejecutar(cli, RAIZ / "scenarios" / "rules")
     estado = {Path(d["fichero"]).stem: d["estado"] for d in informe["detalle"]}
     for clave in F3_8_REGLAS:
+        assert estado.get(clave) == "verde", f"{clave}: {estado.get(clave)}"
+
+
+@pytest.mark.fast
+def test_f3_9_capas_en_verde(cli):
+    informe, _ = _ejecutar(cli, RAIZ / "scenarios" / "layers")
+    estado = {Path(d["fichero"]).stem: d["estado"] for d in informe["detalle"]}
+    for clave in F3_9:
         assert estado.get(clave) == "verde", f"{clave}: {estado.get(clave)}"

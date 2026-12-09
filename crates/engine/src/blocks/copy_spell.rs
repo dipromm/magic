@@ -27,6 +27,7 @@ impl Block for CopySpell {
             owner,
             from: None,
             to: Zone::Stack,
+            tapped: false,
         });
     }
 }
@@ -43,7 +44,7 @@ mod tests {
         let id = g.next_object_id();
         assert_eq!(
             ev,
-            vec![Event::ZoneChange { object: id, new_object: id, owner: 1, from: None, to: Zone::Stack }]
+            vec![Event::ZoneChange { object: id, new_object: id, owner: 1, from: None, to: Zone::Stack, tapped: false }]
         );
     }
 

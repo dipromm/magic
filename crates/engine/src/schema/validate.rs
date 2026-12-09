@@ -67,6 +67,30 @@ fn validate_ability(ab: &mut Ability, base: &str, out: &mut Vec<Issue>) {
         | Ability::Triggered { targets, .. } => targets.len(),
         _ => 0,
     };
+    if let Ability::Static {
+        replace: Some(r), ..
+    } = ab
+    {
+        let formas = usize::from(r.modify.is_some())
+            + usize::from(!r.instead.is_empty())
+            + usize::from(r.prevent);
+        if formas != 1 {
+            out.push(issue(
+                Level::Error,
+                &format!("{base}.replace"),
+                "un reemplazo lleva exactamente uno de `modify`, `instead` y `prevent`",
+            ));
+        }
+        if r.modify == Some(ReplaceModify::EnterWithCounters)
+            && (r.counter.is_none() || r.amount.is_none())
+        {
+            out.push(issue(
+                Level::Error,
+                &format!("{base}.replace"),
+                "`EnterWithCounters` necesita `counter` y `amount`",
+            ));
+        }
+    }
     let triggered = matches!(ab, Ability::Triggered { .. });
     let mut used = vec![false; n];
     walk_ability(ab, base, &mut |r, path, prior| {

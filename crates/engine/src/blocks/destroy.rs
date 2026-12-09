@@ -31,6 +31,7 @@ impl Block for Destroy {
             owner,
             from: Some(Zone::Battlefield),
             to: Zone::Graveyard,
+            tapped: false,
         });
     }
 }
@@ -51,9 +52,7 @@ mod tests {
                 object: c,
                 new_object: nuevo,
                 owner: 0,
-                from: Some(Zone::Battlefield),
-                to: Zone::Graveyard
-            }]
+                from: Some(Zone::Battlefield), to: Zone::Graveyard, tapped: false }]
         );
     }
 

@@ -5,6 +5,7 @@ use super::{illegal, Game, Illegal, Wait};
 use crate::block_api::{Block, BlockCtx, Continuous};
 use crate::blocks::{
     deal_damage::{self, DealDamage},
+    gain_life::{self, GainLife},
     grant_play::GrantPlay,
     look_at_top::{self, LookAtTop},
     modify_pt::ModifyPT,
@@ -89,7 +90,7 @@ impl Resolution {
     }
 }
 
-fn zona(z: schema::Zone) -> Zone {
+pub(crate) fn zona(z: schema::Zone) -> Zone {
     use schema::Zone as S;
     match z {
         S::Battlefield | S::Command => Zone::Battlefield,
@@ -275,11 +276,7 @@ impl Game {
                 });
                 let permanente = self.info(object).is_some_and(|i| i.is_permanent());
                 if permanente && !anulado {
-                    let nuevo = self
-                        .state
-                        .move_object(object, Zone::Battlefield)
-                        .expect("existe");
-                    self.entered.insert(nuevo, self.turn);
+                    self.move_with_replacements(object, Zone::Battlefield);
                 } else if let (Some(p), false) = (prog.and_then(|p| p.spell.clone()), anulado) {
                     let controller = self.state.object(object).map_or(0, |o| o.owner);
                     let mut res = Resolution::new(p, controller, object, targets, None);
@@ -456,6 +453,7 @@ impl Game {
                     affected: afectados,
                     kind: ContKind::PT(p, t),
                     expires_turn,
+                    timestamp: self.state.next_object_id(),
                 });
                 vec![]
             }
@@ -540,8 +538,22 @@ impl Game {
                     affected: vec![t],
                     kind: ContKind::GrantPlay(p),
                     expires_turn,
+                    timestamp: self.state.next_object_id(),
                 });
                 vec![]
+            }
+            Eff::GainLife { player, amount } => {
+                let Some(p) = self.ref_player(player, c) else {
+                    return vec![];
+                };
+                let n = self.amount(amount, c).unwrap_or(0) as i32;
+                self.run_block::<GainLife>(
+                    &gain_life::Params {
+                        player: p,
+                        amount: n,
+                    },
+                    c.source,
+                )
             }
             Eff::Unsupported(_) => vec![],
         }
@@ -556,20 +568,14 @@ impl Game {
         for ev in eventos {
             match ev {
                 Event::ZoneChange { object, to, .. } => {
-                    let nuevo = self.state.move_object(object, to).expect("existe");
-                    if to == Zone::Battlefield {
-                        self.entered.insert(nuevo, self.turn);
-                    }
-                    out.push(nuevo);
+                    out.extend(self.move_with_replacements(object, to));
                 }
                 Event::DamageDealt {
-                    target: DamageTarget::Object(o),
+                    source,
+                    target,
                     amount,
-                    ..
-                } => {
-                    self.state.add_damage(o, amount);
-                    self.state.emit(ev);
-                }
+                    combat,
+                } => self.deal_damage_with_replacements(source, target, amount, combat),
                 Event::LifeChanged { player, delta, .. } => self.state.change_life(player, delta),
                 Event::Revealed { ref cards, .. } => {
                     out.extend(cards.iter().copied());

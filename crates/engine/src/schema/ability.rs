@@ -49,14 +49,35 @@ pub struct Trigger {
 pub enum ReplaceModify {
     EnterTapped,
     EnterAsCopy,
+    /// Entra con contadores (`counter`, `amount`).
+    EnterWithCounters,
 }
 
-/// Efecto de reemplazo: modifica un evento antes de que ocurra.
+/// Efecto de reemplazo: transforma un evento antes de que ocurra (614, 615).
+/// Lleva exactamente uno de `modify`, `instead` y `prevent`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Replace {
     pub event: Event,
-    pub modify: ReplaceModify,
+    /// Modifica el evento (`EnterTapped`, `EnterWithCounters`…).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub modify: Option<ReplaceModify>,
+    /// Sustituye el evento por estos efectos (solo `MoveZone` de sí mismo).
+    #[serde(
+        default,
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "tracked_effects"
+    )]
+    pub instead: Vec<Effect>,
+    /// Previene el evento (615).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub prevent: bool,
+    /// `EnterWithCounters`: tipo de contador.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub counter: Option<String>,
+    /// `EnterWithCounters`: cuántos contadores.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub amount: Option<Amount>,
     /// «Puedes»: el jugador decide si se aplica.
     #[serde(default, skip_serializing_if = "is_false")]
     pub optional: bool,

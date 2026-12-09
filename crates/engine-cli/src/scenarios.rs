@@ -39,7 +39,9 @@ pub fn cmd(args: &[String]) -> i32 {
     }
     ficheros.sort();
     let cartas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cards");
-    let db = match CardDb::from_dir(&cartas) {
+    // Las cartas de prueba de los escenarios viven aparte de las 39 del set.
+    let pruebas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scenarios/fixtures/cards");
+    let db = match CardDb::from_dirs(&[&cartas, &pruebas]) {
         Ok(db) => db,
         Err(e) => {
             eprintln!("no se pueden cargar las cartas: {e}");
@@ -341,6 +343,9 @@ fn convertir(a: &Value, nombre: &str, jugadores: &[&str], refs: &Refs) -> Result
         "keep" => Action::Keep,
         "mulligan" => Action::Mulligan,
         "pass_priority" => Action::PassPriority,
+        "play_land" => Action::PlayLand {
+            card: objeto(&a["card"], refs)?,
+        },
         "put_on_bottom" => Action::PutOnBottom {
             count: a["count"].as_u64().unwrap_or(1) as usize,
             cards: match a.get("cards") {
@@ -513,6 +518,7 @@ mod tests {
             owner: 0,
             from: Some(Zone::Library),
             to: Zone::Hand,
+            tapped: false,
         }
     }
 

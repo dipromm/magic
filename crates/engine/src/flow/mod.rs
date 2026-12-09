@@ -9,7 +9,7 @@ mod sba;
 mod stack;
 mod steps;
 
-pub(crate) use stack::{Item, Resolution};
+pub(crate) use stack::{zona, Item, Resolution};
 
 pub use cards::{CardDb, CardInfo};
 
@@ -43,6 +43,10 @@ pub enum Action {
         targets: Vec<ObjectId>,
         /// Valor de X (0 si el coste no tiene X).
         x: u32,
+    },
+    /// Juega una tierra de la mano (305.1): no usa la pila.
+    PlayLand {
+        card: ObjectId,
     },
     /// Habilidad de maná de un permanente (605). Sin `color`, el primero de la habilidad.
     ActivateMana {
@@ -129,13 +133,19 @@ pub struct Game {
     /// Primer evento del registro que aún no se ha mirado en busca de disparos.
     pub(crate) log_cursor: usize,
     pub(crate) resolving: Option<Resolution>,
+    /// Reemplazos aplicados, en orden (`replacement`).
+    pub(crate) replacements_applied: Vec<crate::replacement::Applied>,
+    /// Turno en que el jugador activo jugó su tierra (305.2).
+    pub(crate) land_played: Option<u32>,
 }
 
 impl Game {
     fn build(seed: u64, libraries: Vec<Vec<String>>, cards: CardDb) -> Self {
         let n = libraries.len();
+        let mut state = GameState::new(seed, libraries);
+        state.set_static_cards(cards.lib().static_cards());
         Game {
-            state: GameState::new(seed, libraries),
+            state,
             cards,
             max_hand: 7,
             wait: Wait::Setup,
@@ -157,6 +167,8 @@ impl Game {
             attachments: BTreeMap::new(),
             log_cursor: 0,
             resolving: None,
+            replacements_applied: Vec::new(),
+            land_played: None,
         }
     }
 
@@ -245,7 +257,11 @@ impl Game {
                 &self.blocks,
                 &self.entered,
                 self.stack.len(),
-                self.effects.len()
+                (
+                    self.effects.len(),
+                    self.replacements_applied.len(),
+                    self.land_played
+                )
             )
         );
         self.state.digest_with(&flujo)
@@ -279,6 +295,7 @@ impl Game {
                 self.mulligan_action(player, action)
             }
             Action::PassPriority => self.pass_priority(player),
+            Action::PlayLand { card } => self.play_land(player, card),
             Action::CastSpell { spell, targets, x } => self.cast(player, spell, targets, x),
             Action::ActivateMana { source, color } => self.activate_mana(player, source, color),
             Action::DeclareAttackers { attackers } => self.declare_attackers(player, attackers),

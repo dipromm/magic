@@ -43,6 +43,9 @@ pub enum Event {
         #[serde(skip_serializing_if = "Option::is_none")]
         from: Option<Zone>,
         to: Zone,
+        /// Entra girado (un reemplazo, 614.1c).
+        #[serde(skip_serializing_if = "std::ops::Not::not")]
+        tapped: bool,
     },
     /// Una biblioteca se reordena (701.22).
     LibraryReordered { player: PlayerId, reason: String },

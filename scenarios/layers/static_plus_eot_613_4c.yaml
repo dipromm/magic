@@ -1,0 +1,23 @@
+rule: "613.4c"
+description: "A +2/+2 static and a +3/+3 until end of turn both apply: a 1/1 hits for 6."
+players: [alice, bob]
+start: {active_player: alice, step: DeclareAttackers}
+setup:
+  alice:
+    hand: ["Giant Growth"]
+    battlefield: ["Fecund Greenshell", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", {test_creature: "1/1"}]
+actions:
+  - {player: alice, action: declare_attackers, attackers: [{ref: "alice.battlefield[11]", attacked: bob}]}
+  - {player: alice, action: activate_ability, ability: mana, source: "alice.battlefield[1]"}
+  - {player: alice, action: cast_spell, spell: "alice.hand[0]", targets: ["alice.battlefield[11]"]}
+  - {player: alice, action: pass_priority}
+  - {player: bob, action: pass_priority}
+  - {player: alice, action: pass_priority}
+  - {player: bob, action: pass_priority}
+expect_events:
+  mode: subsequence
+  events:
+    - {type: ContinuousEffectStarted}
+    - {type: DamageDealt, source: "alice.battlefield[11]", target: bob, amount: 6, combat: true}
+expect_state:
+  bob: {life: 14}

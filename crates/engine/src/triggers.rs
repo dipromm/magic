@@ -24,6 +24,8 @@ pub struct ContEffect {
     pub affected: Vec<ObjectId>,
     pub kind: ContKind,
     pub expires_turn: Option<u32>,
+    /// Marca de tiempo (613.7): el siguiente id libre cuando nació el efecto.
+    pub timestamp: u64,
 }
 
 /// Habilidad disparada en la pila.
@@ -39,54 +41,13 @@ pub struct AbilityItem {
 }
 
 impl Game {
-    /// Fuerza actual: base más efectos continuos y estáticas activas (sin capas, F3-9).
+    /// Fuerza actual, con todas las capas (`layers`).
     pub fn power(&self, id: ObjectId) -> Option<i32> {
-        Some(self.info(id)?.power? + self.pt_bonus(id).0)
+        self.characteristics(id)?.power
     }
 
     pub fn toughness(&self, id: ObjectId) -> Option<i32> {
-        Some(self.info(id)?.toughness? + self.pt_bonus(id).1)
-    }
-
-    fn pt_bonus(&self, id: ObjectId) -> (i32, i32) {
-        let (mut p, mut t) = (0, 0);
-        for e in &self.effects {
-            if let ContKind::PT(a, b) = e.kind {
-                if e.affected.contains(&id) {
-                    p += a;
-                    t += b;
-                }
-            }
-        }
-        if self
-            .state
-            .object(id)
-            .is_some_and(|o| o.zone == Zone::Battlefield)
-        {
-            for &src in self.state.zone(Zone::Battlefield, None) {
-                let Some(prog) = self.prog(src) else { continue };
-                let owner = self.controller_of(src);
-                for s in &prog.statics {
-                    let c = Ctx {
-                        controller: owner,
-                        source: src,
-                        targets: &[],
-                        results: &[],
-                        event_object: None,
-                        each: None,
-                        done: false,
-                    };
-                    // `while`: se comprueba cada vez que se pregunta.
-                    if s.cond.as_ref().is_none_or(|k| self.cond(k, &c))
-                        && self.matches_filter(id, &s.affected, owner, src)
-                    {
-                        p += self.amount(&s.power, &c).unwrap_or(0) as i32;
-                        t += self.amount(&s.toughness, &c).unwrap_or(0) as i32;
-                    }
-                }
-            }
-        }
-        (p, t)
+        self.characteristics(id)?.toughness
     }
 
     pub(crate) fn has_grant(&self, player: PlayerId, obj: ObjectId) -> bool {
@@ -396,6 +357,7 @@ mod tests {
             affected: vec![nueva],
             kind: ContKind::PT(5, 0),
             expires_turn: None,
+            timestamp: g.state.next_object_id(),
         });
         let reveladas = |g: &Game| {
             g.state()

@@ -1,0 +1,17 @@
+rule: "615.1"
+description: "A prevention effect stops the damage a creature would deal."
+players: [alice, bob]
+start: {active_player: alice, step: DeclareAttackers}
+setup:
+  alice: {battlefield: ["Test Pacifist"]}
+actions:
+  - {player: alice, action: declare_attackers, attackers: [{ref: "alice.battlefield[0]", attacked: bob}]}
+  - {player: alice, action: pass_priority}
+  - {player: bob, action: pass_priority}
+expect_events:
+  mode: subsequence
+  events:
+    - {type: AttackerDeclared, controller: alice, attacked: bob}
+    - {type: StepBegins, step: CombatDamage}
+expect_state:
+  bob: {life: 20}
