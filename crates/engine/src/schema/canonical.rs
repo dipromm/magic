@@ -25,7 +25,12 @@ pub struct DiffEntry {
 pub(crate) type RefFn<'a> = &'a mut dyn FnMut(&mut Ref, &str, bool);
 
 fn walk_amount(a: &mut Amount, p: &str, prior: bool, f: RefFn) {
-    if let Amount::Expr(AmountExpr::Attribute { of, .. }) = a {
+    if let Amount::Expr(
+        AmountExpr::Attribute { of, .. }
+        | AmountExpr::Counters { of, .. }
+        | AmountExpr::ManaSpent { of },
+    ) = a
+    {
         f(of, &format!("{p}.of"), prior);
     }
 }
@@ -36,7 +41,13 @@ fn walk_condition(c: &mut Condition, p: &str, prior: bool, f: RefFn) {
             walk_amount(left, &format!("{p}.left"), prior, f);
             walk_amount(right, &format!("{p}.right"), prior, f);
         }
+        Condition::Done => {}
         Condition::Matches { target, .. } => f(target, &format!("{p}.target"), prior),
+        Condition::Any { conditions } | Condition::All { conditions } => {
+            for (i, c) in conditions.iter_mut().enumerate() {
+                walk_condition(c, &format!("{p}.conditions[{i}]"), prior, f);
+            }
+        }
     }
 }
 
@@ -48,9 +59,25 @@ fn walk_effects(effs: &mut [Effect], base: &str, prior: bool, f: RefFn) {
             walk_condition(c, &format!("{p}.condition"), pr, f);
         }
         match e {
-            Effect::ModifyPT { target, .. }
-            | Effect::SetPT { target, .. }
-            | Effect::AddKeyword { target, .. } => {
+            Effect::ModifyPT {
+                target,
+                power,
+                toughness,
+                ..
+            }
+            | Effect::SetPT {
+                target,
+                power,
+                toughness,
+                ..
+            } => {
+                if let Some(t) = target {
+                    f(t, &format!("{p}.target"), pr);
+                }
+                walk_amount(power, &format!("{p}.power"), pr, f);
+                walk_amount(toughness, &format!("{p}.toughness"), pr, f);
+            }
+            Effect::AddKeyword { target, .. } => {
                 if let Some(t) = target {
                     f(t, &format!("{p}.target"), pr);
                 }
@@ -76,7 +103,9 @@ fn walk_effects(effs: &mut [Effect], base: &str, prior: bool, f: RefFn) {
                 walk_amount(amount, &format!("{p}.amount"), pr, f);
             }
             Effect::AddCounter { target, count, .. } => {
-                f(target, &format!("{p}.target"), pr);
+                if let Some(t) = target {
+                    f(t, &format!("{p}.target"), pr);
+                }
                 walk_amount(count, &format!("{p}.count"), pr, f);
             }
             Effect::Attach { target, host, .. } => {
@@ -109,7 +138,12 @@ fn walk_effects(effs: &mut [Effect], base: &str, prior: bool, f: RefFn) {
                 f(player, &format!("{p}.player"), pr);
                 f(target, &format!("{p}.target"), pr);
             }
-            Effect::ReduceCost { amount, .. } => walk_amount(amount, &format!("{p}.amount"), pr, f),
+            Effect::ReduceCost { target, amount, .. } => {
+                if let Some(t) = target {
+                    f(t, &format!("{p}.target"), pr);
+                }
+                walk_amount(amount, &format!("{p}.amount"), pr, f)
+            }
             Effect::If {
                 test,
                 then,
@@ -153,7 +187,14 @@ pub(crate) fn walk_ability(ab: &mut Ability, base: &str, f: RefFn) {
             }
             walk_effects(effects, &format!("{base}.effects"), false, f);
         }
-        Ability::Static { effects, .. } => {
+        Ability::Static { replace, effects } => {
+            if let Some(Replace {
+                max_mana_value: Some(a),
+                ..
+            }) = replace
+            {
+                walk_amount(a, &format!("{base}.replace.max_mana_value"), false, f);
+            }
             walk_effects(effects, &format!("{base}.effects"), false, f)
         }
         Ability::Keyword { .. } => {}
@@ -193,6 +234,9 @@ fn canon_filter_lists(f: &mut Filter) {
     sort_dedup(&mut f.types);
     sort_dedup(&mut f.not_types);
     sort_dedup(&mut f.subtypes);
+    sort_dedup(&mut f.without_keywords);
+    f.any_of.iter_mut().for_each(canon_filter_lists);
+    sort_dedup(&mut f.any_of);
 }
 
 /// Filtros de objetivo, de recuento, de condición y de disparador: además de
@@ -203,10 +247,17 @@ fn canon_filter(f: &mut Filter) {
     if f.zone == Some(Zone::Battlefield) {
         f.zone = None;
     }
+    f.any_of.iter_mut().for_each(canon_filter);
+    sort_dedup(&mut f.any_of);
 }
 
 fn canon_amount(a: &mut Amount) {
-    if let Amount::Expr(AmountExpr::Count { filter }) = a {
+    if let Amount::Expr(
+        AmountExpr::Count { filter }
+        | AmountExpr::CastThisTurn { filter }
+        | AmountExpr::Sum { filter, .. },
+    ) = a
+    {
         canon_filter(filter);
     }
 }
@@ -217,7 +268,11 @@ fn canon_condition(c: &mut Condition) {
             canon_amount(left);
             canon_amount(right);
         }
+        Condition::Done => {}
         Condition::Matches { filter, .. } => canon_filter(filter),
+        Condition::Any { conditions } | Condition::All { conditions } => {
+            conditions.iter_mut().for_each(canon_condition)
+        }
     }
 }
 
@@ -227,20 +282,41 @@ fn canon_effects(effs: &mut [Effect]) {
             canon_condition(c);
         }
         match e {
-            Effect::ModifyPT { affected, .. }
-            | Effect::SetPT { affected, .. }
-            | Effect::AddKeyword { affected, .. } => {
+            Effect::ModifyPT {
+                affected,
+                power,
+                toughness,
+                ..
+            }
+            | Effect::SetPT {
+                affected,
+                power,
+                toughness,
+                ..
+            } => {
                 if let Some(f) = affected {
                     canon_filter(f);
                 }
+                canon_amount(power);
+                canon_amount(toughness);
+            }
+            Effect::AddKeyword {
+                affected: Some(f), ..
+            } => canon_filter(f),
+            Effect::AddCounter {
+                affected, count, ..
+            } => {
+                if let Some(f) = affected {
+                    canon_filter(f);
+                }
+                canon_amount(count);
             }
             Effect::AddMana { colors, .. } => sort_dedup(colors),
             Effect::RevealUntil { until, .. } => canon_filter_lists(until),
             Effect::DrawCards { count, .. }
             | Effect::Discard { count, .. }
             | Effect::Scry { count, .. }
-            | Effect::LookAtTop { count, .. }
-            | Effect::AddCounter { count, .. } => canon_amount(count),
+            | Effect::LookAtTop { count, .. } => canon_amount(count),
             Effect::GainLife { amount, .. } => canon_amount(amount),
             Effect::DealDamage { source, amount, .. } => {
                 canon_amount(amount);
@@ -251,7 +327,9 @@ fn canon_effects(effs: &mut [Effect]) {
             Effect::ReduceCost {
                 affected, amount, ..
             } => {
-                canon_filter(affected);
+                if let Some(f) = affected {
+                    canon_filter(f);
+                }
                 canon_amount(amount);
             }
             Effect::CreateToken { count, token, .. } => {
@@ -340,6 +418,19 @@ fn canon_ability(ab: &mut Ability) {
                 canon_condition(c);
             }
         }
+    }
+    if let Ability::Static {
+        replace: Some(r), ..
+    } = ab
+    {
+        if let Some(f) = &mut r.filter {
+            canon_filter(f);
+        }
+        if let Some(a) = &mut r.max_mana_value {
+            canon_amount(a);
+        }
+        sort_dedup(&mut r.add_subtypes);
+        sort_dedup(&mut r.add_keywords);
     }
     if let Some(effs) = effects_mut(ab) {
         canon_effects(effs);

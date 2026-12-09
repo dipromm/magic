@@ -1,6 +1,6 @@
 //! Piezas comunes: tipos, zonas, referencias, filtros, cantidades, condiciones, objetivos y costes.
 
-use super::{is_default, tracked_token_abilities};
+use super::{is_default, tracked_token_abilities, Keyword};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -54,7 +54,9 @@ pub enum Duration {
 }
 
 /// Referencia en minúscula: `self`, `you`, `opponent`, `it` (último objeto producido),
-/// `target.N` (objetivo N de la habilidad), `event.object`, `you.library.top`.
+/// `target.N` (objetivo N de la habilidad), `event.object` (en `DealsDamage`, el objeto dañado), `you.library.top`,
+/// `attached` (el objeto encantado o equipado por esta carta) e `it.rest`
+/// (los demás objetos que produjo el efecto previo, p. ej. los revelados que no son `it`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(transparent)]
 pub struct Ref(pub String);
@@ -80,6 +82,27 @@ pub struct Filter {
     /// Zona donde se buscan los objetos. Por defecto `Battlefield`; la forma canónica la omite.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub zone: Option<Zone>,
+    /// «Otro»: excluye al objeto fuente (`self`).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub other: bool,
+    /// Incluye a los jugadores como alternativa a `types` («cualquier objetivo»).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub player: bool,
+    /// Solo fichas.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub token: bool,
+    /// Objetos que no tienen ninguna de estas palabras clave.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub without_keywords: Vec<Keyword>,
+    /// Objetos con al menos un contador de este tipo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub counter: Option<String>,
+    /// Objetos que entraron al campo de batalla este turno.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub entered_this_turn: bool,
+    /// Alternativas: si no está vacía, el objeto debe cumplir además al menos una.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub any_of: Vec<Filter>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -97,6 +120,19 @@ pub enum AmountExpr {
     Attribute { attribute: Attribute, of: Ref },
     /// Número de objetos que cumplen el filtro.
     Count { filter: Filter },
+    /// El valor de X elegido al lanzar el hechizo o activar la habilidad.
+    X,
+    /// Suma de un atributo sobre los objetos que cumplen el filtro.
+    Sum {
+        attribute: Attribute,
+        filter: Filter,
+    },
+    /// Número de contadores de un tipo sobre un objeto referenciado.
+    Counters { counter: String, of: Ref },
+    /// Maná gastado en lanzar el objeto referenciado.
+    ManaSpent { of: Ref },
+    /// Hechizos que cumplen el filtro y has lanzado este turno (incluido el que se está lanzando).
+    CastThisTurn { filter: Filter },
 }
 
 /// Cantidad: un número fijo o una expresión.
@@ -130,6 +166,25 @@ pub enum Condition {
         target: Ref,
         filter: Filter,
     },
+    /// El efecto optativo anterior se llevó a cabo («si lo haces»).
+    Done,
+    /// Se cumple si se cumple alguna.
+    Any {
+        conditions: Vec<Condition>,
+    },
+    /// Se cumple si se cumplen todas.
+    All {
+        conditions: Vec<Condition>,
+    },
+}
+
+/// Posición al mover un objeto a la biblioteca.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+pub enum Position {
+    Top,
+    Bottom,
+    /// Al fondo, en orden aleatorio.
+    BottomRandom,
 }
 
 /// Objetivo de una habilidad; se referencia como `target.N` por su posición.

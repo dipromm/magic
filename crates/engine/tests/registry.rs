@@ -8,7 +8,7 @@ fn repo() -> String {
 #[test]
 fn registry_loads_repo_libraries() {
     let r = registry::load(&repo()).unwrap();
-    assert_eq!(r.keywords.len(), 9);
+    assert_eq!(r.keywords.len(), 10);
     assert_eq!(r.tokens.len(), 2);
     assert_eq!(RulePoint::ALL.len(), 11);
 }
@@ -22,6 +22,7 @@ fn every_keyword_has_expansion() {
         Keyword::Haste,
         Keyword::Vigilance,
         Keyword::Trample,
+        Keyword::FirstStrike,
         Keyword::Prowess,
         Keyword::Equip,
         Keyword::Enchant,

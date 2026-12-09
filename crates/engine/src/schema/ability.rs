@@ -1,6 +1,7 @@
 //! Los cinco tipos de habilidad.
 
-use super::{tracked_effects, Condition, CostPart, Effect, Filter, Ref, Target};
+use super::common::is_false;
+use super::{tracked_effects, Amount, Condition, CostPart, Effect, Filter, Ref, Target};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
@@ -22,6 +23,7 @@ pub enum Keyword {
     Haste,
     Vigilance,
     Trample,
+    FirstStrike,
     Prowess,
     Equip,
     Enchant,
@@ -55,9 +57,25 @@ pub enum ReplaceModify {
 pub struct Replace {
     pub event: Event,
     pub modify: ReplaceModify,
+    /// «Puedes»: el jugador decide si se aplica.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub optional: bool,
+    /// `EnterAsCopy`: filtro de los objetos que se pueden copiar.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<Filter>,
+    /// `EnterAsCopy`: valor de maná máximo del objeto copiado.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_mana_value: Option<Amount>,
+    /// `EnterAsCopy`: subtipos que se añaden a la copia.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub add_subtypes: Vec<String>,
+    /// `EnterAsCopy`: palabras clave que se añaden a la copia.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub add_keywords: Vec<Keyword>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[allow(clippy::large_enum_variant)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Ability {
     Spell {

@@ -1,0 +1,54 @@
+{
+  "name": "Sword of Vengeance",
+  "faces": [
+    {
+      "name": "Sword of Vengeance",
+      "mana_cost": "{3}",
+      "types": [
+        "Artifact"
+      ],
+      "subtypes": [
+        "Equipment"
+      ],
+      "oracle_text": "Equipped creature gets +2/+0 and has first strike, vigilance, trample, and haste.\nEquip {3}",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Equip",
+          "value": "{3}"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "ModifyPT",
+              "target": "attached",
+              "power": 2,
+              "toughness": 0
+            },
+            {
+              "do": "AddKeyword",
+              "target": "attached",
+              "keyword": "FirstStrike"
+            },
+            {
+              "do": "AddKeyword",
+              "target": "attached",
+              "keyword": "Vigilance"
+            },
+            {
+              "do": "AddKeyword",
+              "target": "attached",
+              "keyword": "Trample"
+            },
+            {
+              "do": "AddKeyword",
+              "target": "attached",
+              "keyword": "Haste"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

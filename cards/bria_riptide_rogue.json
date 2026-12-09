@@ -1,0 +1,75 @@
+{
+  "name": "Bria, Riptide Rogue",
+  "faces": [
+    {
+      "name": "Bria, Riptide Rogue",
+      "mana_cost": "{2}{U}{R}",
+      "supertypes": [
+        "Legendary"
+      ],
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Otter",
+        "Rogue"
+      ],
+      "power": 3,
+      "toughness": 3,
+      "oracle_text": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nOther creatures you control have prowess. (If a creature has multiple instances of prowess, each triggers separately.)\nWhenever you cast a noncreature spell, target creature you control can't be blocked this turn.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Prowess"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "AddKeyword",
+              "affected": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You",
+                "other": true
+              },
+              "keyword": "Prowess"
+            }
+          ]
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Cast",
+              "filter": {
+                "not_types": [
+                  "Creature"
+                ],
+                "controller": "You"
+              }
+            }
+          ],
+          "targets": [
+            {
+              "filter": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "CantBeBlocked",
+              "target": "target.0",
+              "duration": "EndOfTurn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

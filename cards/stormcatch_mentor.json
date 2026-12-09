@@ -1,0 +1,45 @@
+{
+  "name": "Stormcatch Mentor",
+  "faces": [
+    {
+      "name": "Stormcatch Mentor",
+      "mana_cost": "{U}{R}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Otter",
+        "Wizard"
+      ],
+      "power": 1,
+      "toughness": 1,
+      "oracle_text": "Haste\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nInstant and sorcery spells you cast cost {1} less to cast.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Haste"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "Prowess"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "ReduceCost",
+              "affected": {
+                "types": [
+                  "Instant",
+                  "Sorcery"
+                ],
+                "controller": "You"
+              },
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "name": "Warren Elder",
+  "faces": [
+    {
+      "name": "Warren Elder",
+      "mana_cost": "{1}{W}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Cleric",
+        "Rabbit"
+      ],
+      "power": 2,
+      "toughness": 2,
+      "oracle_text": "{3}{W}: Creatures you control get +1/+1 until end of turn.",
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            {
+              "type": "Mana",
+              "mana": "{3}{W}"
+            }
+          ],
+          "effects": [
+            {
+              "do": "ModifyPT",
+              "affected": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You"
+              },
+              "power": 1,
+              "toughness": 1,
+              "duration": "EndOfTurn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

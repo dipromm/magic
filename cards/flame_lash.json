@@ -1,0 +1,36 @@
+{
+  "name": "Flame Lash",
+  "faces": [
+    {
+      "name": "Flame Lash",
+      "mana_cost": "{3}{R}",
+      "types": [
+        "Instant"
+      ],
+      "oracle_text": "Flame Lash deals 4 damage to any target.",
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "filter": {
+                "types": [
+                  "Creature",
+                  "Planeswalker"
+                ],
+                "player": true
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "DealDamage",
+              "target": "target.0",
+              "amount": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "name": "Druid of the Spade",
+  "faces": [
+    {
+      "name": "Druid of the Spade",
+      "mana_cost": "{2}{G}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Druid",
+        "Rabbit"
+      ],
+      "power": 2,
+      "toughness": 3,
+      "oracle_text": "As long as you control a token, this creature gets +2/+0 and has trample.",
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "ModifyPT",
+              "condition": {
+                "type": "Compare",
+                "left": {
+                  "from": "Count",
+                  "filter": {
+                    "controller": "You",
+                    "token": true
+                  }
+                },
+                "op": "Ge",
+                "right": 1
+              },
+              "target": "self",
+              "power": 2,
+              "toughness": 0
+            },
+            {
+              "do": "AddKeyword",
+              "condition": {
+                "type": "Compare",
+                "left": {
+                  "from": "Count",
+                  "filter": {
+                    "controller": "You",
+                    "token": true
+                  }
+                },
+                "op": "Ge",
+                "right": 1
+              },
+              "target": "self",
+              "keyword": "Trample"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

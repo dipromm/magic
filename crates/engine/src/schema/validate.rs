@@ -73,7 +73,8 @@ fn validate_ability(ab: &mut Ability, base: &str, out: &mut Vec<Issue>) {
         let t = r.0.as_str();
         match t {
             "self" | "you" | "opponent" | "you.library.top" => {}
-            "it" => {
+            "attached" => {}
+            "it" | "it.rest" => {
                 if !prior {
                     out.push(issue(Level::Error, path, "`it` sin un efecto previo"));
                 }

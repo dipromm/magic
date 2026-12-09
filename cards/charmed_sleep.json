@@ -1,0 +1,47 @@
+{
+  "name": "Charmed Sleep",
+  "faces": [
+    {
+      "name": "Charmed Sleep",
+      "mana_cost": "{1}{U}{U}",
+      "types": [
+        "Enchantment"
+      ],
+      "subtypes": [
+        "Aura"
+      ],
+      "oracle_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature doesn't untap during its controller's untap step.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Enchant",
+          "value": "creature"
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "source": "self"
+            }
+          ],
+          "effects": [
+            {
+              "do": "Tap",
+              "target": "attached"
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "PreventUntap",
+              "target": "attached"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

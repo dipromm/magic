@@ -1,0 +1,37 @@
+{
+  "name": "Island",
+  "faces": [
+    {
+      "name": "Island",
+      "supertypes": [
+        "Basic"
+      ],
+      "types": [
+        "Land"
+      ],
+      "subtypes": [
+        "Island"
+      ],
+      "oracle_text": "({T}: Add {U}.)",
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            {
+              "type": "Tap"
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddMana",
+              "player": "you",
+              "colors": [
+                "U"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

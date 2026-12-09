@@ -1,0 +1,57 @@
+{
+  "name": "Clifftop Lookout",
+  "faces": [
+    {
+      "name": "Clifftop Lookout",
+      "mana_cost": "{2}{G}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Frog",
+        "Scout"
+      ],
+      "power": 1,
+      "toughness": 2,
+      "oracle_text": "Reach\nWhen this creature enters, reveal cards from the top of your library until you reveal a land card. Put that card onto the battlefield tapped and the rest on the bottom of your library in a random order.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Reach"
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "source": "self"
+            }
+          ],
+          "effects": [
+            {
+              "do": "RevealUntil",
+              "player": "you",
+              "until": {
+                "types": [
+                  "Land"
+                ]
+              }
+            },
+            {
+              "do": "MoveZone",
+              "target": "it",
+              "to": "Battlefield",
+              "tapped": true
+            },
+            {
+              "do": "MoveZone",
+              "target": "it.rest",
+              "to": "Library",
+              "position": "BottomRandom"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "name": "Swiftwater Cliffs",
+  "faces": [
+    {
+      "name": "Swiftwater Cliffs",
+      "types": [
+        "Land"
+      ],
+      "oracle_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {R}.",
+      "abilities": [
+        {
+          "kind": "static",
+          "replace": {
+            "event": "Enters",
+            "modify": "EnterTapped"
+          }
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "source": "self"
+            }
+          ],
+          "effects": [
+            {
+              "do": "GainLife",
+              "player": "you",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "kind": "activated",
+          "cost": [
+            {
+              "type": "Tap"
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddMana",
+              "player": "you",
+              "colors": [
+                "R",
+                "U"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

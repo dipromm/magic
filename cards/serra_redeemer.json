@@ -1,0 +1,58 @@
+{
+  "name": "Serra Redeemer",
+  "faces": [
+    {
+      "name": "Serra Redeemer",
+      "mana_cost": "{3}{W}{W}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Angel",
+        "Soldier"
+      ],
+      "power": 2,
+      "toughness": 4,
+      "oracle_text": "Flying\nWhenever another creature you control with power 2 or less enters, put two +1/+1 counters on that creature.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Flying"
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "filter": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You",
+                "other": true
+              },
+              "condition": {
+                "type": "Compare",
+                "left": {
+                  "from": "Attribute",
+                  "attribute": "Power",
+                  "of": "event.object"
+                },
+                "op": "Le",
+                "right": 2
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddCounter",
+              "target": "event.object",
+              "counter": "+1/+1",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

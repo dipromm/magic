@@ -1,0 +1,36 @@
+{
+  "name": "Giant Growth",
+  "faces": [
+    {
+      "name": "Giant Growth",
+      "mana_cost": "{G}",
+      "types": [
+        "Instant"
+      ],
+      "oracle_text": "Target creature gets +3/+3 until end of turn.",
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "filter": {
+                "types": [
+                  "Creature"
+                ]
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "ModifyPT",
+              "target": "target.0",
+              "power": 3,
+              "toughness": 3,
+              "duration": "EndOfTurn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

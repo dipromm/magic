@@ -1,0 +1,33 @@
+{
+  "name": "Quaketusk Boar",
+  "faces": [
+    {
+      "name": "Quaketusk Boar",
+      "mana_cost": "{3}{R}{R}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Boar",
+        "Elemental"
+      ],
+      "power": 5,
+      "toughness": 5,
+      "oracle_text": "Reach, trample, haste",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Reach"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "Trample"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "Haste"
+        }
+      ]
+    }
+  ]
+}

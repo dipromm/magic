@@ -1,0 +1,52 @@
+{
+  "name": "Pearl of Wisdom",
+  "faces": [
+    {
+      "name": "Pearl of Wisdom",
+      "mana_cost": "{2}{U}",
+      "types": [
+        "Sorcery"
+      ],
+      "oracle_text": "This spell costs {1} less to cast if you control an Otter.\nDraw two cards.",
+      "abilities": [
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "ReduceCost",
+              "condition": {
+                "type": "Compare",
+                "left": {
+                  "from": "Count",
+                  "filter": {
+                    "types": [
+                      "Creature"
+                    ],
+                    "subtypes": [
+                      "Otter"
+                    ],
+                    "controller": "You"
+                  }
+                },
+                "op": "Ge",
+                "right": 1
+              },
+              "target": "self",
+              "amount": 1
+            }
+          ]
+        },
+        {
+          "kind": "spell",
+          "effects": [
+            {
+              "do": "DrawCards",
+              "player": "you",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

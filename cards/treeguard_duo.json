@@ -1,0 +1,71 @@
+{
+  "name": "Treeguard Duo",
+  "faces": [
+    {
+      "name": "Treeguard Duo",
+      "mana_cost": "{3}{G}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Frog",
+        "Rabbit"
+      ],
+      "power": 3,
+      "toughness": 4,
+      "oracle_text": "When this creature enters, until end of turn, target creature you control gains vigilance and gets +X/+X, where X is the number of creatures you control.",
+      "abilities": [
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "source": "self"
+            }
+          ],
+          "targets": [
+            {
+              "filter": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddKeyword",
+              "target": "target.0",
+              "keyword": "Vigilance",
+              "duration": "EndOfTurn"
+            },
+            {
+              "do": "ModifyPT",
+              "target": "target.0",
+              "power": {
+                "from": "Count",
+                "filter": {
+                  "types": [
+                    "Creature"
+                  ],
+                  "controller": "You"
+                }
+              },
+              "toughness": {
+                "from": "Count",
+                "filter": {
+                  "types": [
+                    "Creature"
+                  ],
+                  "controller": "You"
+                }
+              },
+              "duration": "EndOfTurn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

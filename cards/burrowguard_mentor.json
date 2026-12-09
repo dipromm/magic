@@ -1,0 +1,50 @@
+{
+  "name": "Burrowguard Mentor",
+  "faces": [
+    {
+      "name": "Burrowguard Mentor",
+      "mana_cost": "{G}{W}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Rabbit",
+        "Soldier"
+      ],
+      "oracle_text": "Trample\nBurrowguard Mentor's power and toughness are each equal to the number of creatures you control.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Trample"
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "SetPT",
+              "target": "self",
+              "power": {
+                "from": "Count",
+                "filter": {
+                  "types": [
+                    "Creature"
+                  ],
+                  "controller": "You"
+                }
+              },
+              "toughness": {
+                "from": "Count",
+                "filter": {
+                  "types": [
+                    "Creature"
+                  ],
+                  "controller": "You"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

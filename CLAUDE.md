@@ -16,6 +16,7 @@ Mapa del proyecto. El detalle está en el [README](README.md); aquí solo lo que
 - `mesa/`: cliente Godot (`escenas/Mesa.tscn`). Habla con `motor_prueba/mesa_api.py`.
 - `crates/`: workspace de Rust: `engine` (biblioteca), `engine-py` (bindings PyO3, módulo `magic_engine`) y `engine-cli`.
 - `spec/`: vocabulario cerrado de eventos del motor (`events.yaml` y su `events.schema.json`), validado por `tests/test_spec_events.py`.
+- `cards/`: las 39 cartas en v2, generadas por `scripts/migrate_v1_v2.py` (`--check`); `cards/SIZES.md` compara tamaños con v1.
 - `scenarios/`: tests de reglas como datos (YAML), con esquema en `spec/scenario.schema.json`.
 - `tests/`: tests de la configuración de Claude Code (`test_claude_guardrails.py`) y de la skill `mtg-rules`.
 - `.claude/`: `settings.json` (permisos: `ask` y `deny` de git y lectura de `.env`) y `skills/mtg-rules/` (busca una regla del reglamento por número).

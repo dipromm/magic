@@ -1,0 +1,47 @@
+{
+  "name": "Coruscation Mage",
+  "faces": [
+    {
+      "name": "Coruscation Mage",
+      "mana_cost": "{1}{R}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Otter",
+        "Wizard"
+      ],
+      "power": 2,
+      "toughness": 2,
+      "oracle_text": "Offspring {2} (You may pay an additional {2} as you cast this spell. If you do, when this creature enters, create a 1/1 token copy of it.)\nWhenever you cast a noncreature spell, this creature deals 1 damage to each opponent.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Offspring",
+          "value": "{2}"
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Cast",
+              "filter": {
+                "not_types": [
+                  "Creature"
+                ],
+                "controller": "You"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "DealDamage",
+              "target": "opponent",
+              "amount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

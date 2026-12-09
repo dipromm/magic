@@ -1,0 +1,49 @@
+{
+  "name": "Colossification",
+  "faces": [
+    {
+      "name": "Colossification",
+      "mana_cost": "{5}{G}{G}",
+      "types": [
+        "Enchantment"
+      ],
+      "subtypes": [
+        "Aura"
+      ],
+      "oracle_text": "Enchant creature\nWhen this Aura enters, tap enchanted creature.\nEnchanted creature gets +20/+20.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Enchant",
+          "value": "creature"
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "source": "self"
+            }
+          ],
+          "effects": [
+            {
+              "do": "Tap",
+              "target": "attached"
+            }
+          ]
+        },
+        {
+          "kind": "static",
+          "effects": [
+            {
+              "do": "ModifyPT",
+              "target": "attached",
+              "power": 20,
+              "toughness": 20
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "Bellowing Crier",
+  "faces": [
+    {
+      "name": "Bellowing Crier",
+      "mana_cost": "{1}{U}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Advisor",
+        "Frog"
+      ],
+      "power": 2,
+      "toughness": 1,
+      "oracle_text": "When this creature enters, draw a card, then discard a card.",
+      "abilities": [
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "source": "self"
+            }
+          ],
+          "effects": [
+            {
+              "do": "DrawCards",
+              "player": "you",
+              "count": 1
+            },
+            {
+              "do": "Discard",
+              "player": "you",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

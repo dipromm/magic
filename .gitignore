@@ -60,6 +60,7 @@ pip-wheel-metadata/
 !mesa/cartas/_fichas.json
 !spec/*.json
 !schema/*.json
+!cards/*.json
 !crates/engine/tests/examples/*.json
 !crates/engine/tests/variants/*.json
 !.claude/settings.json

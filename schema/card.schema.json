@@ -227,6 +227,100 @@
             "from",
             "filter"
           ]
+        },
+        {
+          "description": "El valor de X elegido al lanzar el hechizo o activar la habilidad.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "const": "X"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "from"
+          ]
+        },
+        {
+          "description": "Suma de un atributo sobre los objetos que cumplen el filtro.",
+          "type": "object",
+          "properties": {
+            "attribute": {
+              "$ref": "#/$defs/Attribute"
+            },
+            "filter": {
+              "$ref": "#/$defs/Filter"
+            },
+            "from": {
+              "type": "string",
+              "const": "Sum"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "attribute",
+            "filter"
+          ]
+        },
+        {
+          "description": "Número de contadores de un tipo sobre un objeto referenciado.",
+          "type": "object",
+          "properties": {
+            "counter": {
+              "type": "string"
+            },
+            "from": {
+              "type": "string",
+              "const": "Counters"
+            },
+            "of": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "counter",
+            "of"
+          ]
+        },
+        {
+          "description": "Maná gastado en lanzar el objeto referenciado.",
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "const": "ManaSpent"
+            },
+            "of": {
+              "$ref": "#/$defs/Ref"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "of"
+          ]
+        },
+        {
+          "description": "Hechizos que cumplen el filtro y has lanzado este turno (incluido el que se está lanzando).",
+          "type": "object",
+          "properties": {
+            "filter": {
+              "$ref": "#/$defs/Filter"
+            },
+            "from": {
+              "type": "string",
+              "const": "CastThisTurn"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "filter"
+          ]
         }
       ]
     },
@@ -311,6 +405,62 @@
             "type",
             "target",
             "filter"
+          ]
+        },
+        {
+          "description": "El efecto optativo anterior se llevó a cabo («si lo haces»).",
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "Done"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type"
+          ]
+        },
+        {
+          "description": "Se cumple si se cumple alguna.",
+          "type": "object",
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "Any"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "conditions"
+          ]
+        },
+        {
+          "description": "Se cumple si se cumplen todas.",
+          "type": "object",
+          "properties": {
+            "conditions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Condition"
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "All"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "conditions"
           ]
         }
       ]
@@ -426,8 +576,7 @@
               "type": "boolean"
             },
             "power": {
-              "type": "integer",
-              "format": "int32"
+              "$ref": "#/$defs/Amount"
             },
             "target": {
               "anyOf": [
@@ -440,8 +589,7 @@
               ]
             },
             "toughness": {
-              "type": "integer",
-              "format": "int32"
+              "$ref": "#/$defs/Amount"
             }
           },
           "additionalProperties": false,
@@ -492,8 +640,7 @@
               "type": "boolean"
             },
             "power": {
-              "type": "integer",
-              "format": "int32"
+              "$ref": "#/$defs/Amount"
             },
             "target": {
               "anyOf": [
@@ -506,8 +653,7 @@
               ]
             },
             "toughness": {
-              "type": "integer",
-              "format": "int32"
+              "$ref": "#/$defs/Amount"
             }
           },
           "additionalProperties": false,
@@ -903,6 +1049,16 @@
         {
           "type": "object",
           "properties": {
+            "affected": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Filter"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "condition": {
               "anyOf": [
                 {
@@ -927,13 +1083,19 @@
               "type": "boolean"
             },
             "target": {
-              "$ref": "#/$defs/Ref"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "additionalProperties": false,
           "required": [
             "do",
-            "target",
             "counter",
             "count"
           ]
@@ -957,6 +1119,17 @@
             },
             "optional": {
               "type": "boolean"
+            },
+            "position": {
+              "description": "Solo con `to: Library`.",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Position"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "tapped": {
               "type": "boolean"
@@ -1264,7 +1437,14 @@
           "type": "object",
           "properties": {
             "affected": {
-              "$ref": "#/$defs/Filter"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Filter"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "amount": {
               "$ref": "#/$defs/Amount"
@@ -1285,12 +1465,21 @@
             },
             "optional": {
               "type": "boolean"
+            },
+            "target": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Ref"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "additionalProperties": false,
           "required": [
             "do",
-            "affected",
             "amount"
           ]
         },
@@ -1420,6 +1609,13 @@
       "description": "Filtro de objetos. `types` es una lista de alternativas (cualquiera de ellos).",
       "type": "object",
       "properties": {
+        "any_of": {
+          "description": "Alternativas: si no está vacía, el objeto debe cumplir además al menos una.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Filter"
+          }
+        },
         "controller": {
           "anyOf": [
             {
@@ -1430,11 +1626,30 @@
             }
           ]
         },
+        "counter": {
+          "description": "Objetos con al menos un contador de este tipo.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entered_this_turn": {
+          "description": "Objetos que entraron al campo de batalla este turno.",
+          "type": "boolean"
+        },
         "not_types": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CardType"
           }
+        },
+        "other": {
+          "description": "«Otro»: excluye al objeto fuente (`self`).",
+          "type": "boolean"
+        },
+        "player": {
+          "description": "Incluye a los jugadores como alternativa a `types` («cualquier objetivo»).",
+          "type": "boolean"
         },
         "subtypes": {
           "type": "array",
@@ -1442,10 +1657,21 @@
             "type": "string"
           }
         },
+        "token": {
+          "description": "Solo fichas.",
+          "type": "boolean"
+        },
         "types": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/CardType"
+          }
+        },
+        "without_keywords": {
+          "description": "Objetos que no tienen ninguna de estas palabras clave.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Keyword"
           }
         },
         "zone": {
@@ -1470,6 +1696,7 @@
         "Haste",
         "Vigilance",
         "Trample",
+        "FirstStrike",
         "Prowess",
         "Equip",
         "Enchant",
@@ -1498,19 +1725,76 @@
         "Le"
       ]
     },
+    "Position": {
+      "description": "Posición al mover un objeto a la biblioteca.",
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "Top",
+            "Bottom"
+          ]
+        },
+        {
+          "description": "Al fondo, en orden aleatorio.",
+          "type": "string",
+          "const": "BottomRandom"
+        }
+      ]
+    },
     "Ref": {
-      "description": "Referencia en minúscula: `self`, `you`, `opponent`, `it` (último objeto producido),\n`target.N` (objetivo N de la habilidad), `event.object`, `you.library.top`.",
+      "description": "Referencia en minúscula: `self`, `you`, `opponent`, `it` (último objeto producido),\n`target.N` (objetivo N de la habilidad), `event.object` (en `DealsDamage`, el objeto dañado), `you.library.top`,\n`attached` (el objeto encantado o equipado por esta carta) e `it.rest`\n(los demás objetos que produjo el efecto previo, p. ej. los revelados que no son `it`).",
       "type": "string"
     },
     "Replace": {
       "description": "Efecto de reemplazo: modifica un evento antes de que ocurra.",
       "type": "object",
       "properties": {
+        "add_keywords": {
+          "description": "`EnterAsCopy`: palabras clave que se añaden a la copia.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Keyword"
+          }
+        },
+        "add_subtypes": {
+          "description": "`EnterAsCopy`: subtipos que se añaden a la copia.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "event": {
           "$ref": "#/$defs/Event"
         },
+        "filter": {
+          "description": "`EnterAsCopy`: filtro de los objetos que se pueden copiar.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Filter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_mana_value": {
+          "description": "`EnterAsCopy`: valor de maná máximo del objeto copiado.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Amount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "modify": {
           "$ref": "#/$defs/ReplaceModify"
+        },
+        "optional": {
+          "description": "«Puedes»: el jugador decide si se aplica.",
+          "type": "boolean"
         }
       },
       "additionalProperties": false,

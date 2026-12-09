@@ -52,7 +52,7 @@ fn diff_reports_paths() {
     let mut d = c.clone();
     if let engine::schema::Ability::Spell { effects, .. } = &mut d.faces[0].abilities[0] {
         if let engine::schema::Effect::ModifyPT { power, .. } = &mut effects[0] {
-            *power = 3;
+            *power = engine::schema::Amount::Fixed(3);
         }
     }
     let out = diff(&c, &d);

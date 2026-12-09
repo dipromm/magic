@@ -3,8 +3,8 @@
 
 use super::common::is_false;
 use super::{
-    tracked_otherwise, tracked_then, Amount, Color, Condition, Duration, Filter, Keyword, Ref,
-    TokenDef, Zone,
+    tracked_otherwise, tracked_then, Amount, Color, Condition, Duration, Filter, Keyword, Position,
+    Ref, TokenDef, Zone,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -43,15 +43,15 @@ effects! {
     ModifyPT {
         #[serde(default, skip_serializing_if = "Option::is_none")] target: Option<Ref>,
         #[serde(default, skip_serializing_if = "Option::is_none")] affected: Option<Filter>,
-        power: i32,
-        toughness: i32,
+        power: Amount,
+        toughness: Amount,
         #[serde(default, skip_serializing_if = "Option::is_none")] duration: Option<Duration>,
     }
     SetPT {
         #[serde(default, skip_serializing_if = "Option::is_none")] target: Option<Ref>,
         #[serde(default, skip_serializing_if = "Option::is_none")] affected: Option<Filter>,
-        power: i32,
-        toughness: i32,
+        power: Amount,
+        toughness: Amount,
         #[serde(default, skip_serializing_if = "Option::is_none")] duration: Option<Duration>,
     }
     AddKeyword {
@@ -72,12 +72,20 @@ effects! {
     Scry { player: Ref, count: Amount }
     LookAtTop { player: Ref, count: Amount }
     RevealUntil { player: Ref, until: Filter }
-    AddCounter { target: Ref, counter: String, count: Amount }
+    AddCounter {
+        #[serde(default, skip_serializing_if = "Option::is_none")] target: Option<Ref>,
+        #[serde(default, skip_serializing_if = "Option::is_none")] affected: Option<Filter>,
+        counter: String,
+        count: Amount,
+    }
     MoveZone {
         target: Ref,
         to: Zone,
         #[serde(default, skip_serializing_if = "is_false")]
         tapped: bool,
+        /// Solo con `to: Library`.
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        position: Option<Position>,
     }
     Tap { target: Ref }
     Destroy { target: Ref }
@@ -92,7 +100,11 @@ effects! {
     CreateCopyToken { player: Ref, of: Ref }
     CopySpell { target: Ref }
     GrantPlay { player: Ref, target: Ref, duration: Duration }
-    ReduceCost { affected: Filter, amount: Amount }
+    ReduceCost {
+        #[serde(default, skip_serializing_if = "Option::is_none")] target: Option<Ref>,
+        #[serde(default, skip_serializing_if = "Option::is_none")] affected: Option<Filter>,
+        amount: Amount,
+    }
     /// Efectos según una condición evaluada al resolver.
     If {
         #[serde(rename = "if")]

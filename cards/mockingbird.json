@@ -1,0 +1,48 @@
+{
+  "name": "Mockingbird",
+  "faces": [
+    {
+      "name": "Mockingbird",
+      "mana_cost": "{X}{U}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Bard",
+        "Bird"
+      ],
+      "power": 1,
+      "toughness": 1,
+      "oracle_text": "Flying\nYou may have this creature enter as a copy of any creature on the battlefield with mana value less than or equal to the amount of mana spent to cast this creature, except it's a Bird in addition to its other types and it has flying.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Flying"
+        },
+        {
+          "kind": "static",
+          "replace": {
+            "event": "Enters",
+            "modify": "EnterAsCopy",
+            "optional": true,
+            "filter": {
+              "types": [
+                "Creature"
+              ]
+            },
+            "max_mana_value": {
+              "from": "ManaSpent",
+              "of": "self"
+            },
+            "add_subtypes": [
+              "Bird"
+            ],
+            "add_keywords": [
+              "Flying"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

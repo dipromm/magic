@@ -1,0 +1,27 @@
+{
+  "name": "Mind Spring",
+  "faces": [
+    {
+      "name": "Mind Spring",
+      "mana_cost": "{X}{U}{U}",
+      "types": [
+        "Sorcery"
+      ],
+      "oracle_text": "Draw X cards.",
+      "abilities": [
+        {
+          "kind": "spell",
+          "effects": [
+            {
+              "do": "DrawCards",
+              "player": "you",
+              "count": {
+                "from": "X"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

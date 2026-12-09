@@ -1,0 +1,37 @@
+{
+  "name": "Mountain",
+  "faces": [
+    {
+      "name": "Mountain",
+      "supertypes": [
+        "Basic"
+      ],
+      "types": [
+        "Land"
+      ],
+      "subtypes": [
+        "Mountain"
+      ],
+      "oracle_text": "({T}: Add {R}.)",
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            {
+              "type": "Tap"
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddMana",
+              "player": "you",
+              "colors": [
+                "R"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

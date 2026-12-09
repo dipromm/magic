@@ -1,0 +1,55 @@
+{
+  "name": "Pileated Provisioner",
+  "faces": [
+    {
+      "name": "Pileated Provisioner",
+      "mana_cost": "{4}{W}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Bird",
+        "Scout"
+      ],
+      "power": 3,
+      "toughness": 4,
+      "oracle_text": "Flying\nWhen this creature enters, put a +1/+1 counter on target creature you control without flying.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Flying"
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Enters",
+              "source": "self"
+            }
+          ],
+          "targets": [
+            {
+              "filter": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You",
+                "without_keywords": [
+                  "Flying"
+                ]
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddCounter",
+              "target": "target.0",
+              "counter": "+1/+1",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

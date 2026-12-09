@@ -1,0 +1,58 @@
+{
+  "name": "Repel Calamity",
+  "faces": [
+    {
+      "name": "Repel Calamity",
+      "mana_cost": "{1}{W}",
+      "types": [
+        "Instant"
+      ],
+      "oracle_text": "Destroy target creature with power or toughness 4 or greater.",
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "filter": {
+                "types": [
+                  "Creature"
+                ]
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "Destroy",
+              "condition": {
+                "type": "Any",
+                "conditions": [
+                  {
+                    "type": "Compare",
+                    "left": {
+                      "from": "Attribute",
+                      "attribute": "Power",
+                      "of": "target.0"
+                    },
+                    "op": "Ge",
+                    "right": 4
+                  },
+                  {
+                    "type": "Compare",
+                    "left": {
+                      "from": "Attribute",
+                      "attribute": "Toughness",
+                      "of": "target.0"
+                    },
+                    "op": "Ge",
+                    "right": 4
+                  }
+                ]
+              },
+              "target": "target.0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

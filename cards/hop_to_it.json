@@ -1,0 +1,38 @@
+{
+  "name": "Hop to It",
+  "faces": [
+    {
+      "name": "Hop to It",
+      "mana_cost": "{2}{W}",
+      "types": [
+        "Sorcery"
+      ],
+      "oracle_text": "Create three 1/1 white Rabbit creature tokens.",
+      "abilities": [
+        {
+          "kind": "spell",
+          "effects": [
+            {
+              "do": "CreateToken",
+              "player": "you",
+              "count": 3,
+              "token": {
+                "power": 1,
+                "toughness": 1,
+                "colors": [
+                  "W"
+                ],
+                "types": [
+                  "Creature"
+                ],
+                "subtypes": [
+                  "Rabbit"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

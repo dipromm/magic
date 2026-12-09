@@ -1,0 +1,37 @@
+{
+  "name": "Forest",
+  "faces": [
+    {
+      "name": "Forest",
+      "supertypes": [
+        "Basic"
+      ],
+      "types": [
+        "Land"
+      ],
+      "subtypes": [
+        "Forest"
+      ],
+      "oracle_text": "({T}: Add {G}.)",
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            {
+              "type": "Tap"
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddMana",
+              "player": "you",
+              "colors": [
+                "G"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

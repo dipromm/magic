@@ -1,0 +1,54 @@
+{
+  "name": "Waterspout Warden",
+  "faces": [
+    {
+      "name": "Waterspout Warden",
+      "mana_cost": "{2}{U}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Frog",
+        "Soldier"
+      ],
+      "power": 3,
+      "toughness": 2,
+      "oracle_text": "Whenever this creature attacks, if another creature entered the battlefield under your control this turn, this creature gains flying until end of turn.",
+      "abilities": [
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Attacks",
+              "source": "self",
+              "condition": {
+                "type": "Compare",
+                "left": {
+                  "from": "Count",
+                  "filter": {
+                    "types": [
+                      "Creature"
+                    ],
+                    "controller": "You",
+                    "other": true,
+                    "entered_this_turn": true
+                  }
+                },
+                "op": "Ge",
+                "right": 1
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddKeyword",
+              "target": "self",
+              "keyword": "Flying",
+              "duration": "EndOfTurn"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

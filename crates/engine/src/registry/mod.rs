@@ -101,6 +101,7 @@ pub fn load(dir: &str) -> Result<Registry, String> {
         Keyword::Haste,
         Keyword::Vigilance,
         Keyword::Trample,
+        Keyword::FirstStrike,
         Keyword::Prowess,
         Keyword::Equip,
         Keyword::Enchant,

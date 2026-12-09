@@ -1,0 +1,85 @@
+{
+  "name": "Finneas, Ace Archer",
+  "faces": [
+    {
+      "name": "Finneas, Ace Archer",
+      "mana_cost": "{G}{W}",
+      "supertypes": [
+        "Legendary"
+      ],
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Archer",
+        "Rabbit"
+      ],
+      "power": 2,
+      "toughness": 2,
+      "oracle_text": "Reach, vigilance\nWhenever Finneas attacks, put a +1/+1 counter on each other creature you control that's a token or a Rabbit. Then if creatures you control have total power 10 or greater, draw a card.",
+      "abilities": [
+        {
+          "kind": "keyword",
+          "keyword": "Reach"
+        },
+        {
+          "kind": "keyword",
+          "keyword": "Vigilance"
+        },
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Attacks",
+              "source": "self"
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddCounter",
+              "affected": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You",
+                "other": true,
+                "any_of": [
+                  {
+                    "subtypes": [
+                      "Rabbit"
+                    ]
+                  },
+                  {
+                    "token": true
+                  }
+                ]
+              },
+              "counter": "+1/+1",
+              "count": 1
+            },
+            {
+              "do": "DrawCards",
+              "condition": {
+                "type": "Compare",
+                "left": {
+                  "from": "Sum",
+                  "attribute": "Power",
+                  "filter": {
+                    "types": [
+                      "Creature"
+                    ],
+                    "controller": "You"
+                  }
+                },
+                "op": "Ge",
+                "right": 10
+              },
+              "player": "you",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

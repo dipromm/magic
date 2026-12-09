@@ -15,6 +15,10 @@
   rule: "702.10"
   expansion:
     - {point: SummoningSickness, rule: "702.10b", text: "Ignora la restricción de atacar o girarse por entrar este turno."}
+- keyword: FirstStrike
+  rule: "702.7"
+  expansion:
+    - {point: CombatDamageStep, rule: "702.7b", text: "Reparte daño en un paso de daño de combate anterior al normal."}
 - keyword: Prowess
   rule: "702.108"
   expansion: []  # habilidad disparada (lanzar un hechizo no criatura); no decide ningún punto de regla

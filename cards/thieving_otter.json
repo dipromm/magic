@@ -1,0 +1,44 @@
+{
+  "name": "Thieving Otter",
+  "faces": [
+    {
+      "name": "Thieving Otter",
+      "mana_cost": "{2}{U}",
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Otter"
+      ],
+      "power": 2,
+      "toughness": 2,
+      "oracle_text": "Whenever this creature deals damage to an opponent, draw a card.",
+      "abilities": [
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "DealsDamage",
+              "source": "self",
+              "condition": {
+                "type": "Matches",
+                "target": "event.object",
+                "filter": {
+                  "controller": "Opponent",
+                  "player": true
+                }
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "DrawCards",
+              "player": "you",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

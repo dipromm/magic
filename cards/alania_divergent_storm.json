@@ -1,0 +1,149 @@
+{
+  "name": "Alania, Divergent Storm",
+  "faces": [
+    {
+      "name": "Alania, Divergent Storm",
+      "mana_cost": "{3}{U}{R}",
+      "supertypes": [
+        "Legendary"
+      ],
+      "types": [
+        "Creature"
+      ],
+      "subtypes": [
+        "Otter",
+        "Wizard"
+      ],
+      "power": 3,
+      "toughness": 5,
+      "oracle_text": "Whenever you cast a spell, if it's the first instant spell, the first sorcery spell, or the first Otter spell other than Alania you've cast this turn, you may have target opponent draw a card. If you do, copy that spell. You may choose new targets for the copy.",
+      "abilities": [
+        {
+          "kind": "triggered",
+          "triggers": [
+            {
+              "event": "Cast",
+              "filter": {
+                "controller": "You"
+              },
+              "condition": {
+                "type": "Any",
+                "conditions": [
+                  {
+                    "type": "All",
+                    "conditions": [
+                      {
+                        "type": "Matches",
+                        "target": "event.object",
+                        "filter": {
+                          "types": [
+                            "Instant"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "Compare",
+                        "left": {
+                          "from": "CastThisTurn",
+                          "filter": {
+                            "types": [
+                              "Instant"
+                            ],
+                            "controller": "You"
+                          }
+                        },
+                        "op": "Eq",
+                        "right": 1
+                      }
+                    ]
+                  },
+                  {
+                    "type": "All",
+                    "conditions": [
+                      {
+                        "type": "Matches",
+                        "target": "event.object",
+                        "filter": {
+                          "types": [
+                            "Sorcery"
+                          ]
+                        }
+                      },
+                      {
+                        "type": "Compare",
+                        "left": {
+                          "from": "CastThisTurn",
+                          "filter": {
+                            "types": [
+                              "Sorcery"
+                            ],
+                            "controller": "You"
+                          }
+                        },
+                        "op": "Eq",
+                        "right": 1
+                      }
+                    ]
+                  },
+                  {
+                    "type": "All",
+                    "conditions": [
+                      {
+                        "type": "Matches",
+                        "target": "event.object",
+                        "filter": {
+                          "subtypes": [
+                            "Otter"
+                          ],
+                          "other": true
+                        }
+                      },
+                      {
+                        "type": "Compare",
+                        "left": {
+                          "from": "CastThisTurn",
+                          "filter": {
+                            "subtypes": [
+                              "Otter"
+                            ],
+                            "controller": "You",
+                            "other": true
+                          }
+                        },
+                        "op": "Eq",
+                        "right": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "targets": [
+            {
+              "filter": {
+                "controller": "Opponent",
+                "player": true
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "DrawCards",
+              "optional": true,
+              "player": "target.0",
+              "count": 1
+            },
+            {
+              "do": "CopySpell",
+              "condition": {
+                "type": "Done"
+              },
+              "target": "event.object"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

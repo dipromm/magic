@@ -1,0 +1,37 @@
+{
+  "name": "Plains",
+  "faces": [
+    {
+      "name": "Plains",
+      "supertypes": [
+        "Basic"
+      ],
+      "types": [
+        "Land"
+      ],
+      "subtypes": [
+        "Plains"
+      ],
+      "oracle_text": "({T}: Add {W}.)",
+      "abilities": [
+        {
+          "kind": "activated",
+          "cost": [
+            {
+              "type": "Tap"
+            }
+          ],
+          "effects": [
+            {
+              "do": "AddMana",
+              "player": "you",
+              "colors": [
+                "W"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
