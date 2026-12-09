@@ -1,7 +1,6 @@
 rule: "117.4"
 description: "One round of passes resolves only the top object of the stack."
 players: ["alice", "bob"]
-pending: F3-5
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Giant Growth", "Giant Growth"], "battlefield": ["Forest", "Forest", {"test_creature": "2/2"}]}

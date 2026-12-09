@@ -1,7 +1,6 @@
 rule: "704.5a"
 description: A player at 1 life takes 1 combat damage and loses the game.
 players: [alice, bob]
-pending: F3-5
 start: {active_player: alice, step: DeclareAttackers}
 setup:
   alice:

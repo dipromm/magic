@@ -51,32 +51,16 @@ fn informe_verdes_rojos_pendientes() {
 
 #[test]
 fn rojo_no_soportado() {
-    for (accion, texto) in [
-        (
-            "actions: [{player: alice, action: pass_priority}]",
-            "pass_priority",
-        ),
-        (
-            "start: {active_player: alice, step: Upkeep}\nactions: []",
-            "start",
-        ),
-        ("actions: []\nexpect_state_extra: 1", "life"),
-    ] {
-        let extra = if texto == "life" {
-            "setup:\n  alice: {life: 5}\n"
-        } else {
-            "setup: {}\n"
-        };
+    for accion in ["activate_ability", "assign_combat_damage"] {
         let yaml = format!(
-            "rule: \"504.1\"\nplayers: [alice, bob]\n{extra}{}\nexpect_state:\n  alice: {{library: 0}}\n",
-            accion.replace("\nexpect_state_extra: 1", "")
+            "rule: \"504.1\"\nplayers: [alice, bob]\nsetup: {{}}\nactions: [{{player: alice, action: {accion}}}]\nexpect_state:\n  alice: {{library: 0}}\n"
         );
-        let d = dir(texto, &[("x.yaml", &yaml)]);
+        let d = dir(accion, &[("x.yaml", &yaml)]);
         let o = run(&["scenarios", d.to_str().unwrap()]);
-        assert_eq!(o.status.code(), Some(1), "{texto}");
+        assert_eq!(o.status.code(), Some(1), "{accion}");
         assert!(
-            salida(&o).contains(&format!("no soportado: {texto}")),
-            "{texto}: {}",
+            salida(&o).contains(&format!("no soportado: {accion}")),
+            "{accion}: {}",
             salida(&o)
         );
     }

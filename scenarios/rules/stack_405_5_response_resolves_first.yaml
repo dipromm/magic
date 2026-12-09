@@ -1,7 +1,6 @@
 rule: "405.5"
 description: "A response resolves before the spell it answers."
 players: ["alice", "bob"]
-pending: F3-5
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Flame Lash"], "battlefield": ["Mountain", "Mountain", "Mountain", "Mountain"]}

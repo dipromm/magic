@@ -271,12 +271,29 @@ def test_ejecutor_primer_evento(cli, tmp_path):
     assert "evento 0" in motivo and "ZoneChange" in motivo and "(ninguno)" in motivo
 
 
+F3_5 = [
+    "r1_103_8a", "r2_514_2", "stack_117_4", "stack_117_3b", "stack_117_3c", "stack_405_5",
+    "mulligan_103_5_one", "mulligan_103_5_two", "multi_117_3d", "504_1", "704_5a",
+    "cleanup_514_1", "cleanup_514_3",
+]
+
+
 @pytest.mark.fast
 def test_catalogo_sin_rojos(cli):
     informe, _ = _ejecutar(cli, RAIZ / "scenarios")
     total = len(list((RAIZ / "scenarios").rglob("*.yaml")))
     assert informe["rojos"] == 0
-    assert informe["pendientes"] == total
+    assert informe["pendientes"] == total - len(F3_5)
+
+
+@pytest.mark.fast
+def test_f3_5_en_verde(cli):
+    informe, _ = _ejecutar(cli, RAIZ / "scenarios")
+    estado = {Path(d["fichero"]).name: d["estado"] for d in informe["detalle"]}
+    for clave in F3_5:
+        asignados = [n for n in estado if n.startswith(clave)]
+        assert len(asignados) == 1, f"{clave}: {asignados}"
+        assert estado[asignados[0]] == "verde", f"{asignados[0]}: {estado[asignados[0]]}"
 
 
 @pytest.mark.fast

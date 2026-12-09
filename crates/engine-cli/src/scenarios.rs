@@ -1,9 +1,11 @@
 //! Ejecutor de escenarios YAML (`spec/scenario.schema.json`) contra el motor.
 //! Lo no soportado todavía es rojo explícito, salvo que lleve `pending: F3-x`.
 
-use engine::events::Event;
-use engine::state::{GameState, Zone};
+use engine::events::{Event, Step};
+use engine::flow::{Action, CardDb, Game};
+use engine::state::Zone;
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 pub enum Estado {
@@ -36,11 +38,19 @@ pub fn cmd(args: &[String]) -> i32 {
         recoger(&raiz, &mut ficheros);
     }
     ficheros.sort();
+    let cartas = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cards");
+    let db = match CardDb::from_dir(&cartas) {
+        Ok(db) => db,
+        Err(e) => {
+            eprintln!("no se pueden cargar las cartas: {e}");
+            return 2;
+        }
+    };
     let resultados: Vec<Resultado> = ficheros
         .iter()
         .map(|f| Resultado {
             fichero: f.display().to_string(),
-            estado: ejecutar_fichero(f),
+            estado: ejecutar_fichero(f, &db),
         })
         .collect();
     let cuenta = |f: fn(&Estado) -> bool| resultados.iter().filter(|r| f(&r.estado)).count();
@@ -103,7 +113,7 @@ fn recoger(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-fn ejecutar_fichero(f: &Path) -> Estado {
+fn ejecutar_fichero(f: &Path, db: &CardDb) -> Estado {
     let texto = match std::fs::read_to_string(f) {
         Ok(t) => t,
         Err(e) => return Estado::Rojo(format!("no se puede leer: {e}")),
@@ -115,7 +125,7 @@ fn ejecutar_fichero(f: &Path) -> Estado {
     if let Some(fase) = esc.get("pending").and_then(Value::as_str) {
         return Estado::Pendiente(fase.to_string());
     }
-    match ejecutar(&esc) {
+    match ejecutar(&esc, db) {
         Ok(()) => Estado::Verde,
         Err(m) => Estado::Rojo(m),
     }
@@ -132,7 +142,50 @@ fn nombre_carta(v: &Value) -> String {
     }
 }
 
-fn ejecutar(esc: &Value) -> Result<(), String> {
+type Refs = BTreeMap<String, Vec<u64>>;
+
+fn paso(nombre: &str) -> Result<Step, String> {
+    Ok(match nombre {
+        "Untap" => Step::Untap,
+        "Upkeep" => Step::Upkeep,
+        "Draw" => Step::Draw,
+        "PrecombatMain" => Step::PrecombatMain,
+        "BeginCombat" => Step::BeginCombat,
+        "DeclareAttackers" => Step::DeclareAttackers,
+        "DeclareBlockers" => Step::DeclareBlockers,
+        "CombatDamage" => Step::CombatDamage,
+        "EndCombat" => Step::EndCombat,
+        "PostcombatMain" => Step::PostcombatMain,
+        "End" => Step::End,
+        "Cleanup" => Step::Cleanup,
+        otro => return Err(format!("paso desconocido: {otro}")),
+    })
+}
+
+/// Cada referencia de `setup` con todas las encarnaciones que tuvo su objeto (400.7).
+fn encarnaciones(g: &Game, iniciales: &BTreeMap<String, u64>) -> Refs {
+    let mut siguiente = BTreeMap::new();
+    for e in g.state().log() {
+        if let Event::ZoneChange {
+            object, new_object, ..
+        } = e
+        {
+            siguiente.insert(*object, *new_object);
+        }
+    }
+    iniciales
+        .iter()
+        .map(|(nombre, ini)| {
+            let mut cadena = vec![*ini];
+            while let Some(n) = siguiente.get(cadena.last().unwrap()) {
+                cadena.push(*n);
+            }
+            (nombre.clone(), cadena)
+        })
+        .collect()
+}
+
+fn ejecutar(esc: &Value, db: &CardDb) -> Result<(), String> {
     let jugadores: Vec<&str> = esc["players"]
         .as_array()
         .ok_or("falta players")?
@@ -141,57 +194,92 @@ fn ejecutar(esc: &Value) -> Result<(), String> {
         .collect();
     let setup = esc.get("setup").and_then(Value::as_object);
     let expect_state = esc.get("expect_state").and_then(Value::as_object);
-
-    if esc.get("start").is_some() {
-        return Err("no soportado: start".into());
-    }
-    let usa_life = setup.is_some_and(|s| s.values().any(|p| p.get("life").is_some()))
-        || expect_state.is_some_and(|s| s.values().any(|p| p.get("life").is_some()));
-    if usa_life {
-        return Err("no soportado: life".into());
-    }
-    if let Some(a) = esc["actions"].as_array().and_then(|a| a.first()) {
-        return Err(format!(
-            "no soportado: {}",
-            a["action"].as_str().unwrap_or("?")
-        ));
-    }
-
-    // Montaje: todo entra en la biblioteca (mano y campo al final) y luego se mueve.
-    let mut bibliotecas = Vec::new();
-    let mut a_mover: Vec<(usize, Zone, usize)> = Vec::new(); // (jugador, zona, nº)
-    for (i, j) in jugadores.iter().enumerate() {
-        let ps = setup.and_then(|s| s.get(*j));
-        let lista = |k: &str| -> Vec<String> {
-            ps.and_then(|p| p.get(k))
-                .and_then(Value::as_array)
-                .map(|a| a.iter().map(nombre_carta).collect())
-                .unwrap_or_default()
-        };
-        let mut cartas = lista("library");
-        for (clave, zona) in [("hand", Zone::Hand), ("battlefield", Zone::Battlefield)] {
-            let c = lista(clave);
-            a_mover.push((i, zona, c.len()));
-            cartas.extend(c);
-        }
-        bibliotecas.push(cartas);
-    }
     for j in setup.into_iter().flat_map(|s| s.keys()) {
         if !jugadores.contains(&j.as_str()) {
             return Err(format!("setup: jugador desconocido {j}"));
         }
     }
-    let mut g = GameState::new(0, bibliotecas);
-    for (p, zona, n) in a_mover {
-        for _ in 0..n {
-            let id = *g.library(p).last().ok_or("setup incoherente")?;
-            g.move_object(id, zona).map_err(|e| format!("{e:?}"))?;
+    let nombres = |p: usize, k: &str| -> Vec<String> {
+        setup
+            .and_then(|s| s.get(jugadores[p]))
+            .and_then(|p| p.get(k))
+            .and_then(Value::as_array)
+            .map(|a| a.iter().map(nombre_carta).collect())
+            .unwrap_or_default()
+    };
+    let bibliotecas: Vec<Vec<String>> = (0..jugadores.len())
+        .map(|p| nombres(p, "library"))
+        .collect();
+    let mut g = match esc.get("start") {
+        Some(s) => {
+            let activo = s["active_player"].as_str().unwrap_or("");
+            let activo = jugadores
+                .iter()
+                .position(|j| *j == activo)
+                .ok_or(format!("start: jugador desconocido {activo}"))?;
+            Game::at_step(
+                0,
+                bibliotecas,
+                db.clone(),
+                activo,
+                paso(s["step"].as_str().unwrap_or(""))?,
+            )
+        }
+        None => Game::new(0, bibliotecas, db.clone()),
+    };
+    // Cada posición de `setup` guarda su id inicial; la referencia sigue al objeto (400.7).
+    let mut iniciales: BTreeMap<String, u64> = BTreeMap::new();
+    for (p, j) in jugadores.iter().enumerate() {
+        for (i, id) in g.state().library(p).iter().enumerate() {
+            iniciales.insert(format!("{j}.library[{i}]"), *id);
+        }
+        for (clave, zona) in [("hand", Zone::Hand), ("battlefield", Zone::Battlefield)] {
+            for (i, carta) in nombres(p, clave).iter().enumerate() {
+                let id = g.place(p, carta, zona);
+                iniciales.insert(format!("{j}.{clave}[{i}]"), id);
+            }
+        }
+        if let Some(v) = setup
+            .and_then(|s| s.get(*j))
+            .and_then(|p| p.get("life"))
+            .and_then(Value::as_i64)
+        {
+            g.set_life(p, v as i32);
         }
     }
-    let n_setup = g.log().len();
+    let acciones = esc["actions"].as_array().cloned().unwrap_or_default();
+    // Sin acciones solo se comprueba el montaje: la partida no llega a arrancar.
+    if !acciones.is_empty() {
+        g.begin();
+    }
+    for (i, a) in acciones.iter().enumerate() {
+        let nombre = a["action"].as_str().unwrap_or("?");
+        let jugador = a["player"].as_str().unwrap_or("");
+        let jugador = jugadores
+            .iter()
+            .position(|j| *j == jugador)
+            .ok_or(format!("acción {i}: jugador desconocido {jugador}"))?;
+        let refs = encarnaciones(&g, &iniciales);
+        let accion = convertir(a, nombre, &jugadores, &refs)
+            .map_err(|m| format!("acción {i} ({nombre}): {m}"))?;
+        let antes = g.digest();
+        let res = g.apply(jugador, accion);
+        if a["illegal"].as_bool() == Some(true) {
+            match res {
+                Ok(()) => return Err(format!("acción {i} ({nombre}): debía ser ilegal")),
+                Err(_) if g.digest() != antes => {
+                    return Err(format!("acción {i} ({nombre}): la ilegal cambió el estado"))
+                }
+                Err(_) => {}
+            }
+        } else if let Err(e) = res {
+            return Err(format!("acción {i} ({nombre}): ilegal: {}", e.0));
+        }
+    }
 
+    let refs = encarnaciones(&g, &iniciales);
     if let Some(exp) = esc.get("expect_events") {
-        comparar_eventos(exp, &g.log()[n_setup..], &jugadores)?;
+        comparar_eventos_con(exp, g.state().log(), &jugadores, &refs)?;
     }
     if let Some(exp) = expect_state {
         for (j, zonas) in exp {
@@ -199,6 +287,14 @@ fn ejecutar(esc: &Value) -> Result<(), String> {
                 .iter()
                 .position(|x| x == j)
                 .ok_or(format!("expect_state: jugador desconocido {j}"))?;
+            if let Some(esperado) = zonas.get("life").and_then(Value::as_i64) {
+                let real = i64::from(g.state().life(p));
+                if real != esperado {
+                    return Err(format!(
+                        "estado {j}.life: esperado {esperado}, obtenido {real}"
+                    ));
+                }
+            }
             for (clave, zona) in [
                 ("hand", Zone::Hand),
                 ("battlefield", Zone::Battlefield),
@@ -210,9 +306,10 @@ fn ejecutar(esc: &Value) -> Result<(), String> {
                     continue;
                 };
                 let real = g
+                    .state()
                     .zone(zona, Some(p))
                     .iter()
-                    .filter(|id| g.object(**id).is_some_and(|o| o.owner == p))
+                    .filter(|id| g.state().object(**id).is_some_and(|o| o.owner == p))
                     .count() as u64;
                 if real != esperado {
                     return Err(format!(
@@ -223,6 +320,74 @@ fn ejecutar(esc: &Value) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// Objeto vivo al que apunta una referencia `jugador.zona[i]`.
+fn objeto(v: &Value, refs: &Refs) -> Result<u64, String> {
+    let nombre = v.as_str().ok_or("referencia que no es texto")?;
+    refs.get(nombre)
+        .and_then(|c| c.last().copied())
+        .ok_or(format!("referencia desconocida {nombre}"))
+}
+
+fn objetos(v: &Value, refs: &Refs) -> Result<Vec<u64>, String> {
+    v.as_array()
+        .map(|a| a.iter().map(|x| objeto(x, refs)).collect())
+        .unwrap_or(Ok(vec![]))
+}
+
+fn convertir(a: &Value, nombre: &str, jugadores: &[&str], refs: &Refs) -> Result<Action, String> {
+    Ok(match nombre {
+        "keep" => Action::Keep,
+        "mulligan" => Action::Mulligan,
+        "pass_priority" => Action::PassPriority,
+        "put_on_bottom" => Action::PutOnBottom {
+            count: a["count"].as_u64().unwrap_or(1) as usize,
+            cards: match a.get("cards") {
+                Some(c) => Some(objetos(c, refs)?),
+                None => None,
+            },
+        },
+        "discard" => Action::Discard {
+            cards: objetos(&a["cards"], refs)?,
+        },
+        "cast_spell" => {
+            if a["targets"].as_array().is_some_and(|t| {
+                t.iter()
+                    .any(|x| x.as_str().is_some_and(|s| jugadores.contains(&s)))
+            }) {
+                return Err("no soportado: objetivo que es un jugador".into());
+            }
+            Action::CastSpell {
+                spell: objeto(&a["spell"], refs)?,
+                targets: objetos(&a["targets"], refs)?,
+            }
+        }
+        "declare_attackers" => {
+            let mut v = Vec::new();
+            for x in a["attackers"].as_array().cloned().unwrap_or_default() {
+                let atacado = match x.get("attacked").and_then(Value::as_str) {
+                    Some(n) => Some(
+                        jugadores
+                            .iter()
+                            .position(|j| *j == n)
+                            .ok_or(format!("jugador desconocido {n}"))?,
+                    ),
+                    None => None,
+                };
+                v.push((objeto(&x["ref"], refs)?, atacado));
+            }
+            Action::DeclareAttackers { attackers: v }
+        }
+        "declare_blockers" => {
+            let mut v = Vec::new();
+            for x in a["blockers"].as_array().cloned().unwrap_or_default() {
+                v.push((objeto(&x["ref"], refs)?, objeto(&x["blocking"], refs)?));
+            }
+            Action::DeclareBlockers { blockers: v }
+        }
+        otra => return Err(format!("no soportado: {otra}")),
+    })
 }
 
 /// Evento real como `{type, ...campos}`.
@@ -246,28 +411,43 @@ fn mostrar(r: &Value) -> String {
     format!("{tipo} {}", Value::Object(o))
 }
 
-/// El esperado solo compara sus campos; un jugador puede darse por nombre.
-fn coincide(esperado: &Value, real: &Value, jugadores: &[&str]) -> bool {
+/// El esperado solo compara sus campos; un jugador puede darse por nombre y un objeto
+/// por referencia (cualquiera de sus encarnaciones sirve).
+fn coincide(esperado: &Value, real: &Value, jugadores: &[&str], refs: &Refs) -> bool {
     let (Some(e), Some(r)) = (esperado.as_object(), real.as_object()) else {
         return false;
     };
     e.iter().all(|(k, v)| match (v, r.get(k)) {
-        (Value::String(s), Some(Value::Number(n))) => {
-            jugadores.iter().position(|j| j == s).map(|i| i as u64) == n.as_u64()
-        }
+        (Value::String(s), Some(Value::Number(n))) => match refs.get(s) {
+            Some(cadena) => n.as_u64().is_some_and(|n| cadena.contains(&n)),
+            None => jugadores.iter().position(|j| j == s).map(|i| i as u64) == n.as_u64(),
+        },
         (v, Some(x)) => v == x,
         (_, None) => false,
     })
 }
 
+#[cfg(test)]
 fn comparar_eventos(exp: &Value, log: &[Event], jugadores: &[&str]) -> Result<(), String> {
+    comparar_eventos_con(exp, log, jugadores, &Refs::new())
+}
+
+fn comparar_eventos_con(
+    exp: &Value,
+    log: &[Event],
+    jugadores: &[&str],
+    refs: &Refs,
+) -> Result<(), String> {
     let esperados = exp["events"].as_array().cloned().unwrap_or_default();
     let reales: Vec<Value> = log.iter().map(plano).collect();
     let tipo = |v: &Value| v["type"].as_str().unwrap_or("?").to_string();
     if exp["mode"] == "subsequence" {
         let mut pos = 0;
         for (i, e) in esperados.iter().enumerate() {
-            match reales[pos..].iter().position(|r| coincide(e, r, jugadores)) {
+            match reales[pos..]
+                .iter()
+                .position(|r| coincide(e, r, jugadores, refs))
+            {
                 Some(k) => pos += k + 1,
                 None => {
                     return Err(format!(
@@ -281,7 +461,7 @@ fn comparar_eventos(exp: &Value, log: &[Event], jugadores: &[&str]) -> Result<()
     }
     for i in 0..esperados.len().max(reales.len()) {
         match (esperados.get(i), reales.get(i)) {
-            (Some(e), Some(r)) if coincide(e, r, jugadores) => {}
+            (Some(e), Some(r)) if coincide(e, r, jugadores, refs) => {}
             (Some(e), r) => {
                 return Err(format!(
                     "evento {i}: esperado {}, obtenido {}",

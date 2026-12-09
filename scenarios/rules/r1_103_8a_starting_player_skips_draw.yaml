@@ -1,7 +1,6 @@
 rule: "103.8a"
 description: "R1: in a two-player game the starting player (first in players) skips the whole draw step of the first turn (614.10: no Draw step begins)."
 players: ["alice", "bob"]
-pending: F3-5
 setup:
   alice: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}
   bob: {"library": ["Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest", "Forest"]}

@@ -1,6 +1,7 @@
 //! Núcleo del motor (sin dependencias de Python).
 
 pub mod events;
+pub mod flow;
 pub mod registry;
 pub mod schema;
 pub mod state;

@@ -1,7 +1,6 @@
 rule: "117.3d"
 description: "With three players priority passes in turn order."
 players: ["alice", "bob", "carol"]
-pending: F3-5
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   carol: {"hand": ["Giant Growth"], "battlefield": ["Forest", {"test_creature": "2/2"}]}

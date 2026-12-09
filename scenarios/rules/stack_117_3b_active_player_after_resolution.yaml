@@ -1,7 +1,6 @@
 rule: "117.3b"
 description: "After a spell resolves the active player gets priority, even if the other player cast it."
 players: ["alice", "bob"]
-pending: F3-5
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   bob: {"hand": ["Giant Growth", "Giant Growth"], "battlefield": ["Forest", "Forest", {"test_creature": "2/2"}]}

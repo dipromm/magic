@@ -8,6 +8,31 @@ pub type ObjectId = u64;
 /// Índice de jugador.
 pub type PlayerId = usize;
 
+/// Pasos del turno (500.1), en orden.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+pub enum Step {
+    Untap,
+    Upkeep,
+    Draw,
+    PrecombatMain,
+    BeginCombat,
+    DeclareAttackers,
+    DeclareBlockers,
+    CombatDamage,
+    EndCombat,
+    PostcombatMain,
+    End,
+    Cleanup,
+}
+
+/// Destino de un daño: un jugador o un objeto. Se serializa como número.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(untagged)]
+pub enum DamageTarget {
+    Player(PlayerId),
+    Object(ObjectId),
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub enum Event {
     /// Un objeto cambia de zona; llega como objeto nuevo (400.7).
@@ -21,4 +46,61 @@ pub enum Event {
     },
     /// Una biblioteca se reordena (701.22).
     LibraryReordered { player: PlayerId, reason: String },
+    /// Empieza un paso del turno.
+    StepBegins { step: Step, active_player: PlayerId },
+    /// Un jugador pasa la prioridad (117.3d).
+    PriorityPassed { player: PlayerId },
+    /// Un jugador lanza un hechizo; `spell` es el objeto en la pila.
+    SpellCast {
+        player: PlayerId,
+        spell: ObjectId,
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        targets: Vec<ObjectId>,
+    },
+    /// El objeto del tope de la pila se resuelve (608.2).
+    Resolved { object: ObjectId, countered: bool },
+    /// Un jugador roba una carta (121.1).
+    CardDrawn {
+        player: PlayerId,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        card: Option<ObjectId>,
+    },
+    /// Se hace daño a una criatura o a un jugador (120.3).
+    DamageDealt {
+        source: ObjectId,
+        target: DamageTarget,
+        amount: i32,
+        combat: bool,
+    },
+    /// Se quita el daño marcado en la fase de limpieza (514.2).
+    DamageRemoved { object: ObjectId },
+    /// Una criatura es declarada atacante (508.1).
+    AttackerDeclared {
+        attacker: ObjectId,
+        controller: PlayerId,
+        attacked: PlayerId,
+    },
+    /// Una criatura es declarada bloqueadora (509.1).
+    BlockerDeclared {
+        blocker: ObjectId,
+        attacker: ObjectId,
+        controller: PlayerId,
+    },
+    /// Cambia el total de vida de un jugador (119.3).
+    LifeChanged {
+        player: PlayerId,
+        delta: i32,
+        new_total: i32,
+    },
+    /// Un jugador gira un permanente (701.26).
+    Tapped { object: ObjectId },
+    /// Un permanente se endereza (502.3).
+    Untapped { object: ObjectId },
+    /// Un jugador pierde la partida; sus objetos salen de ella (800.4a).
+    PlayerLost { player: PlayerId, reason: String },
+    /// La partida termina (104.1).
+    GameOver {
+        #[serde(skip_serializing_if = "Option::is_none")]
+        winner: Option<PlayerId>,
+    },
 }

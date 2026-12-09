@@ -7,7 +7,7 @@ mod rng;
 use crate::events::{Event, ObjectId, PlayerId};
 use rng::Rng;
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize)]
 pub enum Zone {
@@ -57,6 +57,12 @@ pub struct GameState {
     rng: Rng,
     log: Vec<Event>,
     next_id: ObjectId,
+    life: Vec<i32>,
+    lost: Vec<bool>,
+    /// Robó de una biblioteca vacía desde la última comprobación (704.5b).
+    drew_empty: Vec<bool>,
+    damage: BTreeMap<ObjectId, i32>,
+    tapped: BTreeSet<ObjectId>,
 }
 
 impl GameState {
@@ -69,6 +75,11 @@ impl GameState {
             rng: Rng::new(seed),
             log: Vec::new(),
             next_id: 1,
+            life: vec![20; libraries.len()],
+            lost: vec![false; libraries.len()],
+            drew_empty: vec![false; libraries.len()],
+            damage: BTreeMap::new(),
+            tapped: BTreeSet::new(),
         };
         for p in 0..g.players {
             for z in [Zone::Library, Zone::Hand, Zone::Graveyard] {
@@ -111,6 +122,8 @@ impl GameState {
             .objects
             .remove(&id)
             .ok_or(StateError::UnknownObject(id))?;
+        self.damage.remove(&id);
+        self.tapped.remove(&id);
         let from_zone = self.zones.get_mut(&Self::key(old.zone, old.owner)).unwrap();
         from_zone.retain(|x| *x != id);
         let new_id = self.fresh_id();
@@ -150,6 +163,125 @@ impl GameState {
             player,
             reason: "shuffle".to_string(),
         });
+    }
+
+    /// Coloca una carta en una zona al montar la partida, sin evento. Devuelve su id.
+    pub(crate) fn place(&mut self, player: PlayerId, card: &str, zone: Zone) -> ObjectId {
+        let id = self.fresh_id();
+        self.objects.insert(
+            id,
+            Object {
+                card: card.to_string(),
+                owner: player,
+                zone,
+            },
+        );
+        self.zones
+            .get_mut(&Self::key(zone, player))
+            .unwrap()
+            .push(id);
+        id
+    }
+
+    /// Fija la vida al montar la partida, sin evento.
+    pub(crate) fn set_life(&mut self, player: PlayerId, life: i32) {
+        self.life[player] = life;
+    }
+
+    pub fn life(&self, player: PlayerId) -> i32 {
+        self.life[player]
+    }
+
+    pub fn has_lost(&self, player: PlayerId) -> bool {
+        self.lost[player]
+    }
+
+    /// Daño marcado en un objeto.
+    pub fn damage(&self, id: ObjectId) -> i32 {
+        self.damage.get(&id).copied().unwrap_or(0)
+    }
+
+    pub fn is_tapped(&self, id: ObjectId) -> bool {
+        self.tapped.contains(&id)
+    }
+
+    pub(crate) fn emit(&mut self, e: Event) {
+        self.log.push(e);
+    }
+
+    pub(crate) fn add_damage(&mut self, id: ObjectId, amount: i32) {
+        *self.damage.entry(id).or_insert(0) += amount;
+    }
+
+    /// Quita todo el daño marcado; devuelve los objetos que lo tenían, en orden de id.
+    pub(crate) fn clear_damage(&mut self) -> Vec<ObjectId> {
+        let ids: Vec<ObjectId> = self.damage.keys().copied().collect();
+        self.damage.clear();
+        ids
+    }
+
+    pub(crate) fn set_tapped(&mut self, id: ObjectId, tapped: bool) {
+        if tapped {
+            self.tapped.insert(id);
+        } else {
+            self.tapped.remove(&id);
+        }
+    }
+
+    /// Cambia la vida y emite `LifeChanged`.
+    pub(crate) fn change_life(&mut self, player: PlayerId, delta: i32) {
+        self.life[player] += delta;
+        let new_total = self.life[player];
+        self.emit(Event::LifeChanged {
+            player,
+            delta,
+            new_total,
+        });
+    }
+
+    /// Roba la carta del tope; con la biblioteca vacía lo recuerda (704.5b).
+    pub(crate) fn draw_card(&mut self, player: PlayerId) {
+        match self.library(player).first().copied() {
+            Some(top) => {
+                let card = self.move_object(top, Zone::Hand).expect("existe");
+                self.emit(Event::CardDrawn {
+                    player,
+                    card: Some(card),
+                });
+            }
+            None => self.drew_empty[player] = true,
+        }
+    }
+
+    pub(crate) fn take_drew_empty(&mut self, player: PlayerId) -> bool {
+        std::mem::take(&mut self.drew_empty[player])
+    }
+
+    /// El jugador pierde y todos sus objetos salen de la partida (800.4a).
+    pub(crate) fn remove_player(&mut self, player: PlayerId) {
+        self.lost[player] = true;
+        let ids: Vec<ObjectId> = self
+            .objects
+            .iter()
+            .filter(|(_, o)| o.owner == player)
+            .map(|(id, _)| *id)
+            .collect();
+        for id in ids {
+            let o = self.objects.remove(&id).expect("existe");
+            self.zones
+                .get_mut(&Self::key(o.zone, o.owner))
+                .unwrap()
+                .retain(|x| *x != id);
+            self.damage.remove(&id);
+            self.tapped.remove(&id);
+        }
+    }
+
+    /// Resumen del estado más texto extra (el estado del flujo de la partida).
+    pub(crate) fn digest_with(&self, extra: &str) -> u64 {
+        let mut bytes = serde_json::to_vec(self).expect("el estado es serializable");
+        bytes.extend_from_slice(extra.as_bytes());
+        digest::fnv1a64(&bytes)
     }
 
     pub fn log(&self) -> &[Event] {
