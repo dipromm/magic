@@ -63,3 +63,21 @@ fn rule_points_md_matches_enum() {
     want.sort();
     assert_eq!(names, want);
 }
+
+#[test]
+fn duplicate_rule_point_fails() {
+    let dir = std::env::temp_dir().join(format!("registry_dup_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for f in ["keywords.yaml", "tokens.yaml", "rule_points.md"] {
+        std::fs::copy(format!("{}/{f}", repo()), dir.join(f)).unwrap();
+    }
+    let md = std::fs::read_to_string(dir.join("rule_points.md")).unwrap();
+    std::fs::write(
+        dir.join("rule_points.md"),
+        format!("{md}- `CanBlock`: otra vez\n"),
+    )
+    .unwrap();
+    let e = registry::load(dir.to_str().unwrap()).unwrap_err();
+    std::fs::remove_dir_all(&dir).ok();
+    assert!(e.contains("repetido") && e.contains("CanBlock"), "{e}");
+}

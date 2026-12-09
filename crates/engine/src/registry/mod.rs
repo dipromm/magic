@@ -114,7 +114,10 @@ pub fn load(dir: &str) -> Result<Registry, String> {
     let md = read(dir, "rule_points.md")?;
     let names = rule_point_names(&md);
     let want: Vec<String> = RulePoint::ALL.iter().map(|p| format!("{p:?}")).collect();
-    for n in &names {
+    for (i, n) in names.iter().enumerate() {
+        if names[..i].contains(n) {
+            return Err(format!("rule_points.md: punto de regla repetido `{n}`"));
+        }
         if !want.contains(n) {
             let line = md
                 .lines()

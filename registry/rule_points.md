@@ -1,7 +1,6 @@
 # Puntos de regla (lista cerrada)
 
 Las palabras clave se expanden sobre estos puntos. No se añaden puntos sin cambiar el enum `RulePoint`.
-Nota: `Face` no tiene color, así que el Rabbit blanco no lo conserva.
 
 - `CanBlock`: 509.1 y 702.9; decide si una criatura puede bloquear a otra.
 - `BlockRequirement`: 509.1c; decide qué bloqueos son obligatorios.

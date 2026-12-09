@@ -88,6 +88,7 @@ fn card_cmd(args: &[String]) -> i32 {
 }
 
 /// `registry check [dir]`: carga y valida las bibliotecas. Código 1 con errores.
+/// Sin `dir` usa `registry` de la raíz del repo, fijada en compilación.
 fn registry_cmd(args: &[String]) -> i32 {
     if args.first().map(String::as_str) != Some("check") || args.len() > 2 {
         eprintln!("uso: engine-cli registry check [dir]");

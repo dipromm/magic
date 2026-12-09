@@ -33,5 +33,6 @@
     - {point: CanBeTargeted, rule: "702.6a", text: "Su objetivo es una criatura que controlas."}
 - keyword: Offspring
   rule: "702.175"
-  expansion:
-    - {point: AttackCost, rule: "702.175a", text: "Coste adicional opcional al lanzar; nota: punto provisional, no hay uno mejor en la lista cerrada."}
+  # Coste adicional opcional al lanzar (702.175a) que crea una copia ficha 1/1 al entrar.
+  # Ningún punto de la lista cerrada encaja (AttackCost es de 508.1h, costes al atacar), así que queda vacía.
+  expansion: []

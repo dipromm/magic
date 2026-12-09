@@ -1,4 +1,5 @@
 # Las fichas son cartas completas.
+# Nota: `Face` no tiene color, así que el Rabbit blanco no lo conserva.
 - name: Rabbit
   faces:
     - name: Rabbit
