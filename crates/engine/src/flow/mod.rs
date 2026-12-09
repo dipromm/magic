@@ -9,11 +9,16 @@ mod sba;
 mod stack;
 mod steps;
 
+pub(crate) use stack::{Item, Resolution};
+
 pub use cards::{CardDb, CardInfo};
 
+use crate::compile::{CardLib, CardProg};
 use crate::events::{ObjectId, PlayerId, Step};
 use crate::state::{GameState, Zone};
+use crate::triggers::ContEffect;
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 /// Acción rechazada; el estado queda intacto.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -55,6 +60,10 @@ pub enum Action {
     Discard {
         cards: Vec<ObjectId>,
     },
+    /// Respuesta a un «puedes» (`optional`).
+    Choose {
+        yes: bool,
+    },
 }
 
 /// Qué se le pide a un jugador.
@@ -66,21 +75,23 @@ pub enum Decision {
     Discard { count: usize },
     DeclareAttackers,
     DeclareBlockers,
+    Choose,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-enum Wait {
+pub(crate) enum Wait {
     Setup,
     Mulligan,
     Priority(PlayerId),
     Attackers,
     Blockers(Vec<PlayerId>),
     Discard(usize),
+    Choose(PlayerId),
     Over,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Mull {
+pub(crate) enum Mull {
     Deciding(usize),
     Bottom(usize),
     Kept,
@@ -88,27 +99,36 @@ enum Mull {
 
 #[derive(Clone, Debug)]
 pub struct Game {
-    state: GameState,
-    cards: CardDb,
-    max_hand: usize,
-    wait: Wait,
-    mull: Vec<Mull>,
-    active: PlayerId,
-    step: Step,
-    turn: u32,
+    pub(crate) state: GameState,
+    pub(crate) cards: CardDb,
+    pub(crate) max_hand: usize,
+    pub(crate) wait: Wait,
+    pub(crate) mull: Vec<Mull>,
+    pub(crate) active: PlayerId,
+    pub(crate) step: Step,
+    pub(crate) turn: u32,
     /// La partida arrancó desde 103 (si no, empieza en un paso dado).
-    opening: bool,
-    passes: usize,
+    pub(crate) opening: bool,
+    pub(crate) passes: usize,
     /// Alguna acción basada en estado se aplicó en la última pasada (514.3a).
-    sba_acted: bool,
+    pub(crate) sba_acted: bool,
     /// `(atacante, jugador atacado)`.
-    attackers: Vec<(ObjectId, PlayerId)>,
+    pub(crate) attackers: Vec<(ObjectId, PlayerId)>,
     /// `(bloqueador, atacante)`.
-    blocks: Vec<(ObjectId, ObjectId)>,
+    pub(crate) blocks: Vec<(ObjectId, ObjectId)>,
     /// Turno en que entró cada permanente (mal de invocación, 302.6).
-    entered: BTreeMap<ObjectId, u32>,
-    start: Option<(PlayerId, Step)>,
-    begun: bool,
+    pub(crate) entered: BTreeMap<ObjectId, u32>,
+    pub(crate) start: Option<(PlayerId, Step)>,
+    pub(crate) begun: bool,
+    /// Pila: hechizos y habilidades, el tope al final.
+    pub(crate) stack: Vec<Item>,
+    pub(crate) effects: Vec<ContEffect>,
+    pub(crate) next_effect: u64,
+    /// Aura o equipo -> objeto al que está unido.
+    pub(crate) attachments: BTreeMap<ObjectId, ObjectId>,
+    /// Primer evento del registro que aún no se ha mirado en busca de disparos.
+    pub(crate) log_cursor: usize,
+    pub(crate) resolving: Option<Resolution>,
 }
 
 impl Game {
@@ -131,6 +151,12 @@ impl Game {
             entered: BTreeMap::new(),
             start: None,
             begun: false,
+            stack: Vec::new(),
+            effects: Vec::new(),
+            next_effect: 1_000_000_000,
+            attachments: BTreeMap::new(),
+            log_cursor: 0,
+            resolving: None,
         }
     }
 
@@ -167,6 +193,12 @@ impl Game {
     pub fn set_life(&mut self, player: PlayerId, life: i32) {
         assert!(!self.begun, "set_life solo vale antes de begin");
         self.state.set_life(player, life);
+    }
+
+    /// Solo para tests: pone un permanente en el campo con la partida en marcha.
+    #[cfg(test)]
+    pub(crate) fn place_for_test(&mut self, player: PlayerId, card: &str) -> ObjectId {
+        self.state.place(player, card, Zone::Battlefield)
     }
 
     pub fn set_max_hand(&mut self, n: usize) {
@@ -211,7 +243,9 @@ impl Game {
                 self.passes,
                 &self.attackers,
                 &self.blocks,
-                &self.entered
+                &self.entered,
+                self.stack.len(),
+                self.effects.len()
             )
         );
         self.state.digest_with(&flujo)
@@ -226,6 +260,7 @@ impl Game {
             Wait::Attackers => vec![(self.active, Decision::DeclareAttackers)],
             Wait::Blockers(l) => l.iter().map(|p| (*p, Decision::DeclareBlockers)).collect(),
             Wait::Discard(n) => vec![(self.active, Decision::Discard { count: *n })],
+            Wait::Choose(p) => vec![(*p, Decision::Choose)],
         }
     }
 
@@ -249,6 +284,7 @@ impl Game {
             Action::DeclareAttackers { attackers } => self.declare_attackers(player, attackers),
             Action::DeclareBlockers { blockers } => self.declare_blockers(player, blockers),
             Action::Discard { cards } => self.discard(player, cards),
+            Action::Choose { yes } => self.choose(player, yes),
         }
     }
 
@@ -273,5 +309,14 @@ impl Game {
 
     pub(crate) fn info(&self, id: ObjectId) -> Option<CardInfo> {
         self.cards.info(&self.state.object(id)?.card)
+    }
+
+    pub(crate) fn prog(&self, id: ObjectId) -> Option<Arc<CardProg>> {
+        self.cards.lib().prog(&self.state.object(id)?.card)
+    }
+
+    /// La biblioteca de cartas compartida por las partidas.
+    pub fn lib(&self) -> &Arc<CardLib> {
+        self.cards.lib()
     }
 }

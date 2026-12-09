@@ -1,0 +1,22 @@
+rule: "701.1"
+description: "Rabid Gnaw: +1/+0 and then damage equal to its power (3) from our creature to theirs."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Rabid Gnaw"], "battlefield": [{"test_creature": "2/2"}, "Mountain", "Mountain"]}
+  bob: {"battlefield": [{"test_creature": "3/3"}]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[1]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[2]"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["alice.battlefield[0]", "bob.battlefield[0]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "SpellCast", "player": "alice"}
+    - {"type": "ContinuousEffectStarted"}
+    - {"type": "DamageDealt", "source": "alice.battlefield[0]", "target": "bob.battlefield[0]", "amount": 3}
+expect_state:
+  bob: {"battlefield": 0, "graveyard": 1}
+  alice: {"battlefield": 3, "graveyard": 1}

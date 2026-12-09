@@ -1,0 +1,34 @@
+rule: "603.3"
+description: "Alania's Pathmaker: exile the top card, then cast it from exile."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Alania's Pathmaker"], "battlefield": ["Mountain", "Mountain", "Mountain", "Mountain", "Mountain", "Mountain", "Mountain", "Mountain"], "library": ["Flame Lash", "Forest"]}
+  bob: {"battlefield": [{"test_creature": "2/2"}]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[0]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[1]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[2]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[3]"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[4]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[5]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[6]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[7]"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.library[0]", "targets": ["bob.battlefield[0]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "ZoneChange", "object": "alice.library[0]", "to": "Exile"}
+    - {"type": "ContinuousEffectStarted"}
+    - {"type": "SpellCast", "player": "alice", "spell": "alice.library[0]"}
+    - {"type": "DamageDealt", "target": "bob.battlefield[0]", "amount": 4}
+expect_state:
+  bob: {"battlefield": 0, "graveyard": 1}
+  alice: {"graveyard": 1, "exile": 0}

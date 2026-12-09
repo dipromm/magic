@@ -374,6 +374,9 @@ fn convertir(a: &Value, nombre: &str, jugadores: &[&str], refs: &Refs) -> Result
                 ),
             },
         },
+        "choose" => Action::Choose {
+            yes: a["yes"].as_bool().ok_or("choose necesita `yes`")?,
+        },
         "declare_attackers" => {
             let mut v = Vec::new();
             for x in a["attackers"].as_array().cloned().unwrap_or_default() {

@@ -1,0 +1,24 @@
+rule: "603.3"
+description: "Fecund Greenshell: a nonland card on top goes to the hand, with no decision."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Fecund Greenshell"], "battlefield": ["Forest", "Forest", "Forest", "Forest", "Forest"], "library": ["Giant Growth", "Forest"]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[0]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[1]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[2]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[3]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[4]"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "TriggerPut", "controller": "alice"}
+    - {"type": "ZoneChange", "object": "alice.library[0]", "to": "Hand"}
+expect_state:
+  alice: {"battlefield": 6, "library": 1, "hand": 1}

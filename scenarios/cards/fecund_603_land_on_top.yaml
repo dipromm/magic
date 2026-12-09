@@ -1,0 +1,28 @@
+rule: "603.3"
+description: "Fecund Greenshell: a land on top may be put onto the battlefield tapped."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Fecund Greenshell"], "battlefield": ["Forest", "Forest", "Forest", "Forest", "Forest"], "library": ["Forest", "Forest"]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[0]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[1]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[2]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[3]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[4]"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "choose", "yes": true}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "Resolved", "object": "alice.hand[0]"}
+    - {"type": "TriggerPut", "controller": "alice"}
+    - {"type": "Revealed", "player": "alice"}
+    - {"type": "ZoneChange", "object": "alice.library[0]", "to": "Battlefield"}
+    - {"type": "Tapped", "object": "alice.library[0]"}
+expect_state:
+  alice: {"battlefield": 7, "library": 1, "hand": 0}

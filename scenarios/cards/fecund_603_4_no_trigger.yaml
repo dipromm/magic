@@ -1,0 +1,23 @@
+rule: "603.4"
+description: "Fecund Greenshell does not trigger for a creature whose toughness is not greater than its power; only Pathmaker's own trigger fires."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Alania's Pathmaker"], "battlefield": ["Fecund Greenshell", "Mountain", "Mountain", "Mountain", "Mountain"], "library": ["Forest", "Forest", "Forest"]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[1]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[2]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[3]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[4]"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "TriggerPut", "controller": "alice", "source": "alice.hand[0]"}
+    - {"type": "ZoneChange", "object": "alice.library[0]", "to": "Exile"}
+expect_state:
+  alice: {"battlefield": 6, "library": 2, "exile": 1}

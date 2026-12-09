@@ -1,0 +1,14 @@
+rule: "115.1"
+description: "Rabid Gnaw: the first target must be ours and the second theirs; swapped targets are illegal."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"hand": ["Rabid Gnaw"], "battlefield": [{"test_creature": "2/2"}, "Mountain", "Mountain"]}
+  bob: {"battlefield": [{"test_creature": "3/3"}]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[1]"}
+  - {"player": "alice", "action": "activate_ability", "ability": "mana", "source": "alice.battlefield[2]"}
+  - {"player": "alice", "action": "cast_spell", "spell": "alice.hand[0]", "targets": ["bob.battlefield[0]", "alice.battlefield[0]"], "illegal": true}
+expect_state:
+  alice: {"hand": 1, "battlefield": 3}
+  bob: {"battlefield": 1}

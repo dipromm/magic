@@ -95,6 +95,16 @@ def test_f3_6_en_verde(cli):
 
 
 @pytest.mark.fast
+def test_f3_8_en_verde(cli):
+    informe, _ = _ejecutar(cli, RAIZ / "scenarios" / "cards")
+    estado = {Path(d["fichero"]).name: d["estado"] for d in informe["detalle"]}
+    for clave in F3_8:
+        asignados = [n for n in estado if n.startswith(clave)]
+        assert len(asignados) == 1, f"{clave}: {asignados}"
+        assert estado[asignados[0]] == "verde", f"{asignados[0]}: {estado[asignados[0]]}"
+
+
+@pytest.mark.fast
 @pytest.mark.parametrize("valor,valido", [("3/3", True), ("0/1", True), ("3-3", False)])
 def test_test_creature_formato(tmp_path, valor, valido):
     datos = _base()
@@ -291,13 +301,18 @@ F3_6 = [
     "mana_106_4", "mana_601_2h", "mana_605_3a", "r3_601_2h_payment_taps_both_lands",
 ]
 
+F3_8 = [
+    "rabid_gnaw_701", "rabid_gnaw_115", "fecund_603_land_on_top", "fecund_603_nonland",
+    "fecund_603_4", "pathmaker_603",
+]
+
 
 @pytest.mark.fast
 def test_catalogo_sin_rojos(cli):
     informe, _ = _ejecutar(cli, RAIZ / "scenarios")
     total = len(list((RAIZ / "scenarios").rglob("*.yaml")))
     assert informe["rojos"] == 0
-    assert informe["pendientes"] == total - len(F3_5) - len(F3_6)
+    assert informe["pendientes"] == total - len(F3_5) - len(F3_6) - len(F3_8)
 
 
 @pytest.mark.fast

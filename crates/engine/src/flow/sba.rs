@@ -45,8 +45,7 @@ impl Game {
                 .filter(|id| {
                     self.info(*id).is_some_and(|i| i.is_creature())
                         && self
-                            .info(*id)
-                            .and_then(|i| i.toughness)
+                            .toughness(*id)
                             .is_some_and(|t| t <= 0 || self.state.damage(*id) >= t)
                 })
                 .collect();

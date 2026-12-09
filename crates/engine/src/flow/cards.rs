@@ -1,9 +1,10 @@
 //! Lo que el flujo necesita saber de una carta: tipos y fuerza/resistencia.
 //! Los efectos llegan con el intérprete (F3-7, F3-8).
 
+use crate::compile::CardLib;
 use crate::schema::{Ability, CardType, Color, CostPart, Effect};
-use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::Arc;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CardInfo {
@@ -45,10 +46,17 @@ impl CardInfo {
     }
 }
 
-/// Catálogo de cartas por nombre. `test_creature N/M` existe siempre (escenarios).
+/// Catálogo de cartas por nombre: envuelve la biblioteca compilada, que se comparte con `Arc`.
+/// `test_creature N/M` existe siempre (escenarios).
 #[derive(Clone, Debug, Default)]
 pub struct CardDb {
-    cards: BTreeMap<String, CardInfo>,
+    lib: Arc<CardLib>,
+}
+
+impl From<Arc<CardLib>> for CardDb {
+    fn from(lib: Arc<CardLib>) -> Self {
+        CardDb { lib }
+    }
 }
 
 impl CardDb {
@@ -57,40 +65,22 @@ impl CardDb {
     }
 
     pub fn insert(&mut self, name: &str, info: CardInfo) {
-        self.cards.insert(name.to_string(), info);
+        Arc::make_mut(&mut self.lib).insert_info(name, info);
     }
 
-    /// Carga todos los `*.json` de una carpeta de cartas v2.
+    /// Carga y compila todos los `*.json` de una carpeta de cartas v2.
     pub fn from_dir(dir: &Path) -> Result<Self, String> {
-        let mut db = CardDb::new();
-        let entradas = std::fs::read_dir(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-        let mut rutas: Vec<_> = entradas
-            .flatten()
-            .map(|e| e.path())
-            .filter(|p| p.extension().is_some_and(|x| x == "json"))
-            .collect();
-        rutas.sort();
-        for ruta in rutas {
-            let texto =
-                std::fs::read_to_string(&ruta).map_err(|e| format!("{}: {e}", ruta.display()))?;
-            let (nombre, info) =
-                parse_card(&texto).map_err(|e| format!("{}: {e}", ruta.display()))?;
-            db.cards.insert(nombre, info);
-        }
-        Ok(db)
+        Ok(CardDb {
+            lib: Arc::new(CardLib::load(dir)?),
+        })
+    }
+
+    pub fn lib(&self) -> &Arc<CardLib> {
+        &self.lib
     }
 
     pub fn info(&self, name: &str) -> Option<CardInfo> {
-        if let Some(pt) = name.strip_prefix("test_creature ") {
-            let (p, t) = pt.split_once('/')?;
-            return Some(CardInfo {
-                types: vec![CardType::Creature],
-                power: p.parse().ok(),
-                toughness: t.parse().ok(),
-                ..Default::default()
-            });
-        }
-        self.cards.get(name).cloned()
+        self.lib.prog(name).map(|p| p.info.clone())
     }
 }
 
@@ -111,7 +101,7 @@ pub fn parse_card(texto: &str) -> Result<(String, CardInfo), String> {
 }
 
 /// Colores de la habilidad de maná: activada con coste solo `{T}` y un `AddMana`.
-fn mana_ability(abilities: &[Ability]) -> Vec<Color> {
+pub(crate) fn mana_ability(abilities: &[Ability]) -> Vec<Color> {
     for a in abilities {
         if let Ability::Activated { cost, effects, .. } = a {
             if matches!(cost.as_slice(), [CostPart::Tap]) {

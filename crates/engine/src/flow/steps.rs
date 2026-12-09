@@ -122,6 +122,7 @@ impl Game {
         for object in self.state.clear_damage() {
             self.state.emit(Event::DamageRemoved { object });
         }
+        self.expire_effects();
         self.sba_acted = false;
         if !self.run_sba() {
             return;

@@ -57,6 +57,14 @@ pub enum Event {
         #[serde(skip_serializing_if = "Vec::is_empty")]
         targets: Vec<ObjectId>,
     },
+    /// Una habilidad disparada se pone en la pila (603.3).
+    TriggerPut {
+        controller: PlayerId,
+        source: ObjectId,
+        ability: String,
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        targets: Vec<ObjectId>,
+    },
     /// El objeto del tope de la pila se resuelve (608.2).
     Resolved { object: ObjectId, countered: bool },
     /// Un jugador roba una carta (121.1).
