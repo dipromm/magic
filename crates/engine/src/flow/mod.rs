@@ -44,10 +44,6 @@ pub enum Action {
         /// Valor de X (0 si el coste no tiene X).
         x: u32,
     },
-    /// Juega una tierra de la mano (305.1): no usa la pila.
-    PlayLand {
-        card: ObjectId,
-    },
     /// Habilidad de maná de un permanente (605). Sin `color`, el primero de la habilidad.
     ActivateMana {
         source: ObjectId,
@@ -135,8 +131,6 @@ pub struct Game {
     pub(crate) resolving: Option<Resolution>,
     /// Reemplazos aplicados, en orden (`replacement`).
     pub(crate) replacements_applied: Vec<crate::replacement::Applied>,
-    /// Turno en que el jugador activo jugó su tierra (305.2).
-    pub(crate) land_played: Option<u32>,
 }
 
 impl Game {
@@ -168,7 +162,6 @@ impl Game {
             log_cursor: 0,
             resolving: None,
             replacements_applied: Vec::new(),
-            land_played: None,
         }
     }
 
@@ -257,11 +250,7 @@ impl Game {
                 &self.blocks,
                 &self.entered,
                 self.stack.len(),
-                (
-                    self.effects.len(),
-                    self.replacements_applied.len(),
-                    self.land_played
-                )
+                (self.effects.len(), self.replacements_applied.len())
             )
         );
         self.state.digest_with(&flujo)
@@ -295,7 +284,6 @@ impl Game {
                 self.mulligan_action(player, action)
             }
             Action::PassPriority => self.pass_priority(player),
-            Action::PlayLand { card } => self.play_land(player, card),
             Action::CastSpell { spell, targets, x } => self.cast(player, spell, targets, x),
             Action::ActivateMana { source, color } => self.activate_mana(player, source, color),
             Action::DeclareAttackers { attackers } => self.declare_attackers(player, attackers),

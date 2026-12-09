@@ -311,7 +311,7 @@ F3_8_REGLAS = ["r3_601_2h_payment_keeps_colored_source"]
 
 # Escenarios que cerró F3-9 (viven en scenarios/layers).
 F3_9 = [
-    "enters_tapped_614_1c_blossoming_sands", "enters_with_counters_614_1c",
+    "enters_tapped_614_1c", "enters_with_counters_614_1c",
     "prevent_615_1_damage", "static_plus_eot_613_4c",
 ]
 

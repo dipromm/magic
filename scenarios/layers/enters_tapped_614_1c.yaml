@@ -1,0 +1,18 @@
+rule: "614.1c"
+description: "A permanent with an enters-tapped replacement enters the battlefield tapped."
+players: [alice, bob]
+start: {active_player: alice, step: PrecombatMain}
+setup:
+  alice: {hand: ["Test Tapped Bear"], battlefield: ["Forest"]}
+actions:
+  - {player: alice, action: activate_ability, ability: mana, source: "alice.battlefield[0]"}
+  - {player: alice, action: cast_spell, spell: "alice.hand[0]"}
+  - {player: alice, action: pass_priority}
+  - {player: bob, action: pass_priority}
+expect_events:
+  mode: subsequence
+  events:
+    - {type: Resolved, object: "alice.hand[0]"}
+    - {type: ZoneChange, object: "alice.hand[0]", to: Battlefield, tapped: true}
+expect_state:
+  alice: {battlefield: 2}

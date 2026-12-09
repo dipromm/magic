@@ -1,0 +1,19 @@
+{
+  "name": "Test Tapped Bear",
+  "faces": [
+    {
+      "name": "Test Tapped Bear",
+      "mana_cost": "{G}",
+      "types": ["Creature"],
+      "power": 2,
+      "toughness": 2,
+      "oracle_text": "Test Tapped Bear enters tapped.",
+      "abilities": [
+        {
+          "kind": "static",
+          "replace": {"event": "Enters", "modify": "EnterTapped"}
+        }
+      ]
+    }
+  ]
+}

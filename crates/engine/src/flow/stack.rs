@@ -5,7 +5,6 @@ use super::{illegal, Game, Illegal, Wait};
 use crate::block_api::{Block, BlockCtx, Continuous};
 use crate::blocks::{
     deal_damage::{self, DealDamage},
-    gain_life::{self, GainLife},
     grant_play::GrantPlay,
     look_at_top::{self, LookAtTop},
     modify_pt::ModifyPT,
@@ -541,19 +540,6 @@ impl Game {
                     timestamp: self.state.next_object_id(),
                 });
                 vec![]
-            }
-            Eff::GainLife { player, amount } => {
-                let Some(p) = self.ref_player(player, c) else {
-                    return vec![];
-                };
-                let n = self.amount(amount, c).unwrap_or(0) as i32;
-                self.run_block::<GainLife>(
-                    &gain_life::Params {
-                        player: p,
-                        amount: n,
-                    },
-                    c.source,
-                )
             }
             Eff::Unsupported(_) => vec![],
         }

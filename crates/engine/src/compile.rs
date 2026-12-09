@@ -50,10 +50,6 @@ pub enum Eff {
         target: CRef,
         duration: Duration,
     },
-    GainLife {
-        player: CRef,
-        amount: CAmount,
-    },
     Unsupported(String),
 }
 
@@ -133,7 +129,8 @@ pub enum ReplKind {
     /// El evento pasa a mover el objeto a esta zona.
     InsteadMoveTo(Zone),
     Prevent,
-    /// Aún sin soporte (p. ej. `EnterAsCopy`): el motor no lo aplica.
+    /// Aún sin soporte: el motor no lo aplica. Incluye `EnterAsCopy`, los reemplazos
+    /// con `optional: true` (se compilan sin aviso) y los `instead` que no mueven `self`.
     Unsupported,
 }
 
@@ -448,10 +445,6 @@ fn compile_effect(e: &Effect, prev: Option<usize>) -> Result<Op, String> {
             player: r(&player, prev)?,
             target: r(&target, prev)?,
             duration,
-        }),
-        Effect::GainLife { player, amount, .. } => OpKind::Eff(Eff::GainLife {
-            player: r(&player, prev)?,
-            amount: compile_amount(&amount, prev)?,
         }),
         otro => OpKind::Eff(Eff::Unsupported(
             format!("{otro:?}")

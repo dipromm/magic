@@ -343,9 +343,6 @@ fn convertir(a: &Value, nombre: &str, jugadores: &[&str], refs: &Refs) -> Result
         "keep" => Action::Keep,
         "mulligan" => Action::Mulligan,
         "pass_priority" => Action::PassPriority,
-        "play_land" => Action::PlayLand {
-            card: objeto(&a["card"], refs)?,
-        },
         "put_on_bottom" => Action::PutOnBottom {
             count: a["count"].as_u64().unwrap_or(1) as usize,
             cards: match a.get("cards") {

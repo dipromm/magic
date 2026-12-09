@@ -5,7 +5,8 @@
 //! Tras cada reemplazo el evento se vuelve a comprobar contra los demás, y un mismo reemplazo
 //! se aplica una sola vez por evento (614.5). Los aplicados quedan en `replacements_applied`.
 //! Por ahora solo hay reemplazos sobre la propia fuente (`self`); la elección del afectado
-//! cuando hay varios (616.1) llega con las decisiones.
+//! cuando hay varios (616.1) llega con las decisiones; mientras, se toma el primero que encaje,
+//! por orden de habilidad dentro de la fuente.
 
 use crate::compile::{ReplKind, ReplProg};
 use crate::events::{DamageTarget, Event, ObjectId};
