@@ -137,13 +137,24 @@ impl Game {
                 return illegal("solo a velocidad de instantáneo");
             }
         }
-        if let Some(targets) = targets {
-            if let Some(t) = targets.iter().find(|t| !self.state.exists(**t)) {
-                return illegal(format!("el objetivo {t} no existe"));
-            }
-            // Sin objetivos elegidos se acepta: `can_cast` ofrece el hechizo sin elegirlos aún.
-            if !targets.is_empty() {
+        match targets {
+            Some(targets) => {
+                if let Some(t) = targets.iter().find(|t| !self.state.exists(**t)) {
+                    return illegal(format!("el objetivo {t} no existe"));
+                }
+                // 601.2c: un hechizo que pide objetivos no se lanza sin elegirlos.
                 self.check_targets(player, spell, targets)?;
+            }
+            None => {
+                // `can_cast`: solo se ofrece si existen objetivos legales para cada requisito.
+                if let Some(prog) = self.prog(spell) {
+                    let falta = prog.spell_targets.iter().any(|s| {
+                        s.min > 0 && self.filter_objects(&s.filter, player, spell).is_empty()
+                    });
+                    if falta {
+                        return illegal("no hay objetivos legales");
+                    }
+                }
             }
         }
         let coste = Cost::spell(info.mana_cost.as_deref()).map_err(Illegal)?;
@@ -225,6 +236,9 @@ impl Game {
         if specs.is_empty() {
             return Ok(());
         }
+        if targets.is_empty() && specs.iter().any(|s| s.min > 0) {
+            return illegal("faltan objetivos");
+        }
         if specs.iter().all(|s| s.max == 1) && targets.len() != specs.len() {
             return illegal("número de objetivos incorrecto");
         }
@@ -246,7 +260,15 @@ impl Game {
                 let prog = self.prog(object);
                 let specs = prog.as_ref().map_or(0, |p| p.spell_targets.len());
                 // 608.2b: sin ningún objetivo legal el hechizo no hace nada.
-                let anulado = specs > 0 && !targets.iter().any(|t| self.state.exists(*t));
+                // (608.2b) Se vuelve a comprobar que existan y cumplan su filtro.
+                let controller = self.state.object(object).map_or(0, |o| o.owner);
+                let anulado = specs > 0
+                    && !prog.as_ref().is_some_and(|p| {
+                        p.spell_targets.iter().zip(&targets).any(|(spec, t)| {
+                            self.state.exists(*t)
+                                && self.matches_filter(*t, &spec.filter, controller, object)
+                        })
+                    });
                 self.state.emit(Event::Resolved {
                     object,
                     countered: anulado,

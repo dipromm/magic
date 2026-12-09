@@ -65,7 +65,7 @@ impl Game {
         {
             for &src in self.state.zone(Zone::Battlefield, None) {
                 let Some(prog) = self.prog(src) else { continue };
-                let owner = self.state.object(src).map_or(0, |o| o.owner);
+                let owner = self.controller_of(src);
                 for s in &prog.statics {
                     let c = Ctx {
                         controller: owner,
@@ -109,6 +109,12 @@ impl Game {
             .retain(|e| e.expires_turn.is_none_or(|t| t > turn));
     }
 
+    /// Controlador de un objeto. Aún no hay cambio de control: es su propietario;
+    /// F3-9 lo sustituirá aquí, en un solo sitio.
+    pub(crate) fn controller_of(&self, id: ObjectId) -> PlayerId {
+        self.state.object(id).map_or(0, |o| o.owner)
+    }
+
     /// Pone en la pila los disparos de los eventos nuevos del registro (603.3).
     /// Devuelve si puso alguno.
     pub(crate) fn put_triggers(&mut self) -> bool {
@@ -131,7 +137,7 @@ impl Game {
         let n = self.state.players();
         let mut sources: Vec<ObjectId> = self.state.zone(Zone::Battlefield, None).to_vec();
         sources.sort_by_key(|s| {
-            let o = self.state.object(*s).map_or(0, |o| o.owner);
+            let o = self.controller_of(*s);
             ((o + n - self.active) % n, *s)
         });
         let mut found: Vec<(ObjectId, usize, PlayerId, ObjectId, Vec<ObjectId>)> = Vec::new();
@@ -152,7 +158,7 @@ impl Game {
                     continue;
                 }
                 let Some(prog) = self.prog(src) else { continue };
-                let owner = self.state.object(src).map_or(0, |o| o.owner);
+                let owner = self.controller_of(src);
                 for (k, tp) in prog.triggers.iter().enumerate() {
                     if tp.trigger.event != kind {
                         continue;
@@ -187,18 +193,12 @@ impl Game {
                     if tp.cond.as_ref().is_some_and(|k| !self.cond(k, &c)) {
                         continue;
                     }
-                    let mut targets = Vec::new();
-                    let mut legal = true;
-                    for spec in &tp.targets {
-                        match self.filter_objects(&spec.filter, owner, src).first() {
-                            Some(t) => targets.push(*t),
-                            None if spec.min > 0 => legal = false,
-                            None => {}
-                        }
+                    // 603.3d: los objetivos de un disparo los elige su controlador. Aún no hay
+                    // decisión de objetivos para disparos, así que se descartan (no soportado).
+                    if tp.targets.iter().any(|t| t.min > 0) {
+                        continue;
                     }
-                    if legal {
-                        found.push((src, k, owner, obj, targets));
-                    }
+                    found.push((src, k, owner, obj, Vec::new()));
                 }
             }
         }
@@ -329,6 +329,33 @@ mod tests {
         .unwrap();
         pasar_dos(&mut g);
         // Solo Fecund se ve a sí misma entrar; la criatura anterior no dispara nada.
+        assert_eq!(n_trigger_put(&g), 1);
+    }
+
+    #[test]
+    fn fecund_no_dispara_con_4_2() {
+        let mut g = juego(db(), 2);
+        let pathmaker = g.place(0, "Alania's Pathmaker", Zone::Hand);
+        g.place(0, "Fecund Greenshell", Zone::Battlefield);
+        let montes: Vec<_> = (0..4)
+            .map(|_| g.place(0, "Mountain", Zone::Battlefield))
+            .collect();
+        for _ in 0..3 {
+            g.place(0, "Forest", Zone::Library);
+        }
+        g.begin();
+        tapear(&mut g, &montes);
+        g.apply(
+            0,
+            Action::CastSpell {
+                spell: pathmaker,
+                targets: vec![],
+                x: 0,
+            },
+        )
+        .unwrap();
+        pasar_dos(&mut g);
+        // Solo el disparo de Pathmaker: el `if` de Fecund es falso al disparar.
         assert_eq!(n_trigger_put(&g), 1);
     }
 

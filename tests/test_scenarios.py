@@ -306,13 +306,16 @@ F3_8 = [
     "fecund_603_4", "pathmaker_603",
 ]
 
+# Escenario de reglas que cerró F3-8 (vive en scenarios/rules).
+F3_8_REGLAS = ["r3_601_2h_payment_keeps_colored_source"]
+
 
 @pytest.mark.fast
 def test_catalogo_sin_rojos(cli):
     informe, _ = _ejecutar(cli, RAIZ / "scenarios")
     total = len(list((RAIZ / "scenarios").rglob("*.yaml")))
     assert informe["rojos"] == 0
-    assert informe["pendientes"] == total - len(F3_5) - len(F3_6) - len(F3_8)
+    assert informe["pendientes"] == total - len(F3_5) - len(F3_6) - len(F3_8) - len(F3_8_REGLAS)
 
 
 @pytest.mark.fast
@@ -334,3 +337,11 @@ def test_pending_formato(tmp_path, valor, valido):
         assert errores == []
     else:
         assert _hay(errores, "$.pending")
+
+
+@pytest.mark.fast
+def test_f3_8_regla_en_verde(cli):
+    informe, _ = _ejecutar(cli, RAIZ / "scenarios" / "rules")
+    estado = {Path(d["fichero"]).stem: d["estado"] for d in informe["detalle"]}
+    for clave in F3_8_REGLAS:
+        assert estado.get(clave) == "verde", f"{clave}: {estado.get(clave)}"

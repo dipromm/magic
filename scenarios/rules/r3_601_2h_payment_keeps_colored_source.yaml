@@ -1,7 +1,6 @@
 rule: "601.2h"
 description: "R3: with Forest and Mountain, {1}{G} is payable: the Forest must pay {G}, not the generic part."
 players: ["alice", "bob"]
-pending: F3-8
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Rabid Bite"], "battlefield": ["Forest", "Mountain", {"test_creature": "2/2"}]}

@@ -108,6 +108,8 @@ pub struct StaticProg {
 pub struct CardProg {
     pub info: CardInfo,
     pub keywords: Vec<Keyword>,
+    /// Puntos de regla que decide cada palabra clave, expandidos desde `registry/keywords.yaml`.
+    pub keyword_points: Vec<crate::registry::RulePoint>,
     pub spell_targets: Vec<TargetSpec>,
     pub spell: Option<Program>,
     pub triggers: Vec<TriggerProg>,
@@ -115,15 +117,29 @@ pub struct CardProg {
 }
 
 /// Cartas preparadas. Inmutable una vez cargada; las partidas la comparten con `Arc`.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug)]
 pub struct CardLib {
     cards: BTreeMap<String, Arc<CardProg>>,
     compilations: usize,
+    /// Expansión de cada palabra clave (se lee una vez al crear la biblioteca).
+    keyword_defs: Vec<crate::registry::KeywordDef>,
+}
+
+impl Default for CardLib {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl CardLib {
     pub fn new() -> Self {
-        Self::default()
+        let keyword_defs = serde_yaml::from_str(include_str!("../../../registry/keywords.yaml"))
+            .expect("registry/keywords.yaml es válido (lo comprueba `registry check`)");
+        CardLib {
+            cards: BTreeMap::new(),
+            compilations: 0,
+            keyword_defs,
+        }
     }
 
     /// Carga y compila todos los `*.json` de una carpeta de cartas v2.
@@ -161,6 +177,12 @@ impl CardLib {
         };
         for (index, a) in cara.abilities.iter().enumerate() {
             compile_ability(&mut prog, a, index)?;
+        }
+        for k in &prog.keywords {
+            if let Some(def) = self.keyword_defs.iter().find(|d| d.keyword == *k) {
+                prog.keyword_points
+                    .extend(def.expansion.iter().map(|e| e.point));
+            }
         }
         self.compilations += 1;
         self.cards.insert(carta.name.clone(), Arc::new(prog));
@@ -443,6 +465,19 @@ mod tests {
         assert_eq!(lib.compilations(), antes, "crear partidas no compila");
         assert!(partidas.iter().all(|g| Arc::ptr_eq(g.lib(), &lib)));
         let _ = Step::Untap;
+    }
+
+    #[test]
+    fn palabras_clave_expandidas() {
+        let lib = CardLib::load(&cartas()).unwrap();
+        let con_flying = lib
+            .cards
+            .values()
+            .find(|c| c.keywords.contains(&Keyword::Flying))
+            .expect("alguna carta vuela");
+        assert!(con_flying
+            .keyword_points
+            .contains(&crate::registry::RulePoint::CanBlock));
     }
 
     #[test]
