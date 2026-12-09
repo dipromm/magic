@@ -331,6 +331,11 @@ impl GameState {
         self.players
     }
 
+    /// Id que recibirá el próximo objeto (solo lectura; los bloques lo usan para proponer).
+    pub fn next_object_id(&self) -> ObjectId {
+        self.next_id
+    }
+
     pub fn exists(&self, id: ObjectId) -> bool {
         self.objects.contains_key(&id)
     }

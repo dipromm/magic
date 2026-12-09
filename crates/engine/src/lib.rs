@@ -1,5 +1,7 @@
 //! Núcleo del motor (sin dependencias de Python).
 
+pub mod block_api;
+pub mod blocks;
 pub mod costs;
 pub mod events;
 pub mod flow;

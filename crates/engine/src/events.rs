@@ -107,6 +107,35 @@ pub enum Event {
     ManaSpent { player: PlayerId, mana: String },
     /// La reserva se vacía al acabar un paso (106.4).
     ManaEmptied { player: PlayerId, mana: String },
+    /// Se ponen contadores en un objeto o jugador (122.1).
+    CounterAdded {
+        target: DamageTarget,
+        counter: String,
+        amount: i32,
+    },
+    /// Se crea una ficha (111.1).
+    TokenCreated {
+        object: ObjectId,
+        controller: PlayerId,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        copy_of: Option<ObjectId>,
+    },
+    /// Se revelan o miran cartas; `to_players` dice quién las ve (701.20).
+    Revealed {
+        player: PlayerId,
+        cards: Vec<ObjectId>,
+        to_players: Vec<PlayerId>,
+    },
+    /// Empieza un efecto continuo o con duración (611.1).
+    ContinuousEffectStarted {
+        effect: ObjectId,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        source: Option<ObjectId>,
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        affected: Vec<ObjectId>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        duration: Option<String>,
+    },
     /// Un jugador pierde la partida; sus objetos salen de ella (800.4a).
     PlayerLost { player: PlayerId, reason: String },
     /// La partida termina (104.1).
