@@ -13,8 +13,12 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
 
@@ -25,9 +29,24 @@ jobs:
           cache-dependency-path: pyproject.toml
 
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Formato de Rust
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
 
       - name: Tests de Rust
         run: cargo test --workspace
+
+      - name: Construir la rueda
+        run: |
+          pip install maturin
+          maturin build --release --out dist
 
       - name: Instalar torch CPU
         run: pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
@@ -40,6 +59,7 @@ jobs:
           python -c "import torch; print(torch.__version__); assert '+cpu' in torch.__version__, torch.__version__; assert torch.version.cuda is None"
 
       - name: Fallar si algún test no tiene marcador
+        shell: bash
         run: |
           set +e
           pytest --collect-only -q -m "not fast and not slow and not fuzz"
@@ -53,26 +73,3 @@ jobs:
 
       - name: Tests rápidos
         run: pytest -m fast
-
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Compilar la extension (sin torch)
-        run: pip install -e . --no-deps
-
-      - name: Importar magic_engine
-        run: python -c "import magic_engine; print(magic_engine.version())"
-
-      - name: Test del motor
-        run: |
-          pip install pytest==9.2.0
-          pytest -m fast tests/test_magic_engine.py
