@@ -5,3 +5,4 @@ edition.workspace = true
 
 [dependencies]
 engine = { path = "../engine" }
+serde_json.workspace = true

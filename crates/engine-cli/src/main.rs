@@ -22,6 +22,64 @@ fn main() {
         println!("escrito {SCHEMA_PATH}");
         return;
     }
-    eprintln!("uso: engine-cli --version | schema [--stdout]");
+    if args.first().map(String::as_str) == Some("card") {
+        std::process::exit(card_cmd(&args[1..]));
+    }
+    eprintln!(
+        "uso: engine-cli --version | schema [--stdout] | card check <f>... | card diff <a> <b>"
+    );
     std::process::exit(2);
+}
+
+fn load(path: &str) -> Result<engine::schema::Card, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    engine::schema::parse_card(&text).map_err(|e| format!("{path}: {e}"))
+}
+
+/// `card check <f>...` y `card diff <a> <b>`. Código 1 con errores o diferencias.
+fn card_cmd(args: &[String]) -> i32 {
+    match args.first().map(String::as_str) {
+        Some("check") if args.len() > 1 => {
+            let mut code = 0;
+            for path in &args[1..] {
+                match load(path) {
+                    Err(e) => {
+                        println!("{e}");
+                        code = 1;
+                    }
+                    Ok(card) => {
+                        for i in engine::schema::validate(&card) {
+                            println!("{path}: {} {}: {}", i.level.as_str(), i.path, i.message);
+                            if i.level == engine::schema::Level::Error {
+                                code = 1;
+                            }
+                        }
+                    }
+                }
+            }
+            code
+        }
+        Some("diff") if args.len() == 3 => match (load(&args[1]), load(&args[2])) {
+            (Ok(a), Ok(b)) => {
+                let d = engine::schema::diff(&a, &b);
+                for e in &d {
+                    let show = |v: &Option<serde_json::Value>| {
+                        v.as_ref().map_or("(falta)".to_string(), |v| v.to_string())
+                    };
+                    println!("{}: {} -> {}", e.path, show(&e.left), show(&e.right));
+                }
+                i32::from(!d.is_empty())
+            }
+            (a, b) => {
+                for e in [a.err(), b.err()].into_iter().flatten() {
+                    println!("{e}");
+                }
+                1
+            }
+        },
+        _ => {
+            eprintln!("uso: engine-cli card check <f>... | card diff <a> <b>");
+            2
+        }
+    }
 }

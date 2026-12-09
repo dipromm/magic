@@ -2,12 +2,16 @@
 //! El JSON Schema (`schema/card.schema.json`) se genera desde ellos.
 
 mod ability;
+mod canonical;
 mod common;
 mod effect;
+mod validate;
 
 pub use ability::*;
+pub use canonical::*;
 pub use common::*;
 pub use effect::*;
+pub use validate::*;
 
 use schemars::{schema_for, JsonSchema};
 use serde::{Deserialize, Serialize};

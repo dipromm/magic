@@ -27,6 +27,15 @@ macro_rules! effects {
                 },
             )*
         }
+
+        impl Effect {
+            /// Condición del efecto, sea cual sea su variante.
+            pub fn condition_mut(&mut self) -> &mut Option<Condition> {
+                match self {
+                    $( Effect::$name { condition, .. } => condition, )*
+                }
+            }
+        }
     };
 }
 

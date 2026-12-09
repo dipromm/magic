@@ -61,6 +61,7 @@ pip-wheel-metadata/
 !spec/*.json
 !schema/*.json
 !crates/engine/tests/examples/*.json
+!crates/engine/tests/variants/*.json
 !.claude/settings.json
 .claude/settings.local.json
 logs/
