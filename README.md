@@ -200,6 +200,8 @@ El módulo de traducción llama a la API de PoliGPT (UPV). La clave va en `POLIG
 - `crates/engine`: biblioteca del motor, sin dependencias de Python.
 - `crates/engine-py`: bindings PyO3 (módulo `magic_engine`).
 - `crates/engine-cli`: herramienta de línea de comandos (`cargo run -p engine-cli -- --version`).
+- `crates/engine/src/schema/`: tipos del esquema de carta v2 (`Card`, `Face`, habilidades, efectos). Son la fuente de verdad del formato; `magic_engine.parse_card(json)` los expone a Python (error con la ruta del campo).
+- `schema/card.schema.json`: JSON Schema generado desde esos tipos. Regenerar con `cargo run -p engine-cli -- schema` (`--stdout` lo imprime); no se edita a mano.
 
 Tests de Rust: `cargo test --workspace`.
 

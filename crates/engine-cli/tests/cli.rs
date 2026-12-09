@@ -12,3 +12,18 @@ fn version_flag() {
         "engine-cli 0.1.0"
     );
 }
+
+fn run(args: &[&str]) -> std::process::Output {
+    Command::new(env!("CARGO_BIN_EXE_engine-cli"))
+        .args(args)
+        .output()
+        .unwrap()
+}
+
+#[test]
+fn schema_is_deterministic() {
+    assert_eq!(
+        run(&["schema", "--stdout"]).stdout,
+        run(&["schema", "--stdout"]).stdout
+    );
+}

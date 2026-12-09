@@ -1,0 +1,55 @@
+{
+  "name": "Rabid Gnaw",
+  "faces": [
+    {
+      "name": "Rabid Gnaw",
+      "mana_cost": "{1}{R}",
+      "types": [
+        "Instant"
+      ],
+      "oracle_text": "Target creature you control gets +1/+0 until end of turn. Then it deals damage equal to its power to target creature you don't control.",
+      "abilities": [
+        {
+          "kind": "spell",
+          "targets": [
+            {
+              "filter": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "You"
+              }
+            },
+            {
+              "filter": {
+                "types": [
+                  "Creature"
+                ],
+                "controller": "Opponent"
+              }
+            }
+          ],
+          "effects": [
+            {
+              "do": "ModifyPT",
+              "target": "target.0",
+              "power": 1,
+              "toughness": 0,
+              "duration": "EndOfTurn"
+            },
+            {
+              "do": "DealDamage",
+              "source": "target.0",
+              "target": "target.1",
+              "amount": {
+                "from": "Attribute",
+                "attribute": "Power",
+                "of": "target.0"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

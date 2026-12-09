@@ -59,6 +59,8 @@ pip-wheel-metadata/
 !mazos/**/*.json
 !mesa/cartas/_fichas.json
 !spec/*.json
+!schema/*.json
+!crates/engine/tests/examples/*.json
 !.claude/settings.json
 .claude/settings.local.json
 logs/
