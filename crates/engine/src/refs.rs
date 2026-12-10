@@ -214,7 +214,14 @@ impl Game {
                 .is_none_or(|m| self.power(id).is_some_and(|p| p >= m))
             && f.toughness_min
                 .is_none_or(|m| self.toughness(id).is_some_and(|t| t >= m))
-            && (!f.entered_this_turn || self.entered.get(&id) == Some(&self.turn));
+            && (!f.entered_this_turn || self.entered.get(&id) == Some(&self.turn))
+            && f.counter
+                .as_ref()
+                .is_none_or(|c| self.state.counter_count(id, c) > 0)
+            && (f.without_keywords.is_empty()
+                || self
+                    .characteristics(id)
+                    .is_some_and(|c| !f.without_keywords.iter().any(|k| c.keywords.contains(k))));
         if ok && !f.any_of.is_empty() {
             ok = f
                 .any_of

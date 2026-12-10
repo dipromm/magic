@@ -1,7 +1,6 @@
 rule: "702.10b"
 description: "A creature with haste can attack the turn it enters."
 players: ["alice", "bob"]
-pending: F3-10
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Stormcatch Mentor"], "battlefield": ["Island", "Mountain"]}

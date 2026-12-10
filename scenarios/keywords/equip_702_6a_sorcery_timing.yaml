@@ -1,7 +1,6 @@
 rule: "702.6a"
 description: "Equip can only be activated as a sorcery, not during combat."
 players: ["alice", "bob"]
-pending: F3-10
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": ["Sword of Vengeance", {"test_creature": "3/3"}, "Mountain", "Mountain", "Mountain"]}

@@ -15,6 +15,8 @@ pub enum ContKind {
     PT(i32, i32),
     /// El jugador puede jugar el objeto aunque no esté en su mano.
     GrantPlay(PlayerId),
+    /// El objeto gana la palabra clave (capa 6).
+    Keyword(crate::schema::Keyword),
 }
 
 /// Efecto continuo en marcha. Expira al limpiar el turno `expires_turn`.
@@ -273,6 +275,7 @@ mod tests {
                 spell: cria,
                 targets: vec![],
                 x: 0,
+                offspring: false,
             },
         )
         .unwrap();
@@ -285,6 +288,7 @@ mod tests {
                 spell: fecund,
                 targets: vec![],
                 x: 0,
+                offspring: false,
             },
         )
         .unwrap();
@@ -312,6 +316,7 @@ mod tests {
                 spell: pathmaker,
                 targets: vec![],
                 x: 0,
+                offspring: false,
             },
         )
         .unwrap();
@@ -330,6 +335,7 @@ mod tests {
                 spell: fecund,
                 targets: vec![],
                 x: 0,
+                offspring: false,
             },
         )
         .unwrap();
@@ -346,6 +352,7 @@ mod tests {
                 spell: cria,
                 targets: vec![],
                 x: 0,
+                offspring: false,
             },
         )
         .unwrap();

@@ -315,13 +315,28 @@ F3_9 = [
     "prevent_615_1_damage", "static_plus_eot_613_4c",
 ]
 
+# Escenarios que cerró F3-10 (por nombre de fichero, sin extensión salvo prefijo).
+F3_10 = [
+    "510_1_danio_de_combate", "r4_509_1h_stays_blocked", "r4_510_1c_no_combat_damage",
+    "r5_702_19b_trample_counts_marked_damage", "multi_802_1_attack_two_opponents",
+    "enchant_702_5a_only_creatures", "enchant_704_5m_aura_without_creature",
+    "equip_702_6a_attach", "equip_702_6a_sorcery_timing",
+    "flying_702_9b_flyer_blocks_flyer", "flying_702_9b_ground_cannot_block",
+    "haste_302_6_without_haste_cannot_attack", "haste_702_10b_attacks_the_turn_it_enters",
+    "offspring_702_175a_not_paid", "offspring_702_175a_paid",
+    "prowess_702_108a_noncreature_spell", "reach_702_17b_blocks_flyer",
+    "trample_702_19b_excess_to_player", "trample_702_19b_lethal_first",
+    "vigilance_702_20b_attacking_does_not_tap",
+    "first_strike_702_7b_kills_before_damage",
+]
+
 
 @pytest.mark.fast
 def test_catalogo_sin_rojos(cli):
     informe, _ = _ejecutar(cli, RAIZ / "scenarios")
     total = len(list((RAIZ / "scenarios").rglob("*.yaml")))
     assert informe["rojos"] == 0
-    assert informe["pendientes"] == total - len(F3_5) - len(F3_6) - len(F3_8) - len(F3_8_REGLAS) - len(F3_9)
+    assert informe["pendientes"] == total - len(F3_5) - len(F3_6) - len(F3_8) - len(F3_8_REGLAS) - len(F3_9) - len(F3_10)
 
 
 @pytest.mark.fast
@@ -358,4 +373,12 @@ def test_f3_9_capas_en_verde(cli):
     informe, _ = _ejecutar(cli, RAIZ / "scenarios" / "layers")
     estado = {Path(d["fichero"]).stem: d["estado"] for d in informe["detalle"]}
     for clave in F3_9:
+        assert estado.get(clave) == "verde", f"{clave}: {estado.get(clave)}"
+
+
+@pytest.mark.fast
+def test_f3_10_en_verde(cli):
+    informe, _ = _ejecutar(cli, RAIZ / "scenarios")
+    estado = {Path(d["fichero"]).stem: d["estado"] for d in informe["detalle"]}
+    for clave in F3_10:
         assert estado.get(clave) == "verde", f"{clave}: {estado.get(clave)}"

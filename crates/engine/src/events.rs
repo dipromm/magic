@@ -131,6 +131,16 @@ pub enum Event {
         #[serde(skip_serializing_if = "Option::is_none")]
         copy_of: Option<ObjectId>,
     },
+    /// Un jugador activa una habilidad (602.2).
+    AbilityActivated {
+        player: PlayerId,
+        source: ObjectId,
+        ability: String,
+        #[serde(skip_serializing_if = "Vec::is_empty")]
+        targets: Vec<ObjectId>,
+    },
+    /// Un Aura o Equipo se une a un objeto (701.3).
+    Attached { attachment: ObjectId, to: ObjectId },
     /// Se revelan o miran cartas; `to_players` dice quién las ve (701.20).
     Revealed {
         player: PlayerId,

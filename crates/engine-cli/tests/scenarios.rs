@@ -51,7 +51,7 @@ fn informe_verdes_rojos_pendientes() {
 
 #[test]
 fn rojo_no_soportado() {
-    for accion in ["activate_ability", "assign_combat_damage"] {
+    for accion in ["concede", "pass_turn"] {
         let yaml = format!(
             "rule: \"504.1\"\nplayers: [alice, bob]\nsetup: {{}}\nactions: [{{player: alice, action: {accion}}}]\nexpect_state:\n  alice: {{library: 0}}\n"
         );

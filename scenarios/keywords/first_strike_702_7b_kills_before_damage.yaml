@@ -1,0 +1,33 @@
+rule: "702.7b"
+description: "A first-strike attacker kills its blocker in the first combat damage step and takes no damage back."
+players: ["alice", "bob"]
+start: {"active_player": "alice", "step": "PrecombatMain"}
+setup:
+  alice: {"battlefield": ["Sword of Vengeance", {"test_creature": "3/3"}, "Mountain", "Mountain", "Mountain"]}
+  bob: {"battlefield": [{"test_creature": "4/4"}]}
+actions:
+  - {"player": "alice", "action": "activate_ability", "source": "alice.battlefield[0]", "ability": "equip", "targets": ["alice.battlefield[1]"]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "declare_attackers", "attackers": [{"ref": "alice.battlefield[1]", "attacked": "bob"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "bob", "action": "declare_blockers", "blockers": [{"ref": "bob.battlefield[0]", "blocking": "alice.battlefield[1]"}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+  - {"player": "alice", "action": "assign_combat_damage", "assignments": [{"source": "alice.battlefield[1]", "target": "bob.battlefield[0]", "amount": 4}, {"source": "alice.battlefield[1]", "target": "bob", "amount": 1}]}
+  - {"player": "alice", "action": "pass_priority"}
+  - {"player": "bob", "action": "pass_priority"}
+expect_events:
+  mode: subsequence
+  events:
+    - {"type": "StepBegins", "step": "CombatDamage"}
+    - {"type": "ZoneChange", "object": "bob.battlefield[0]", "to": "Graveyard"}
+    - {"type": "StepBegins", "step": "CombatDamage"}
+expect_state:
+  alice: {"battlefield": 5, "graveyard": 0}
+  bob: {"life": 19, "battlefield": 0, "graveyard": 1}

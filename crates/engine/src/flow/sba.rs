@@ -54,7 +54,30 @@ impl Game {
                     .move_object(*id, Zone::Graveyard)
                     .expect("existe");
             }
-            if !hay_perdedores && mueren.is_empty() {
+            // 704.5m: un Aura sin objeto que encantar va al cementerio; 704.5n: un Equipo
+            // cuyo objeto ya no está se queda sin unir.
+            let en_campo = |g: &Self, id| {
+                g.state
+                    .object(id)
+                    .is_some_and(|o| o.zone == Zone::Battlefield)
+            };
+            let sueltos: Vec<_> = self
+                .attachments
+                .iter()
+                .filter(|(att, to)| !en_campo(self, **att) || !en_campo(self, **to))
+                .map(|(att, _)| *att)
+                .collect();
+            let mut auras = Vec::new();
+            for att in &sueltos {
+                self.attachments.remove(att);
+                if en_campo(self, *att) && self.prog(*att).is_some_and(|p| p.enchant.is_some()) {
+                    auras.push(*att);
+                }
+            }
+            for a in &auras {
+                self.state.move_object(*a, Zone::Graveyard).expect("existe");
+            }
+            if !hay_perdedores && mueren.is_empty() && sueltos.is_empty() {
                 break;
             }
             self.sba_acted = true;

@@ -1,7 +1,6 @@
 rule: "702.19b"
 description: "Damage beyond lethal on the blocker may go to the player."
 players: ["alice", "bob"]
-pending: F3-10
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": ["Quaketusk Boar"]}

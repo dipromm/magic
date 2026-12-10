@@ -7,11 +7,11 @@ use crate::state::Zone;
 impl Game {
     /// Entra en un paso. Los pasos imposibles (sin atacantes ni bloqueadores) se saltan
     /// sin anunciarse. Para donde hace falta una decisión o una prioridad.
-    pub(super) fn enter(&mut self, step: Step, announce: bool) {
+    pub(crate) fn enter(&mut self, step: Step, announce: bool) {
         let (mut step, mut announce) = (step, announce);
         loop {
             step = match step {
-                Step::DeclareAttackers if !self.can_attack() => Step::EndCombat,
+                Step::DeclareAttackers if !self.any_can_attack() => Step::EndCombat,
                 Step::DeclareBlockers if self.defenders_able().is_empty() => Step::CombatDamage,
                 s => s,
             };
@@ -42,12 +42,10 @@ impl Game {
                     return;
                 }
                 Step::CombatDamage => {
-                    self.combat_damage();
-                    return self.give_priority();
+                    return self.start_damage_step();
                 }
                 Step::EndCombat => {
-                    self.attackers.clear();
-                    self.blocks.clear();
+                    self.clear_combat();
                     return self.give_priority();
                 }
                 Step::Cleanup => return self.cleanup(),
@@ -70,6 +68,11 @@ impl Game {
             Step::BeginCombat => Step::DeclareAttackers,
             Step::DeclareAttackers => Step::DeclareBlockers,
             Step::DeclareBlockers => Step::CombatDamage,
+            // 510.4: tras el paso de primer golpe viene otro de daño normal.
+            Step::CombatDamage if self.dmg_first => {
+                self.fs_done = true;
+                Step::CombatDamage
+            }
             Step::CombatDamage => Step::EndCombat,
             Step::EndCombat => Step::PostcombatMain,
             Step::PostcombatMain => Step::End,
@@ -78,6 +81,15 @@ impl Game {
             Step::Cleanup => Step::Cleanup,
         };
         self.enter(siguiente, true);
+    }
+
+    fn clear_combat(&mut self) {
+        self.attackers.clear();
+        self.blocks.clear();
+        self.blocked.clear();
+        self.struck_first.clear();
+        self.dmg_first = false;
+        self.fs_done = false;
     }
 
     fn untap_all(&mut self) {
@@ -138,8 +150,7 @@ impl Game {
 
     /// Empieza el turno del siguiente jugador vivo.
     pub(super) fn next_turn(&mut self) {
-        self.attackers.clear();
-        self.blocks.clear();
+        self.clear_combat();
         self.active = self.next_alive(self.active);
         self.turn += 1;
         self.enter(Step::Untap, true);

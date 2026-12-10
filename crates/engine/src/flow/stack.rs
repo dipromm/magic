@@ -4,7 +4,9 @@
 use super::{illegal, Game, Illegal, Wait};
 use crate::block_api::{Block, BlockCtx, Continuous};
 use crate::blocks::{
+    add_keyword::AddKeyword,
     deal_damage::{self, DealDamage},
+    destroy::{self, Destroy},
     grant_play::GrantPlay,
     look_at_top::{self, LookAtTop},
     modify_pt::ModifyPT,
@@ -25,8 +27,16 @@ pub(crate) enum Item {
     Spell {
         object: ObjectId,
         targets: Vec<ObjectId>,
+        /// Se pagó el coste adicional de Offspring.
+        offspring: bool,
     },
     Ability(Box<AbilityItem>),
+    /// Habilidad de equipar (702.6a) en la pila.
+    Equip {
+        source: ObjectId,
+        target: ObjectId,
+        controller: PlayerId,
+    },
 }
 
 #[derive(Clone, Debug)]
@@ -104,7 +114,7 @@ pub(crate) fn zona(z: schema::Zone) -> Zone {
 impl Game {
     /// ¿Puede `player` lanzar `spell` con este X ahora mismo? Misma comprobación que `cast`.
     pub fn can_cast(&self, player: PlayerId, spell: ObjectId, x: u32) -> bool {
-        self.check_cast(player, spell, None, x).is_ok()
+        self.check_cast(player, spell, None, x, false).is_ok()
     }
 
     /// Todas las comprobaciones de 601.2, incluido el pago, sin cambiar nada.
@@ -114,6 +124,7 @@ impl Game {
         spell: ObjectId,
         targets: Option<&[ObjectId]>,
         x: u32,
+        offspring: bool,
     ) -> Result<Payment, Illegal> {
         if self.wait != Wait::Priority(player) {
             return illegal("no tienes prioridad");
@@ -157,7 +168,16 @@ impl Game {
                 }
             }
         }
-        let coste = Cost::spell(info.mana_cost.as_deref()).map_err(Illegal)?;
+        let extra = match (
+            offspring,
+            self.prog(spell).and_then(|p| p.offspring_cost.clone()),
+        ) {
+            (false, _) => String::new(),
+            (true, Some(c)) => c,
+            (true, None) => return illegal("la carta no tiene Offspring"),
+        };
+        let total = format!("{}{extra}", info.mana_cost.as_deref().unwrap_or(""));
+        let coste = Cost::spell((!total.is_empty()).then_some(total.as_str())).map_err(Illegal)?;
         coste.check(self, player, None, x)
     }
 
@@ -167,8 +187,9 @@ impl Game {
         spell: ObjectId,
         targets: Vec<ObjectId>,
         x: u32,
+        offspring: bool,
     ) -> Result<(), Illegal> {
-        let pago = self.check_cast(player, spell, Some(&targets), x)?;
+        let pago = self.check_cast(player, spell, Some(&targets), x, offspring)?;
         pago.apply(self);
         let en_pila = self.state.move_object(spell, Zone::Stack).expect("existe");
         self.state.emit(Event::SpellCast {
@@ -179,9 +200,119 @@ impl Game {
         self.stack.push(Item::Spell {
             object: en_pila,
             targets,
+            offspring,
         });
         self.put_triggers();
         // 117.3c: el lanzador recibe prioridad de nuevo, con la ronda de pases a cero.
+        self.passes = 0;
+        Ok(())
+    }
+
+    /// 701.3: une un Aura o Equipo a un objeto.
+    pub(crate) fn attach(&mut self, attachment: ObjectId, to: ObjectId) {
+        self.attachments.insert(attachment, to);
+        self.state.emit(Event::Attached { attachment, to });
+    }
+
+    /// Lo que pasa al entrar un hechizo permanente: Aura unida a su objetivo (303.4f) y
+    /// ficha de Offspring (702.175a; se crea al entrar, sin pasar por la pila).
+    fn entered_permanent(
+        &mut self,
+        id: ObjectId,
+        controller: PlayerId,
+        target: Option<ObjectId>,
+        offspring: bool,
+    ) {
+        let Some(prog) = self.prog(id) else { return };
+        if prog.enchant.is_some() {
+            if let Some(t) = target {
+                self.attach(id, t);
+            }
+        }
+        if offspring {
+            let card = self
+                .state
+                .object(id)
+                .map(|o| o.card.clone())
+                .unwrap_or_default();
+            let ficha = self.state.place(controller, &card, Zone::Battlefield);
+            self.entered.insert(ficha, self.turn);
+            self.state.emit(Event::TokenCreated {
+                object: ficha,
+                controller,
+                copy_of: Some(id),
+            });
+            // La copia es 1/1: efecto permanente que ajusta la fuerza y la resistencia base.
+            let base = (
+                prog.info.power.unwrap_or(0),
+                prog.info.toughness.unwrap_or(0),
+            );
+            self.next_effect += 1;
+            self.effects.push(ContEffect {
+                id: self.next_effect,
+                affected: vec![ficha],
+                kind: ContKind::PT(1 - base.0, 1 - base.1),
+                expires_turn: None,
+                timestamp: ficha,
+            });
+        }
+    }
+
+    /// 602: activa una habilidad con la pila. Hoy solo `equip` (702.6a, a velocidad de conjuro).
+    pub(super) fn activate_ability(
+        &mut self,
+        player: PlayerId,
+        source: ObjectId,
+        ability: &str,
+        targets: Vec<ObjectId>,
+    ) -> Result<(), Illegal> {
+        if ability != "equip" {
+            return illegal(format!("habilidad desconocida: {ability}"));
+        }
+        if self.wait != Wait::Priority(player) {
+            return illegal("no tienes prioridad");
+        }
+        let principal = matches!(self.step, Step::PrecombatMain | Step::PostcombatMain);
+        if player != self.active || !principal || !self.stack.is_empty() {
+            return illegal("equipar solo a velocidad de conjuro");
+        }
+        let Some(coste) = self.prog(source).and_then(|p| p.equip_cost.clone()) else {
+            return illegal("la fuente no tiene Equip");
+        };
+        if !self
+            .state
+            .object(source)
+            .is_some_and(|o| o.owner == player && o.zone == Zone::Battlefield)
+        {
+            return illegal("el Equipo no está en tu campo");
+        }
+        let [target] = targets.as_slice() else {
+            return illegal("equipar pide un objetivo");
+        };
+        let legal = self
+            .state
+            .object(*target)
+            .is_some_and(|o| o.owner == player && o.zone == Zone::Battlefield)
+            && self.info(*target).is_some_and(|i| i.is_creature());
+        if !legal {
+            return illegal("el objetivo debe ser una criatura que controlas");
+        }
+        let pago =
+            Cost::spell(Some(&coste))
+                .map_err(Illegal)?
+                .check(self, player, Some(source), 0)?;
+        pago.apply(self);
+        self.state.emit(Event::AbilityActivated {
+            player,
+            source,
+            ability: ability.to_string(),
+            targets: targets.clone(),
+        });
+        self.stack.push(Item::Equip {
+            source,
+            target: *target,
+            controller: player,
+        });
         self.passes = 0;
         Ok(())
     }
@@ -256,7 +387,11 @@ impl Game {
             return;
         };
         match item {
-            Item::Spell { object, targets } => {
+            Item::Spell {
+                object,
+                targets,
+                offspring,
+            } => {
                 let prog = self.prog(object);
                 let specs = prog.as_ref().map_or(0, |p| p.spell_targets.len());
                 // 608.2b: sin ningún objetivo legal el hechizo no hace nada.
@@ -275,7 +410,15 @@ impl Game {
                 });
                 let permanente = self.info(object).is_some_and(|i| i.is_permanent());
                 if permanente && !anulado {
-                    self.move_with_replacements(object, Zone::Battlefield);
+                    let nuevo = self.move_with_replacements(object, Zone::Battlefield);
+                    if let Some(nuevo) = nuevo {
+                        self.entered_permanent(
+                            nuevo,
+                            controller,
+                            targets.first().copied(),
+                            offspring,
+                        );
+                    }
                 } else if let (Some(p), false) = (prog.and_then(|p| p.spell.clone()), anulado) {
                     let controller = self.state.object(object).map_or(0, |o| o.owner);
                     let mut res = Resolution::new(p, controller, object, targets, None);
@@ -285,6 +428,21 @@ impl Game {
                     self.state
                         .move_object(object, Zone::Graveyard)
                         .expect("existe");
+                }
+            }
+            Item::Equip {
+                source,
+                target,
+                controller,
+            } => {
+                let en_campo = |g: &Game, id| {
+                    g.state
+                        .object(id)
+                        .is_some_and(|o| o.zone == Zone::Battlefield && o.owner == controller)
+                };
+                // 702.6a: si el objetivo ya no es legal, no hace nada.
+                if en_campo(self, source) && en_campo(self, target) {
+                    self.attach(source, target);
                 }
             }
             Item::Ability(a) => {
@@ -536,6 +694,40 @@ impl Game {
                     id,
                     affected: vec![t],
                     kind: ContKind::GrantPlay(p),
+                    expires_turn,
+                    timestamp: self.state.next_object_id(),
+                });
+                vec![]
+            }
+            Eff::Destroy { target } => {
+                let Some(t) = self.ref_obj(target, c) else {
+                    return vec![];
+                };
+                self.run_block::<Destroy>(&destroy::Params { target: t }, c.source)
+            }
+            Eff::AddKeyword {
+                target,
+                affected,
+                keyword,
+                duration,
+            } => {
+                let afectados: Vec<ObjectId> = match (target, affected) {
+                    (Some(t), _) => self.ref_obj(t, c).into_iter().collect(),
+                    (None, Some(f)) => self.filter_objects(f, c.controller, c.source),
+                    _ => vec![],
+                };
+                let id = self.new_effect_id();
+                let cont = Continuous {
+                    effect: id,
+                    affected: afectados.clone(),
+                    duration: duration.map(|d| format!("{d:?}")),
+                };
+                self.run_block::<AddKeyword>(&cont, c.source);
+                let expires_turn = self.expiry(*duration, c.controller);
+                self.effects.push(ContEffect {
+                    id,
+                    affected: afectados,
+                    kind: ContKind::Keyword(*keyword),
                     expires_turn,
                     timestamp: self.state.next_object_id(),
                 });

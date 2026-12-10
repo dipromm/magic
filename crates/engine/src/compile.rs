@@ -50,6 +50,15 @@ pub enum Eff {
         target: CRef,
         duration: Duration,
     },
+    Destroy {
+        target: CRef,
+    },
+    AddKeyword {
+        target: Option<CRef>,
+        affected: Option<Filter>,
+        keyword: Keyword,
+        duration: Option<Duration>,
+    },
     Unsupported(String),
 }
 
@@ -98,6 +107,8 @@ pub struct TriggerProg {
 /// Estática `ModifyPT` con su condición `while`.
 #[derive(Clone, Debug)]
 pub struct StaticProg {
+    /// Afecta al objeto al que está unida la fuente (Aura o Equipo), no a un filtro.
+    pub attached: bool,
     pub cond: Option<CCond>,
     pub affected: Filter,
     pub power: CAmount,
@@ -114,6 +125,14 @@ pub struct CardProg {
     pub spell: Option<Program>,
     pub triggers: Vec<TriggerProg>,
     pub statics: Vec<StaticProg>,
+    /// Palabras clave que la fuente da al objeto al que está unida (`AddKeyword` con `attached`).
+    pub attached_keywords: Vec<Keyword>,
+    /// Aura: filtro de lo que puede encantar (702.5a).
+    pub enchant: Option<Filter>,
+    /// Coste de equipar (702.6a), como texto de maná.
+    pub equip_cost: Option<String>,
+    /// Coste adicional opcional de Offspring (702.175a).
+    pub offspring_cost: Option<String>,
     /// Reemplazos de la propia carta (614, 615).
     pub replacements: Vec<ReplProg>,
 }
@@ -245,6 +264,19 @@ impl CardLib {
         self.compilations
     }
 
+    /// Puntos de regla que deciden las palabras clave dadas, según `registry/keywords.yaml`.
+    pub fn expand(&self, keywords: &[Keyword]) -> Vec<(Keyword, crate::registry::RulePoint)> {
+        keywords
+            .iter()
+            .flat_map(|k| {
+                self.keyword_defs
+                    .iter()
+                    .filter(move |d| d.keyword == *k)
+                    .flat_map(move |d| d.expansion.iter().map(move |e| (*k, e.point)))
+            })
+            .collect()
+    }
+
     /// Nombres de las cartas con estáticas de efecto continuo (índice de fuentes).
     pub fn static_cards(&self) -> Arc<std::collections::BTreeSet<String>> {
         self.static_cards.clone()
@@ -329,6 +361,38 @@ fn compile_ability(prog: &mut CardProg, a: &Ability, index: usize) -> Result<(),
                 });
             }
             for e in effects {
+                if let Effect::AddKeyword {
+                    target: Some(t),
+                    keyword,
+                    ..
+                } = e
+                {
+                    if t.0 == "attached" {
+                        prog.attached_keywords.push(*keyword);
+                    }
+                }
+                if let Effect::ModifyPT {
+                    condition,
+                    target: Some(t),
+                    affected: None,
+                    power,
+                    toughness,
+                    ..
+                } = e
+                {
+                    if t.0 == "attached" {
+                        prog.statics.push(StaticProg {
+                            attached: true,
+                            cond: condition
+                                .as_ref()
+                                .map(|c| compile_cond(c, None))
+                                .transpose()?,
+                            affected: Filter::default(),
+                            power: compile_amount(power, None)?,
+                            toughness: compile_amount(toughness, None)?,
+                        });
+                    }
+                }
                 if let Effect::ModifyPT {
                     condition,
                     affected: Some(f),
@@ -338,6 +402,7 @@ fn compile_ability(prog: &mut CardProg, a: &Ability, index: usize) -> Result<(),
                 } = e
                 {
                     prog.statics.push(StaticProg {
+                        attached: false,
                         cond: condition
                             .as_ref()
                             .map(|c| compile_cond(c, None))
@@ -349,10 +414,53 @@ fn compile_ability(prog: &mut CardProg, a: &Ability, index: usize) -> Result<(),
                 }
             }
         }
-        Ability::Keyword { keyword, .. } => prog.keywords.push(*keyword),
+        Ability::Keyword { keyword, value } => {
+            prog.keywords.push(*keyword);
+            match (keyword, value) {
+                (Keyword::Equip, Some(v)) => prog.equip_cost = Some(v.clone()),
+                (Keyword::Offspring, Some(v)) => prog.offspring_cost = Some(v.clone()),
+                (Keyword::Enchant, Some(v)) => {
+                    prog.enchant = Some(enchant_filter(v)?);
+                    prog.spell_targets = vec![TargetSpec {
+                        filter: enchant_filter(v)?,
+                        min: 1,
+                        max: 1,
+                    }];
+                }
+                (Keyword::Prowess, _) => prog.triggers.push(prowess_trigger(index)?),
+                _ => {}
+            }
+        }
         Ability::Activated { .. } => {}
     }
     Ok(())
+}
+
+/// «Enchant creature»: el valor es un tipo de carta en minúscula.
+fn enchant_filter(v: &str) -> Result<Filter, String> {
+    let tipo = format!("{}{}", v[..1].to_uppercase(), &v[1..]);
+    serde_json::from_value(serde_json::json!({ "types": [tipo] }))
+        .map_err(|e| format!("Enchant {v}: {e}"))
+}
+
+/// Prowess (702.108a) como datos: al lanzar un hechizo que no es criatura, +1/+1 hasta el final del turno.
+fn prowess_trigger(index: usize) -> Result<TriggerProg, String> {
+    let trigger: schema::Trigger = serde_json::from_value(serde_json::json!({
+        "event": "Cast",
+        "filter": {"not_types": ["Creature"], "controller": "You"}
+    }))
+    .map_err(|e| e.to_string())?;
+    let efecto: Effect = serde_json::from_value(serde_json::json!({
+        "do": "ModifyPT", "target": "self", "power": 1, "toughness": 1, "duration": "EndOfTurn"
+    }))
+    .map_err(|e| e.to_string())?;
+    Ok(TriggerProg {
+        trigger,
+        cond: None,
+        targets: vec![],
+        program: compile_ops(&[efecto], None, 0)?,
+        index,
+    })
 }
 
 /// `prev`: índice del efecto previo (a lo que apunta `it`). `base`: índice del primero de la lista.
@@ -404,6 +512,21 @@ fn compile_effect(e: &Effect, prev: Option<usize>) -> Result<Op, String> {
             affected,
             power: compile_amount(&power, prev)?,
             toughness: compile_amount(&toughness, prev)?,
+            duration,
+        }),
+        Effect::Destroy { target, .. } => OpKind::Eff(Eff::Destroy {
+            target: r(&target, prev)?,
+        }),
+        Effect::AddKeyword {
+            target,
+            affected,
+            keyword,
+            duration,
+            ..
+        } => OpKind::Eff(Eff::AddKeyword {
+            target: target.as_ref().map(|t| r(t, prev)).transpose()?,
+            affected,
+            keyword,
             duration,
         }),
         Effect::DealDamage {

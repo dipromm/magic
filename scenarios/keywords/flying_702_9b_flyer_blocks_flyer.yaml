@@ -1,7 +1,6 @@
 rule: "702.9b"
 description: "A creature with flying can block a creature with flying."
 players: ["alice", "bob"]
-pending: F3-10
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": ["Serra Redeemer"]}

@@ -84,6 +84,7 @@ fn ofrecer_igual_que_pagar() {
                     spell: s,
                     targets: vec![],
                     x,
+                    offspring: false,
                 },
             );
             assert_eq!(ofrecido, r.is_ok(), "x={x}");

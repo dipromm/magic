@@ -1,7 +1,7 @@
 //! Ejecutor de escenarios YAML (`spec/scenario.schema.json`) contra el motor.
 //! Lo no soportado todavía es rojo explícito, salvo que lleve `pending: F3-x`.
 
-use engine::events::{Event, Step};
+use engine::events::{DamageTarget, Event, Step};
 use engine::flow::{Action, CardDb, Game};
 use engine::state::Zone;
 use serde_json::{json, Value};
@@ -364,6 +364,7 @@ fn convertir(a: &Value, nombre: &str, jugadores: &[&str], refs: &Refs) -> Result
                 spell: objeto(&a["spell"], refs)?,
                 targets: objetos(&a["targets"], refs)?,
                 x: a["x"].as_u64().unwrap_or(0) as u32,
+                offspring: a["offspring"].as_bool().unwrap_or(false),
             }
         }
         "activate_ability" if a["ability"] == "mana" => Action::ActivateMana {
@@ -376,6 +377,25 @@ fn convertir(a: &Value, nombre: &str, jugadores: &[&str], refs: &Refs) -> Result
                 ),
             },
         },
+        "activate_ability" => Action::ActivateAbility {
+            source: objeto(&a["source"], refs)?,
+            ability: a["ability"].as_str().ok_or("falta `ability`")?.to_string(),
+            targets: objetos(&a["targets"], refs)?,
+        },
+        "assign_combat_damage" => {
+            let mut v = Vec::new();
+            for x in a["assignments"].as_array().cloned().unwrap_or_default() {
+                let destino = match x["target"].as_str() {
+                    Some(n) if jugadores.contains(&n) => DamageTarget::Player(
+                        jugadores.iter().position(|j| *j == n).expect("existe"),
+                    ),
+                    _ => DamageTarget::Object(objeto(&x["target"], refs)?),
+                };
+                let cantidad = x["amount"].as_i64().ok_or("falta `amount`")? as i32;
+                v.push((objeto(&x["source"], refs)?, destino, cantidad));
+            }
+            Action::AssignCombatDamage { assignments: v }
+        }
         "choose" => Action::Choose {
             yes: a["yes"].as_bool().ok_or("choose necesita `yes`")?,
         },

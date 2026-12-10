@@ -2,6 +2,7 @@
 
 pub mod block_api;
 pub mod blocks;
+pub mod combat;
 pub mod compile;
 pub mod costs;
 pub mod events;
@@ -11,6 +12,7 @@ pub mod mana;
 pub mod refs;
 pub mod registry;
 pub mod replacement;
+pub mod rule_points;
 pub mod schema;
 pub mod state;
 pub mod triggers;

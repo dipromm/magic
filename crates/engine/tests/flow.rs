@@ -179,6 +179,7 @@ fn pila_lifo() {
             x: 0,
             spell: ids[0],
             targets: vec![ids[2]],
+            offspring: false,
         },
     )
     .unwrap();
@@ -188,6 +189,7 @@ fn pila_lifo() {
             x: 0,
             spell: ids[1],
             targets: vec![ids[2]],
+            offspring: false,
         },
     )
     .unwrap();
@@ -238,6 +240,7 @@ fn tras_resolver_prioridad_al_activo() {
             x: 0,
             spell: ids[3],
             targets: vec![ids[2]],
+            offspring: false,
         },
     )
     .unwrap();
@@ -258,6 +261,7 @@ fn lanzador_conserva_prioridad() {
             x: 0,
             spell: ids[0],
             targets: vec![ids[2]],
+            offspring: false,
         },
     )
     .unwrap();
@@ -269,7 +273,8 @@ fn lanzador_conserva_prioridad() {
             Action::CastSpell {
                 x: 0,
                 spell: ids[3],
-                targets: vec![ids[2]]
+                targets: vec![ids[2]],
+                offspring: false,
             }
         )
         .is_err());
@@ -280,6 +285,7 @@ fn lanzador_conserva_prioridad() {
             x: 0,
             spell: ids[1],
             targets: vec![ids[2]],
+            offspring: false,
         },
     )
     .unwrap();
@@ -299,7 +305,8 @@ fn accion_ilegal_no_cambia_estado() {
             Action::CastSpell {
                 x: 0,
                 spell: ids[3],
-                targets: vec![ids[2]]
+                targets: vec![ids[2]],
+                offspring: false,
             }
         )
         .is_err());
@@ -311,7 +318,8 @@ fn accion_ilegal_no_cambia_estado() {
             Action::CastSpell {
                 x: 0,
                 spell: ids[3],
-                targets: vec![]
+                targets: vec![],
+                offspring: false,
             }
         )
         .is_err()); // carta ajena
@@ -321,7 +329,8 @@ fn accion_ilegal_no_cambia_estado() {
             Action::CastSpell {
                 x: 0,
                 spell: ids[2],
-                targets: vec![]
+                targets: vec![],
+                offspring: false,
             }
         )
         .is_err()); // no está en la mano
@@ -648,6 +657,7 @@ fn eventos_existen_en_spec_flow() {
             x: 0,
             spell: ids[0],
             targets: vec![ids[2]],
+            offspring: false,
         },
     )
     .unwrap();

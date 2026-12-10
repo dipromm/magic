@@ -5,7 +5,7 @@ use crate::events::{Event, PlayerId};
 
 impl Game {
     /// Antes de dar prioridad se aplican las acciones basadas en estado (117.5).
-    pub(super) fn give_priority(&mut self) {
+    pub(crate) fn give_priority(&mut self) {
         self.passes = 0;
         // 117.5: acciones basadas en estado y después disparos, hasta que no quede nada.
         loop {

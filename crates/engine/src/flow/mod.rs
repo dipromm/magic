@@ -2,7 +2,6 @@
 //! Una sola autoridad: `Game::apply` es la única entrada y una acción ilegal no cambia nada.
 
 pub mod cards;
-mod combat;
 mod mulligan;
 mod priority;
 mod sba;
@@ -14,7 +13,7 @@ pub(crate) use stack::{zona, Item, Resolution};
 pub use cards::{CardDb, CardInfo};
 
 use crate::compile::{CardLib, CardProg};
-use crate::events::{ObjectId, PlayerId, Step};
+use crate::events::{DamageTarget, ObjectId, PlayerId, Step};
 use crate::state::{GameState, Zone};
 use crate::triggers::ContEffect;
 use std::collections::BTreeMap;
@@ -24,7 +23,7 @@ use std::sync::Arc;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Illegal(pub String);
 
-fn illegal<T>(m: impl Into<String>) -> Result<T, Illegal> {
+pub(crate) fn illegal<T>(m: impl Into<String>) -> Result<T, Illegal> {
     Err(Illegal(m.into()))
 }
 
@@ -43,6 +42,18 @@ pub enum Action {
         targets: Vec<ObjectId>,
         /// Valor de X (0 si el coste no tiene X).
         x: u32,
+        /// Paga el coste adicional opcional de Offspring (702.175a).
+        offspring: bool,
+    },
+    /// Habilidad activada con la pila (hoy, solo `equip`, 702.6a).
+    ActivateAbility {
+        source: ObjectId,
+        ability: String,
+        targets: Vec<ObjectId>,
+    },
+    /// Reparto del daño de combate (510.1): `(atacante, destino, cantidad)`.
+    AssignCombatDamage {
+        assignments: Vec<(ObjectId, DamageTarget, i32)>,
     },
     /// Habilidad de maná de un permanente (605). Sin `color`, el primero de la habilidad.
     ActivateMana {
@@ -75,6 +86,7 @@ pub enum Decision {
     Discard { count: usize },
     DeclareAttackers,
     DeclareBlockers,
+    AssignCombatDamage,
     Choose,
 }
 
@@ -85,6 +97,8 @@ pub(crate) enum Wait {
     Priority(PlayerId),
     Attackers,
     Blockers(Vec<PlayerId>),
+    /// Atacantes cuyo daño tiene que repartir el jugador activo.
+    AssignDamage(Vec<ObjectId>),
     Discard(usize),
     Choose(PlayerId),
     Over,
@@ -116,6 +130,14 @@ pub struct Game {
     pub(crate) attackers: Vec<(ObjectId, PlayerId)>,
     /// `(bloqueador, atacante)`.
     pub(crate) blocks: Vec<(ObjectId, ObjectId)>,
+    /// Atacantes que fueron bloqueados: lo siguen estando aunque pierdan al bloqueador (509.1h).
+    pub(crate) blocked: Vec<ObjectId>,
+    /// Criaturas que ya repartieron daño en el paso de primer golpe (510.4).
+    pub(crate) struck_first: Vec<ObjectId>,
+    /// El paso de daño actual es el de primer golpe.
+    pub(crate) dmg_first: bool,
+    /// Ya hubo paso de primer golpe en este combate.
+    pub(crate) fs_done: bool,
     /// Turno en que entró cada permanente (mal de invocación, 302.6).
     pub(crate) entered: BTreeMap<ObjectId, u32>,
     pub(crate) start: Option<(PlayerId, Step)>,
@@ -152,6 +174,10 @@ impl Game {
             sba_acted: false,
             attackers: Vec::new(),
             blocks: Vec::new(),
+            blocked: Vec::new(),
+            struck_first: Vec::new(),
+            dmg_first: false,
+            fs_done: false,
             entered: BTreeMap::new(),
             start: None,
             begun: false,
@@ -206,6 +232,32 @@ impl Game {
         self.state.place(player, card, Zone::Battlefield)
     }
 
+    /// Solo para montar la partida antes de `begin`: daño ya marcado.
+    #[doc(hidden)]
+    pub fn mark_damage(&mut self, id: ObjectId, amount: i32) {
+        assert!(!self.begun, "mark_damage solo vale antes de begin");
+        self.state.add_damage(id, amount);
+    }
+
+    /// Solo para tests: el objeto sale del campo de batalla sin pasar por el flujo.
+    #[doc(hidden)]
+    pub fn remove_for_test(&mut self, id: ObjectId) {
+        self.state.move_object(id, Zone::Graveyard).expect("existe");
+    }
+
+    /// Solo para tests: concede una palabra clave a un objeto sin límite de duración.
+    #[doc(hidden)]
+    pub fn grant_keyword(&mut self, id: ObjectId, k: crate::schema::Keyword) {
+        self.next_effect += 1;
+        self.effects.push(ContEffect {
+            id: self.next_effect,
+            affected: vec![id],
+            kind: crate::triggers::ContKind::Keyword(k),
+            expires_turn: None,
+            timestamp: self.state.next_object_id(),
+        });
+    }
+
     pub fn set_max_hand(&mut self, n: usize) {
         self.max_hand = n;
     }
@@ -247,7 +299,14 @@ impl Game {
                 self.turn,
                 self.passes,
                 &self.attackers,
-                &self.blocks,
+                (
+                    &self.blocks,
+                    &self.blocked,
+                    &self.struck_first,
+                    self.dmg_first,
+                    self.fs_done
+                ),
+                &self.attachments,
                 &self.entered,
                 self.stack.len(),
                 (self.effects.len(), self.replacements_applied.len())
@@ -264,6 +323,7 @@ impl Game {
             Wait::Priority(p) => vec![(*p, Decision::Priority)],
             Wait::Attackers => vec![(self.active, Decision::DeclareAttackers)],
             Wait::Blockers(l) => l.iter().map(|p| (*p, Decision::DeclareBlockers)).collect(),
+            Wait::AssignDamage(_) => vec![(self.active, Decision::AssignCombatDamage)],
             Wait::Discard(n) => vec![(self.active, Decision::Discard { count: *n })],
             Wait::Choose(p) => vec![(*p, Decision::Choose)],
         }
@@ -284,7 +344,20 @@ impl Game {
                 self.mulligan_action(player, action)
             }
             Action::PassPriority => self.pass_priority(player),
-            Action::CastSpell { spell, targets, x } => self.cast(player, spell, targets, x),
+            Action::CastSpell {
+                spell,
+                targets,
+                x,
+                offspring,
+            } => self.cast(player, spell, targets, x, offspring),
+            Action::ActivateAbility {
+                source,
+                ability,
+                targets,
+            } => self.activate_ability(player, source, &ability, targets),
+            Action::AssignCombatDamage { assignments } => {
+                self.assign_combat_damage(player, assignments)
+            }
             Action::ActivateMana { source, color } => self.activate_mana(player, source, color),
             Action::DeclareAttackers { attackers } => self.declare_attackers(player, attackers),
             Action::DeclareBlockers { blockers } => self.declare_blockers(player, blockers),

@@ -1,7 +1,6 @@
 rule: "704.5m"
 description: "An Aura goes to the graveyard when the enchanted creature leaves."
 players: ["alice", "bob"]
-pending: F3-10
 start: {"active_player": "alice", "step": "PrecombatMain"}
 setup:
   alice: {"hand": ["Charmed Sleep", "Flame Lash"], "battlefield": ["Island", "Island", "Island", "Mountain", "Mountain", "Mountain", "Mountain"]}

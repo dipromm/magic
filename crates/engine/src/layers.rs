@@ -65,7 +65,18 @@ impl Game {
         let info = self.info(id)?;
         let prog = self.prog(id)?;
         let mut cambios: Vec<Change> = Vec::new();
+        let mut keywords = prog.keywords.clone();
+        let mut ganar = |k: Keyword| {
+            if !keywords.contains(&k) {
+                keywords.push(k);
+            }
+        };
         for e in &self.effects {
+            if let ContKind::Keyword(k) = e.kind {
+                if e.affected.contains(&id) {
+                    ganar(k);
+                }
+            }
             if let ContKind::PT(p, t) = e.kind {
                 if e.affected.contains(&id) {
                     cambios.push(Change {
@@ -87,6 +98,22 @@ impl Game {
                     toughness: n,
                 });
             }
+            // Equipos y Auras unidos a este objeto (capa 6).
+            for (att, _) in self.attachments.iter().filter(|(_, to)| **to == id) {
+                if self
+                    .state
+                    .object(*att)
+                    .is_some_and(|o| o.zone == Zone::Battlefield)
+                {
+                    for k in self
+                        .prog(*att)
+                        .iter()
+                        .flat_map(|p| p.attached_keywords.clone())
+                    {
+                        ganar(k);
+                    }
+                }
+            }
             for src in fuentes {
                 let Some(p) = self.prog(src) else { continue };
                 let owner = self.controller_of(src);
@@ -101,9 +128,12 @@ impl Game {
                         done: false,
                     };
                     // `while`: se comprueba cada vez que se pregunta.
-                    if s.cond.as_ref().is_none_or(|k| self.cond(k, &c))
-                        && self.matches_filter(id, &s.affected, owner, src)
-                    {
+                    let alcanza = if s.attached {
+                        self.attachments.get(&src) == Some(&id)
+                    } else {
+                        self.matches_filter(id, &s.affected, owner, src)
+                    };
+                    if s.cond.as_ref().is_none_or(|k| self.cond(k, &c)) && alcanza {
                         cambios.push(Change {
                             layer: Layer::L7c,
                             timestamp: src,
@@ -125,7 +155,7 @@ impl Game {
             types: info.types,
             power,
             toughness,
-            keywords: prog.keywords.clone(),
+            keywords,
         })
     }
 }

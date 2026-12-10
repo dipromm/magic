@@ -1,7 +1,6 @@
 rule: "702.20b"
 description: "Attacking does not tap a creature with vigilance (exact: no Tapped event)."
 players: ["alice", "bob"]
-pending: F3-10
 start: {"active_player": "alice", "step": "DeclareAttackers"}
 setup:
   alice: {"battlefield": ["Byrke, Long Ear of the Law"]}

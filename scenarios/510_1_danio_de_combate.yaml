@@ -1,7 +1,6 @@
 rule: "510.1"
 description: An unblocked 3/3 deals 3 combat damage to the defending player.
 players: [alice, bob]
-pending: F3-10
 start: {active_player: alice, step: DeclareAttackers}
 setup:
   alice:
