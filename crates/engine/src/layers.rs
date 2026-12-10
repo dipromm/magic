@@ -44,7 +44,9 @@ impl Game {
         Some(c)
     }
 
-    /// Lo mismo sin índice: recorre todo el campo de batalla.
+    /// Lo mismo sin índice: recorre todo el campo de batalla. Comparten el criterio
+    /// (objetos con estáticas compiladas), así que la comprobación vigila el
+    /// mantenimiento del índice en los cambios de zona, no ese criterio.
     pub fn characteristics_scan(&self, id: ObjectId) -> Option<Characteristics> {
         let fuentes = self
             .state

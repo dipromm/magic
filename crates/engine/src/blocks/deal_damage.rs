@@ -22,10 +22,8 @@ impl Block for DealDamage {
             return;
         }
         ctx.propose(Event::DamageDealt { source: p.source, target: p.target, amount: p.amount, combat: false });
-        if let DamageTarget::Player(player) = p.target {
-            let new_total = ctx.state().life(player) - p.amount;
-            ctx.propose(Event::LifeChanged { player, delta: -p.amount, new_total });
-        }
+        // (`LifeChanged` se emite al aplicar el daño, vía `change_life`.) La vida baja al aplicar `DamageDealt` (tras reemplazos y prevenciones):
+        // no se propone `LifeChanged` aparte, o el daño contaría dos veces.
     }
 }
 
@@ -35,14 +33,11 @@ mod tests {
     use crate::block_api::testing::{ejecutar, estado};
 
     #[test]
-    fn a_un_jugador_baja_la_vida() {
+    fn a_un_jugador_propone_solo_dano() {
         let p = Params { source: 1, target: DamageTarget::Player(1), amount: 3 };
         assert_eq!(
             ejecutar::<DealDamage>(&estado(), &p),
-            vec![
-                Event::DamageDealt { source: 1, target: DamageTarget::Player(1), amount: 3, combat: false },
-                Event::LifeChanged { player: 1, delta: -3, new_total: 17 },
-            ]
+            vec![Event::DamageDealt { source: 1, target: DamageTarget::Player(1), amount: 3, combat: false }]
         );
     }
 

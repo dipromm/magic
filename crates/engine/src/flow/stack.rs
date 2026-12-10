@@ -573,3 +573,58 @@ impl Game {
         out
     }
 }
+
+#[cfg(test)]
+mod tests_dano {
+    use super::*;
+    use crate::compile::CardLib;
+    use crate::events::Step;
+    use crate::flow::CardDb;
+    use crate::state::Zone;
+    use std::sync::Arc;
+
+    const PACIFISTA: &str = include_str!("../../../../scenarios/fixtures/cards/test_pacifist.json");
+
+    fn juego() -> Game {
+        let mut lib = CardLib::new();
+        lib.add_text(PACIFISTA).unwrap();
+        let mut g = Game::at_step(
+            1,
+            vec![vec![]; 2],
+            CardDb::from(Arc::new(lib)),
+            0,
+            Step::PrecombatMain,
+        );
+        g.begin();
+        g
+    }
+
+    fn dano(g: &mut Game, src: ObjectId, n: i32) {
+        g.run_block::<DealDamage>(
+            &deal_damage::Params {
+                source: src,
+                target: DamageTarget::Player(1),
+                amount: n,
+            },
+            src,
+        );
+    }
+
+    #[test]
+    fn dano_no_de_combate_a_jugador_se_cuenta_una_vez() {
+        let mut g = juego();
+        let c = g.state.place(0, "test_creature 2/2", Zone::Battlefield);
+        dano(&mut g, c, 3);
+        assert_eq!(g.state.life(1), 17);
+    }
+
+    #[test]
+    fn prevencion_evita_dano_y_perdida_de_vida() {
+        let mut g = juego();
+        let c = g.state.place(0, "Test Pacifist", Zone::Battlefield);
+        let antes = g.state.log().len();
+        dano(&mut g, c, 3);
+        assert_eq!(g.state.life(1), 20);
+        assert_eq!(g.state.log().len(), antes, "sin DamageDealt ni LifeChanged");
+    }
+}
