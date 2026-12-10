@@ -195,7 +195,7 @@ impl Game {
             // 509.1h y 510.1c: sigue bloqueado; sin arrollar no hace daño.
             [] if tramplar => Plan::Auto(vec![(DamageTarget::Player(defensor), power)]),
             [] => Plan::Auto(vec![]),
-            [b] if !tramplar || power <= self.lethal_damage(*b) => {
+            [b] if !tramplar || power <= self.lethal_to_spill(a, *b) => {
                 Plan::Auto(vec![(DamageTarget::Object(*b), power)])
             }
             _ => Plan::Choice,

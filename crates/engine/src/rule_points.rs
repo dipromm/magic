@@ -70,9 +70,63 @@ impl Game {
         self.answers(id, Keyword::Trample, RulePoint::DamageAssignment)
     }
 
-    /// 510.1c: daño letal para asignar a `id`: resistencia menos el daño ya marcado (mínimo 1).
+    /// 510.1c y 120.6: daño letal que falta para `id`: resistencia menos el daño ya marcado.
+    /// Si ya tiene daño letal marcado, el que falta es 0 (702.19b: arrollar lo descuenta).
     pub fn lethal_damage(&self, id: ObjectId) -> i32 {
         let t = self.toughness(id).unwrap_or(0);
-        (t - self.state.damage(id)).max(1)
+        (t - self.state.damage(id)).max(0)
+    }
+
+    /// 702.19b: daño que `attacker` debe asignar a `blocker` antes de poder pasar el
+    /// sobrante al jugador. Solo lo decide el punto `LethalDamage`; sin él no hay sobrante.
+    pub fn lethal_to_spill(&self, attacker: ObjectId, blocker: ObjectId) -> i32 {
+        if self.answers(attacker, Keyword::Trample, RulePoint::LethalDamage) {
+            self.lethal_damage(blocker)
+        } else {
+            i32::MAX
+        }
+    }
+
+    /// ¿Algún objeto de `id` responde a `point`? (consulta genérica de puntos sin palabra clave
+    /// en el starter).
+    fn answers_any(&self, id: ObjectId, point: RulePoint) -> bool {
+        self.points_of(id).iter().any(|(_, p)| *p == point)
+    }
+
+    /// 509.1c: ¿`id` está obligada a bloquear si puede?
+    pub fn must_block(&self, id: ObjectId) -> bool {
+        self.answers_any(id, RulePoint::BlockRequirement)
+    }
+
+    /// 508.1h: ¿declarar a `id` como atacante tiene un coste adicional?
+    pub fn has_attack_cost(&self, id: ObjectId) -> bool {
+        self.answers_any(id, RulePoint::AttackCost)
+    }
+
+    /// 120.3: ¿modifica `id` el daño que reparte (p. ej. lo previene o lo cambia)?
+    pub fn modifies_damage_dealt(&self, id: ObjectId) -> bool {
+        self.answers_any(id, RulePoint::DamageDealt)
+    }
+
+    /// 701.8: ¿sustituye `id` el destruirse (p. ej. Indestructible)?
+    pub fn replaces_destroy(&self, id: ObjectId) -> bool {
+        self.answers_any(id, RulePoint::Destroy)
+    }
+
+    /// 702.5a y 702.6a: ¿restringe `source` su objetivo a una criatura de `player`?
+    /// Lo deciden las palabras clave de `source` con punto `CanBeTargeted`.
+    pub fn can_be_targeted(
+        &self,
+        source: ObjectId,
+        target: ObjectId,
+        player: crate::events::PlayerId,
+    ) -> bool {
+        if !self.answers(source, Keyword::Equip, RulePoint::CanBeTargeted) {
+            return true;
+        }
+        self.state
+            .object(target)
+            .is_some_and(|o| o.owner == player && o.zone == crate::state::Zone::Battlefield)
+            && self.is_creature_now(target)
     }
 }

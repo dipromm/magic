@@ -249,3 +249,31 @@ fn ataque_a_dos_jugadores() {
     pasar_todos(&mut g);
     assert_eq!((g.state().life(1), g.state().life(2)), (18, 17));
 }
+
+#[test]
+fn consultas_de_los_once_puntos() {
+    let (mut a, mut b, mut c, mut eq) = (0, 0, 0, 0);
+    let mut g = partida(2, 0, Step::DeclareAttackers, |g| {
+        a = g.place(0, "test_creature 3/3", Zone::Battlefield);
+        b = g.place(1, "test_creature 2/2", Zone::Battlefield);
+        c = g.place(1, "test_creature 2/2", Zone::Battlefield);
+        g.mark_damage(b, 1);
+        g.mark_damage(c, 2);
+        eq = g.place(0, "test_creature 1/1", Zone::Battlefield);
+    });
+    // Sin palabras clave que los expandan, los puntos sin consumidores responden «no».
+    assert!(!g.must_block(a) && !g.has_attack_cost(a));
+    assert!(!g.modifies_damage_dealt(a) && !g.replaces_destroy(a));
+    // LethalDamage: solo arrollar permite el sobrante, y el letal ya marcado deja 0 (120.6).
+    assert_eq!(g.lethal_damage(b), 1);
+    assert_eq!(g.lethal_damage(c), 0);
+    assert_eq!(g.lethal_to_spill(a, b), i32::MAX);
+    g.grant_keyword(a, Keyword::Trample);
+    assert_eq!(g.lethal_to_spill(a, b), 1);
+    assert_eq!(g.lethal_to_spill(a, c), 0);
+    // CanBeTargeted (Equip, 702.6a): solo criaturas que controla el jugador.
+    assert!(g.can_be_targeted(eq, b, 0));
+    g.grant_keyword(eq, Keyword::Equip);
+    assert!(g.can_be_targeted(eq, a, 0));
+    assert!(!g.can_be_targeted(eq, b, 0));
+}

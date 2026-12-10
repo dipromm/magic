@@ -289,12 +289,7 @@ impl Game {
         let [target] = targets.as_slice() else {
             return illegal("equipar pide un objetivo");
         };
-        let legal = self
-            .state
-            .object(*target)
-            .is_some_and(|o| o.owner == player && o.zone == Zone::Battlefield)
-            && self.info(*target).is_some_and(|i| i.is_creature());
-        if !legal {
+        if !self.can_be_targeted(source, *target, player) {
             return illegal("el objetivo debe ser una criatura que controlas");
         }
         let pago =
